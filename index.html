@@ -3,56 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A visual Java and system design revision tracker.">
-  <title>Engineering Notes · Revision Tracker</title>
+  <meta name="description" content="Personal engineering notes grouped by subject.">
+  <title>Engineering Notes</title>
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-  <main class="page tracker-page" data-tracker-root data-tracker-id="java-revision" data-tracker-title="Java + System Design Revision" data-path-prefix="">
-    <header class="tracker-hero">
-      <div>
-        <p class="eyebrow">Engineering Notes · learning dashboard</p>
-        <h1>Java + System Design<br><em>Revision Tracker</em></h1>
-        <p class="summary">Turn every video into a small notebook. Tick each stage as you watch, revise, practise, and finish.</p>
-      </div>
-      <a class="secondary-button hero-link" href="trackers/index.html">Open trackers folder <span aria-hidden="true">→</span></a>
+  <main class="page notes-home">
+    <header class="intro home-intro">
+      <p class="eyebrow">Personal knowledge base</p>
+      <h1>Engineering Notes</h1>
+      <p class="summary">Clear, practical notes on Java, concurrency, collections, functional programming, and system design.</p>
+      <a class="tracker-entry" href="trackers/index.html">Open revision tracker <span aria-hidden="true">→</span></a>
     </header>
 
-    <section class="progress-overview" aria-labelledby="progress-title">
-      <div class="overview-copy">
-        <p class="eyebrow">Your coverage</p>
-        <h2 id="progress-title">Keep the loop moving</h2>
-        <p id="overall-message">Loading your progress…</p>
+    <section aria-labelledby="subjects-heading">
+      <div class="section-heading">
+        <h2 id="subjects-heading">Subjects</h2>
+        <p>Choose a subject, then open a focused notebook.</p>
       </div>
-      <div class="overall-meter" aria-label="Overall progress">
-        <div class="meter-track"><span id="overall-meter-fill"></span></div>
-        <strong id="overall-count">0 / 0 done</strong>
+
+      <div class="subject-home-grid">
+        <article class="subject-home-card">
+          <span class="subject">Java Core</span>
+          <h3>Java fundamentals that everything else builds on.</h3>
+          <p class="planned">Planned: Streams methods, primitive streams, Optional, exceptions, and memory &amp; GC.</p>
+        </article>
+
+        <article class="subject-home-card">
+          <span class="subject">Java Concurrency</span>
+          <h3>Understand work that happens at the same time.</h3>
+          <p class="planned">Planned: threads, locks, CAS, Executors, and CompletableFuture.</p>
+        </article>
+
+        <article class="subject-home-card">
+          <span class="subject">Collections</span>
+          <h3>Choose and explain the right data structure.</h3>
+          <p class="planned">Planned: HashMap internals, List / Set / Map, and Queue / Heap.</p>
+        </article>
+
+        <article class="subject-home-card">
+          <span class="subject">Functional Java</span>
+          <h3>Small pieces of behaviour that compose.</h3>
+          <a class="subject-note" href="notes/java-advanced/36-functional-programming.html">
+            <span><strong>Functional Programming in Java</strong><small>Chapter 36 · interactive notebook</small></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <p class="planned">Next: lambdas, method references, and Streams architecture.</p>
+        </article>
+
+        <article class="subject-home-card">
+          <span class="subject">System Design</span>
+          <h3>Make architecture trade-offs visible.</h3>
+          <a class="subject-note" href="notes/system-design-basics/System%20Design%20Notebook.html">
+            <span><strong>Kafka vs RabbitMQ</strong><small>Message queues and event logs</small></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <p class="planned">Next: caching strategies and database scaling.</p>
+        </article>
+
+        <article class="subject-home-card">
+          <span class="subject">Interview Prep</span>
+          <h3>Practise explaining what you know clearly.</h3>
+          <a class="subject-note" href="notes/java-interview-exp/PwC%20Java%20Interview%20Playbook.html">
+            <span><strong>PwC Java Interview Playbook</strong><small>Java, Spring Boot, and microservices</small></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </article>
       </div>
-    </section>
-
-    <section class="tracker-controls" aria-label="Tracker controls">
-      <div class="filter-group" role="group" aria-label="Filter chapters">
-        <button class="filter-button is-active" type="button" data-filter="all">All</button>
-        <button class="filter-button" type="button" data-filter="todo">To do</button>
-        <button class="filter-button" type="button" data-filter="progress">In progress</button>
-        <button class="filter-button" type="button" data-filter="done">Done</button>
-      </div>
-      <label class="search-box">
-        <span class="sr-only">Search chapters</span>
-        <input id="chapter-search" type="search" placeholder="Search chapters…">
-      </label>
-      <button class="text-button" id="reset-progress" type="button">Reset progress</button>
-    </section>
-
-    <div id="tracker-content" class="tracker-content"></div>
-
-    <section class="tracker-help" aria-labelledby="how-to-use">
-      <p class="eyebrow">A simple rhythm</p>
-      <h2 id="how-to-use">Watch → revise → code → done</h2>
-      <p>Each chapter has four independent checkboxes. “Done” is the final badge; the other checks let you see exactly where a chapter is waiting for you.</p>
-      <p class="storage-note"><span aria-hidden="true">↗</span> Progress is saved in this browser only. It does not change your HTML files or require a database.</p>
     </section>
   </main>
-  <script src="trackers/tracker.js"></script>
 </body>
 </html>
