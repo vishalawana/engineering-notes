@@ -130,7 +130,7 @@
   <a class="skip" href="#content">Skip to content</a>
   <header class="top">
     <div class="top-in">
-      <div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button">Theme</button></div>
+      <div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div>
       <nav class="nav" id="nav" aria-label="Notebook sections"></nav>
     </div>
   </header>
@@ -310,8 +310,10 @@ int evenSum = numbers.stream()
     const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) links.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id)); }), { rootMargin:'-42% 0px -52% 0px' });
     sections.forEach(section => observer.observe(section));
 
-    const root = document.documentElement;
-    document.getElementById('theme').onclick = () => { const dark = root.dataset.theme === 'dark'; root.dataset.theme = dark ? 'light' : 'dark'; };
+    const root = document.documentElement, themeButton = document.getElementById('theme');
+    function setTheme(theme){if(theme)root.dataset.theme=theme;else delete root.dataset.theme;const dark=root.dataset.theme==='dark'||(root.dataset.theme!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);themeButton.textContent=dark?'Theme: Dark':'Theme: Light';themeButton.setAttribute('aria-pressed',String(dark))}
+    const savedTheme=localStorage.getItem('engineering-notes:theme');setTheme(savedTheme||null);
+    themeButton.addEventListener('click',()=>{const dark=root.dataset.theme==='dark'||(root.dataset.theme!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches);const next=dark?'light':'dark';localStorage.setItem('engineering-notes:theme',next);setTheme(next)});
 
     document.querySelectorAll('[data-copy]').forEach(button => button.onclick = async () => { const text = document.getElementById(button.dataset.copy).innerText; try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; setTimeout(() => button.textContent = 'Copy', 1200); } catch { button.textContent = 'Select code'; } });
 
