@@ -3,43 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Personal engineering notes by Vishal.">
-  <title>Engineering Notes</title>
+  <meta name="description" content="A visual Java and system design revision tracker.">
+  <title>Engineering Notes · Revision Tracker</title>
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-  <main class="page">
-    <header class="intro">
-      <p class="eyebrow">Personal knowledge base</p>
-      <h1>Engineering Notes</h1>
-      <p class="summary">Clear, practical notes on software engineering concepts.</p>
-    </header>
-    <section aria-labelledby="notes-heading">
-      <div class="section-heading">
-        <h2 id="notes-heading">Notes</h2>
-        <p>Start with a subject, then open a notebook.</p>
+  <main class="page tracker-page" data-tracker-root data-tracker-id="java-revision" data-tracker-title="Java + System Design Revision" data-path-prefix="">
+    <header class="tracker-hero">
+      <div>
+        <p class="eyebrow">Engineering Notes · learning dashboard</p>
+        <h1>Java + System Design<br><em>Revision Tracker</em></h1>
+        <p class="summary">Turn every video into a small notebook. Tick each stage as you watch, revise, practise, and finish.</p>
       </div>
-      <div class="note-grid">
-        <a class="note-card" href="notes/system-design-basics/System%20Design%20Notebook.html">
-          <span class="subject">System Design Basics</span>
-          <h3>Kafka vs RabbitMQ</h3>
-          <p>An interactive notebook comparing message queues and event logs.</p>
-          <span class="open-note">Open note <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="note-card" href="notes/java-interview-exp/PwC%20Java%20Interview%20Playbook.html">
-          <span class="subject">Java Interview Experience</span>
-          <h3>PwC Java Interview Playbook</h3>
-          <p>Four interview rounds, realistic answers, live-coding drills, and revision practice.</p>
-          <span class="open-note">Open note <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="note-card" href="notes/java-advanced/index.html">
-          <span class="subject">Java Advanced</span>
-          <h3>Functional Programming</h3>
-          <p>Chapter 36: lambdas, functional interfaces, method references, and composition.</p>
-          <span class="open-note">Open chapter <span aria-hidden="true">→</span></span>
-        </a>
+      <a class="secondary-button hero-link" href="trackers/index.html">Open trackers folder <span aria-hidden="true">→</span></a>
+    </header>
+
+    <section class="progress-overview" aria-labelledby="progress-title">
+      <div class="overview-copy">
+        <p class="eyebrow">Your coverage</p>
+        <h2 id="progress-title">Keep the loop moving</h2>
+        <p id="overall-message">Loading your progress…</p>
+      </div>
+      <div class="overall-meter" aria-label="Overall progress">
+        <div class="meter-track"><span id="overall-meter-fill"></span></div>
+        <strong id="overall-count">0 / 0 done</strong>
       </div>
     </section>
+
+    <section class="tracker-controls" aria-label="Tracker controls">
+      <div class="filter-group" role="group" aria-label="Filter chapters">
+        <button class="filter-button is-active" type="button" data-filter="all">All</button>
+        <button class="filter-button" type="button" data-filter="todo">To do</button>
+        <button class="filter-button" type="button" data-filter="progress">In progress</button>
+        <button class="filter-button" type="button" data-filter="done">Done</button>
+      </div>
+      <label class="search-box">
+        <span class="sr-only">Search chapters</span>
+        <input id="chapter-search" type="search" placeholder="Search chapters…">
+      </label>
+      <button class="text-button" id="reset-progress" type="button">Reset progress</button>
+    </section>
+
+    <div id="tracker-content" class="tracker-content"></div>
+
+    <section class="tracker-help" aria-labelledby="how-to-use">
+      <p class="eyebrow">A simple rhythm</p>
+      <h2 id="how-to-use">Watch → revise → code → done</h2>
+      <p>Each chapter has four independent checkboxes. “Done” is the final badge; the other checks let you see exactly where a chapter is waiting for you.</p>
+      <p class="storage-note"><span aria-hidden="true">↗</span> Progress is saved in this browser only. It does not change your HTML files or require a database.</p>
+    </section>
   </main>
+  <script src="trackers/tracker.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Engineering Notes
 
-A small, static personal notes site intended for GitHub Pages. The homepage is `index.html`; individual notes live in subject folders under `notes/`.
+A small, static personal notes site intended for GitHub Pages. The homepage is `index.html`; individual notes live in subject folders under `notes/`, and revision dashboards live in `trackers/`.
 
 ## Preview locally
 
@@ -12,11 +12,17 @@ python3 -m http.server 8000
 
 Then visit `http://localhost:8000`. The System Design Notebook uses Google Fonts and Mermaid from CDNs, so those enhancements need an internet connection.
 
+## Use the revision tracker
+
+Open `index.html` or `trackers/index.html`. The tracker groups planned chapters by subject and lets you mark each chapter as watched, notes revised, code revised, and done. Progress is saved in the browser with `localStorage`, so it survives refreshes without needing a server or database.
+
+To add another independent tracker, copy `trackers/index.html` to a new file inside `trackers/`, change its title and `data-tracker-id`, and point its script tag to `tracker.js`. A different tracker ID gives it a separate saved progress set.
+
 ## Add a note
 
 1. Create a subject folder such as `notes/databases/`.
 2. Put your HTML note inside it, for example `notes/databases/indexes.html`.
-3. Add a card to `index.html` with a relative link such as `notes/databases/indexes.html`.
+3. Add or update its chapter entry in `trackers/tracker.js` with a relative link such as `notes/databases/indexes.html`.
 
 Keep links relative (do not start them with `/`) so they work locally and under a GitHub repository subpath.
 

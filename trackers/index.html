@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Java and system design revision tracker. Add more independent trackers in this folder.">
+  <title>Java Revision Tracker · Engineering Notes</title>
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+  <main class="page tracker-page" data-tracker-root data-tracker-id="java-revision" data-tracker-title="Java + System Design Revision" data-path-prefix="../">
+    <header class="tracker-hero">
+      <div>
+        <p class="eyebrow"><a class="back-link" href="../index.html">Engineering Notes</a> · trackers</p>
+        <h1>Java + System Design<br><em>Revision Tracker</em></h1>
+        <p class="summary">Turn every video into a small notebook. Tick each stage as you watch, revise, practise, and finish.</p>
+      </div>
+      <a class="secondary-button hero-link" href="../index.html">Back to homepage <span aria-hidden="true">→</span></a>
+    </header>
+
+    <section class="progress-overview" aria-labelledby="progress-title">
+      <div class="overview-copy">
+        <p class="eyebrow">Your coverage</p>
+        <h2 id="progress-title">Keep the loop moving</h2>
+        <p id="overall-message">Loading your progress…</p>
+      </div>
+      <div class="overall-meter" aria-label="Overall progress">
+        <div class="meter-track"><span id="overall-meter-fill"></span></div>
+        <strong id="overall-count">0 / 0 done</strong>
+      </div>
+    </section>
+
+    <section class="tracker-controls" aria-label="Tracker controls">
+      <div class="filter-group" role="group" aria-label="Filter chapters">
+        <button class="filter-button is-active" type="button" data-filter="all">All</button>
+        <button class="filter-button" type="button" data-filter="todo">To do</button>
+        <button class="filter-button" type="button" data-filter="progress">In progress</button>
+        <button class="filter-button" type="button" data-filter="done">Done</button>
+      </div>
+      <label class="search-box">
+        <span class="sr-only">Search chapters</span>
+        <input id="chapter-search" type="search" placeholder="Search chapters…">
+      </label>
+      <button class="text-button" id="reset-progress" type="button">Reset progress</button>
+    </section>
+
+    <div id="tracker-content" class="tracker-content"></div>
+
+    <section class="tracker-help" aria-labelledby="how-to-use">
+      <p class="eyebrow">A simple rhythm</p>
+      <h2 id="how-to-use">Watch → revise → code → done</h2>
+      <p>Each chapter has four independent checkboxes. “Done” is the final badge; the other checks let you see exactly where a chapter is waiting for you.</p>
+      <p class="storage-note"><span aria-hidden="true">↗</span> Progress is saved in this browser only. It does not change your HTML files or require a database.</p>
+    </section>
+  </main>
+  <script src="tracker.js"></script>
+</body>
+</html>
