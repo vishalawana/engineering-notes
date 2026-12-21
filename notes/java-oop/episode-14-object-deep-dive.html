@@ -3,31 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Interactive Chapter 14 notes on Java objects, memory layout, object size, call by value, and shallow versus deep copies.">
+  <meta name="description" content="Chapter 14 notes on Java object memory, references, call by value, final references, and shallow versus deep copies.">
+  <meta name="theme-color" content="#10141e">
+  <meta property="og:title" content="Object Deep Dive · Chapter 14">
+  <meta property="og:description" content="Interactive notes on Java object memory, call by value, and copy semantics.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E14%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
   <title>Object Deep Dive · Chapter 14</title>
   <style>
     :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
     :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
     @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
-    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:108px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;z-index:20;background:var(--surface);padding:8px 12px;border-radius:8px;color:var(--ink)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;z-index:20;background:var(--surface);padding:8px 12px;border-radius:8px;color:var(--ink)}
     .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
     main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}.hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}
     .rule{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}.rule div,.card,.lab,.quiz-card,.flashcard,.size-result,.memory-pane{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
-    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}
-    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.comment{color:#94a8c2}
+    .section-title-row{display:flex;align-items:center;justify-content:space-between;gap:18px}.section-title-row h2{flex:1}.section-toggle{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:700}.section-toggle:hover{border-color:var(--violet);color:var(--violet)}.section-body{display:block}.collapsible-section.is-collapsed .section-body{display:none}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.wrong-right{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.wrong-right>div{padding:15px;border-radius:12px;border:1px solid transparent}.wrong{background:var(--orange-soft);border-color:transparent!important}.right{background:var(--mint-soft);border-color:transparent!important}.wrong b{color:var(--orange)}.right b{color:var(--mint)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}.comment{color:#94a8c2}
     .memory-layout{display:grid;grid-template-columns:1fr 1.3fr;gap:14px;margin-top:18px}.memory-pane{padding:18px}.memory-pane h3{margin-bottom:12px}.memory-box{padding:13px;border:1px dashed var(--line);border-radius:10px;background:var(--bg);font:14px/1.5 ui-monospace,monospace}.memory-box strong{color:var(--violet)}.memory-arrow{margin:9px 0;color:var(--violet);font-weight:800}.memory-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.memory-buttons button{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);color:var(--ink)}.memory-buttons button:hover{border-color:var(--violet);color:var(--violet)}.demo-result{min-height:48px;margin-top:13px;padding:10px 12px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font-weight:700}
-    .section-title-row{display:flex;align-items:center;justify-content:space-between;gap:18px}.section-title-row h2{flex:1}.section-toggle{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:700}.section-toggle:hover{border-color:var(--violet);color:var(--violet)}.collapsible-section.collapsed>*:not(.section-title-row){display:none}
     .size-lab{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:18px}.field-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field-list label{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:14px;cursor:pointer}.field-list input{accent-color:var(--violet)}.size-controls{display:flex;align-items:center;gap:9px;margin-top:12px;color:var(--muted);font-size:14px}.size-controls select{padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)}.size-result{padding:18px}.size-result h3{margin-bottom:12px}.size-line{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--muted)}.size-line:last-child{border-bottom:0;color:var(--ink);font-weight:800;font-size:21px}.size-line b{color:var(--violet)}
     table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}.truth{color:var(--muted);font-size:15px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.compare>div{padding:15px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}.compare .good{background:var(--mint-soft);border-color:transparent}.compare p{margin:4px 0 0;color:var(--muted);font-size:15px}
     .copy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.copy-card{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.copy-card h3{font-size:18px}.copy-card p{margin:8px 0 0;color:var(--muted);font-size:15px}.copy-card.same{background:var(--orange-soft);border-color:transparent}.copy-card.new{background:var(--mint-soft);border-color:transparent}
     .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
-    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.sources{color:var(--muted);font-size:14px}footer{padding-bottom:42px;color:var(--muted);font-size:13px}
-    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.memory-layout,.size-lab,.compare{grid-template-columns:1fr}.field-list{grid-template-columns:1fr}.copy-grid{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.quiz-code{margin-top:12px}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}.sources{color:var(--muted);font-size:14px}footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.memory-layout,.size-lab,.compare{grid-template-columns:1fr}.field-list{grid-template-columns:1fr}.copy-grid{grid-template-columns:1fr}.section-title-row{align-items:flex-start}.section-toggle{margin-top:3px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
   </style>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
-  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
   <main id="content">
     <section class="hero" id="start" data-label="Start">
       <p class="eyebrow">Object-Oriented Java · Chapter 14</p>
@@ -37,128 +42,185 @@
       <div class="rule"><div class="hot"><b>Remember the value</b><span>For an object, the copied value is the reference—not the object itself.</span></div><div><b>Calculate in layers</b><span>Header + fields + alignment padding gives a JVM-specific estimate.</span></div><div><b>Separate identity</b><span>Two variables can point to one object—or to independent copies.</span></div></div>
     </section>
 
-    <section id="idea" data-label="The idea">
+    <section id="idea" data-label="Idea">
       <h2>The one mental model to keep</h2>
       <p class="section-lead">A variable holding an object does not contain the whole object. It contains a reference value that points to an object somewhere in the heap.</p>
       <div class="callout"><p><b>Memory hook:</b> Java passes everything by value. For objects, the value being copied is the reference. Mutating the shared object is visible to both variables; reassigning the copied reference is not.</p></div>
-      <div class="memory-layout">
-        <div class="memory-pane"><h3>Stack frame</h3><div class="memory-box"><strong>Student s1</strong><br>reference value: 0xA1</div><div class="memory-arrow">──────── points to ────────▶</div><p class="truth">When the method returns, this local variable disappears with its stack frame.</p></div>
-        <div class="memory-pane"><h3>Heap object</h3><div class="memory-box"><strong>Object A · Student</strong><br>header: metadata<br>name: reference<br>age: 21<br>rollNo: 7<br>college: reference</div><p class="truth">The object remains while it is reachable. The garbage collector can reclaim it only after no live reference can reach it.</p></div>
-      </div>
+      <div class="memory-layout"><div class="memory-pane"><h3>Stack frame</h3><div class="memory-box"><strong>Student student</strong><br>reference value: 0xA1</div><div class="memory-arrow">──────── points to ────────▶</div><p class="truth">When the method returns, this local variable disappears with its stack frame.</p></div><div class="memory-pane"><h3>Heap object</h3><div class="memory-box"><strong>Object A · Student</strong><br>header: metadata<br>name: reference<br>age: 21<br>rollNo: 7<br>college: reference</div><p class="truth">The object remains while it is reachable. Collection can reclaim it only after no live reference can reach it.</p></div></div>
     </section>
 
-    <section id="visual" data-label="Try it">
+    <section id="try-it" data-label="Try it">
       <h2>Try the reference-copy experiment</h2>
       <p class="section-lead">Both buttons pass the same starting reference into a method. One mutates the shared object; the other only repoints the method’s local copy.</p>
-      <div class="memory-layout">
-        <div class="memory-pane"><h3>Caller: <code>main</code></h3><div class="memory-box" id="caller-box"></div></div>
-        <div class="memory-pane"><h3>Callee: <code>change(Random r)</code></h3><div class="memory-box" id="callee-box"></div><div class="memory-buttons"><button type="button" id="mutate-object">Mutate object</button><button type="button" id="reassign-reference">Reassign parameter</button><button type="button" id="reset-object">Reset</button></div><div class="demo-result" id="object-result">Choose an operation to see what the caller observes.</div></div>
-      </div>
-      <div class="code"><button class="copy" type="button" data-copy="pass-code">Copy</button><pre id="pass-code"><code>static void mutate(Random r) {
-    r.x += 10;              <span class="comment">// shared object changes</span>
-}
+      <div class="memory-layout"><div class="memory-pane"><h3>Caller: <code>main</code></h3><div class="memory-box" id="caller-box"></div></div><div class="memory-pane"><h3>Callee: <code>change(Point point)</code></h3><div class="memory-box" id="callee-box"></div><div class="memory-buttons"><button type="button" id="mutate-object">Mutate object</button><button type="button" id="reassign-reference">Reassign parameter</button><button type="button" id="reset-object">Reset</button></div><div class="demo-result" id="object-result" aria-live="polite">Choose an operation to see what the caller observes.</div></div></div>
+      <div class="code"><button class="copy" type="button" data-copy="pass-code">Copy</button><pre><code id="pass-code" class="language-java">public class ReferencePassingDemo {
+    static final class Point {
+        int x;
+        int y;
 
-static void reassign(Random r) {
-    r = new Random(99, 99); <span class="comment">// only local copy changes</span>
-}
+        Point(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+    }
 
-Random r1 = new Random(4, 5);
-mutate(r1);                 <span class="comment">// r1 is now (14, 15)</span>
-reassign(r1);               <span class="comment">// r1 is still (14, 15)</span></code></pre></div>
+    static void mutate(Point point) {
+        point.x += 10;
+        point.y += 10;
+    }
+
+    static void reassign(Point point) {
+        point = new Point(99, 99);
+    }
+
+    public static void main(String[] args) {
+        Point point = new Point(4, 5);
+        mutate(point);
+        System.out.println(point.x + ", " + point.y); // 14, 15
+        reassign(point);
+        System.out.println(point.x + ", " + point.y); // 14, 15
+    }
+}</code></pre></div>
     </section>
 
-    <section id="size" data-label="Object size">
-      <h2>Estimate an object’s size</h2>
-      <p class="section-lead">A common HotSpot estimate with compressed references is: object header + instance fields + alignment padding. Select fields to see the arithmetic.</p>
-      <div class="size-lab">
-        <div class="lab" style="padding:18px"><h3>Choose instance fields</h3><div class="field-list"><label><input type="checkbox" data-field-size="4" checked> <code>int age</code> · 4 B</label><label><input type="checkbox" data-field-size="4" checked> <code>int rollNo</code> · 4 B</label><label><input type="checkbox" data-field-size="4" checked> <code>String name</code> · 4 B ref</label><label><input type="checkbox" data-field-size="4" checked> <code>String college</code> · 4 B ref</label><label><input type="checkbox" data-field-size="1"> <code>boolean active</code> · 1 B</label><label><input type="checkbox" data-field-size="8"> <code>long id</code> · 8 B</label></div><div class="size-controls"><label for="reference-size">Reference model</label><select id="reference-size"><option value="4" selected>Compressed references · 4 B</option><option value="8">Uncompressed references · 8 B</option></select></div></div>
-        <div class="size-result"><h3>Calculation</h3><div class="size-line"><span>Mark word</span><b id="mark-size">8 B</b></div><div class="size-line"><span>Class pointer</span><b id="class-size">4 B</b></div><div class="size-line"><span>Fields</span><b id="fields-size">16 B</b></div><div class="size-line"><span>Padding</span><b id="padding-size">4 B</b></div><div class="size-line"><span>Total estimate</span><b id="total-size">32 B</b></div></div>
-      </div>
-      <div class="callout warn"><p><b>Accuracy note:</b> Java does not specify an object’s byte layout. The 12-byte header, compressed references, field packing, and 8-byte alignment are a useful HotSpot-style estimate—not a promise across every JVM, architecture, or version. For a real measurement, use a tool such as JOL (Java Object Layout).</p></div>
-      <table><thead><tr><th>Part</th><th>Student example</th><th>Why it exists</th></tr></thead><tbody><tr><td>Header</td><td>12 B estimate</td><td>Identity, class metadata, locking, GC bookkeeping</td></tr><tr><td>Exact data</td><td>16 B</td><td>Four fields, with each <code>String</code> field storing only a reference</td></tr><tr><td>Padding</td><td>4 B</td><td>Rounds the estimated 28 B subtotal to a multiple of 8</td></tr></tbody></table>
-    </section>
+    <section id="deep-dive" data-label="Deep dive">
+      <h2>Deep dive: identity, layout, and ownership</h2>
+      <p class="section-lead">These are three separate questions: which object is this, how might a JVM lay it out, and who is allowed to mutate it?</p>
+      <div class="wrong-right"><div class="wrong"><b>✗ Common shortcut</b><p>“A reference is the object.” A reference is a value that identifies or points to an object; it is not the object’s fields.</p></div><div class="right"><b>✓ Precise model</b><p>Variables hold values. A reference value can point to a heap object. Copying that value creates another route to the same object.</p></div></div>
+      <div class="code"><button class="copy" type="button" data-copy="primitive-code">Copy</button><pre><code id="primitive-code" class="language-java">public class ValuePassingDemo {
+    static void addTen(int value) {
+        value += 10;
+    }
 
-    <section id="passing" data-label="Passing values">
-      <h2>Primitives and objects behave differently—but the rule is the same</h2>
-      <div class="compare"><div><b>Primitive argument</b><p><code>int x = 4</code> passes a copied number. Reassigning the method parameter cannot change the caller’s <code>x</code>.</p></div><div class="good"><b>Object argument</b><p><code>Random r1</code> passes a copied reference. The method can mutate the shared object, but cannot replace the caller’s variable.</p></div></div>
-      <div class="code"><button class="copy" type="button" data-copy="primitive-code">Copy</button><pre id="primitive-code"><code>static void addTen(int x) {
-    x += 10;
-}
+    public static void main(String[] args) {
+        int original = 4;
+        addTen(original);
+        System.out.println(original); // 4
+    }
+}</code></pre></div>
+      <h3 style="margin-top:28px">Object size: a typical HotSpot estimate</h3>
+      <p>For a classic 64-bit HotSpot layout with compressed class pointers, a useful estimate is:</p>
+      <div class="callout"><p><b>Estimated size = object header + instance fields + alignment padding.</b> The result is implementation-dependent, not a Java-language guarantee.</p></div>
+      <div class="size-lab"><div class="lab" style="padding:18px"><h3>Choose instance fields</h3><div class="field-list"><label><input type="checkbox" data-field-size="4" checked> <code>int age</code> · 4 B</label><label><input type="checkbox" data-field-size="4" checked> <code>int rollNo</code> · 4 B</label><label><input type="checkbox" data-ref checked> <code>String name</code> · reference</label><label><input type="checkbox" data-ref checked> <code>String college</code> · reference</label><label><input type="checkbox" data-field-size="1"> <code>boolean active</code> · 1 B</label><label><input type="checkbox" data-field-size="8"> <code>long id</code> · 8 B</label></div><div class="size-controls"><label for="reference-size">Reference model</label><select id="reference-size"><option value="4" selected>Compressed references · 4 B</option><option value="8">Uncompressed references · 8 B</option></select></div></div><div class="size-result"><h3>Calculation</h3><div class="size-line"><span>Mark word</span><b id="mark-size">8 B</b></div><div class="size-line"><span>Class pointer</span><b id="class-size">4 B</b></div><div class="size-line"><span>Fields</span><b id="fields-size">16 B</b></div><div class="size-line"><span>Padding</span><b id="padding-size">4 B</b></div><div class="size-line"><span>Total estimate</span><b id="total-size">32 B</b></div></div></div>
+      <div class="callout warn"><p><b>Version note:</b> the classic 12 B header is not universal. JDK 24 introduced 8 B compact object headers experimentally (JEP 450); JDK 25 made them a product feature (JEP 519); Oracle JDK 27 enables them by default. Vendor flags and future releases can differ. Arrays also have array-specific metadata, including a length field, so do not reuse an ordinary-object calculation for arrays.</p></div>
+      <table><thead><tr><th>Part</th><th>Student example</th><th>Why it exists</th></tr></thead><tbody><tr><td>Header</td><td>12 B classic estimate</td><td>Runtime metadata such as identity, class, locking, and GC bookkeeping</td></tr><tr><td>Exact data</td><td>16 B with compressed references</td><td>Four fields; each <code>String</code> field stores a reference, not character storage inline</td></tr><tr><td>Padding</td><td>4 B</td><td>Rounds the 28 B subtotal to an 8-byte boundary in this model</td></tr></tbody></table>
+      <h3 style="margin-top:28px">Escape analysis: the source model is not the whole runtime</h3>
+      <p>A JIT compiler can prove that a newly created object never escapes a method and may remove the allocation or replace the object with scalar fields. That is often called scalar replacement. It does not mean Java objects generally “live off-heap”; it means an optimizing runtime may avoid materialising a particular object.</p>
+      <h3 style="margin-top:28px"><code>final</code> freezes a reference, not an object graph</h3>
+      <div class="code"><button class="copy" type="button" data-copy="final-code">Copy</button><pre><code id="final-code" class="language-java">public class FinalReferenceDemo {
+    static final class Box {
+        int value;
+    }
 
-int value = 4;
-addTen(value);
-System.out.println(value);  <span class="comment">// 4</span>
-
-static void addTen(Random r) {
-    r.x += 10;
-}
-
-Random r1 = new Random(4, 5);
-addTen(r1);
-System.out.println(r1.x);   <span class="comment">// 14</span></code></pre></div>
-      <div class="callout"><p>Do not say “Java is call by reference.” The precise interview answer is: <b>Java is always call by value; for an object, the copied value is the reference.</b></p></div>
+    public static void main(String[] args) {
+        final Box box = new Box();
+        box.value = 10;       // allowed: mutate the object
+        // box = new Box();   // compile error: reassigning final reference
+        System.out.println(box.value); // 10
+    }
+}</code></pre></div>
+      <p>For value-like data, records and immutable classes reduce aliasing surprises. A record gives you a concise immutable-looking boundary for its component references, but nested mutable components still need their own immutability or defensive copies.</p>
     </section>
 
     <section id="copies" data-label="Copies">
       <h2>Shallow copy versus deep copy</h2>
-      <p class="section-lead">Assignment creates another reference. A copy constructor creates another object. With nested mutable objects, copying only the outer fields may still leave shared state inside.</p>
-      <div class="copy-grid"><article class="copy-card same"><span class="tag o">Same object</span><h3><code>r3 = r1</code></h3><p>No new object. Both variables point to Object A, so a mutation through either name is visible through the other.</p></article><article class="copy-card new"><span class="tag m">New object</span><h3><code>new Random(r1)</code></h3><p>A copy constructor creates Object B and copies the primitive values. Changes to B do not change A.</p></article><article class="copy-card"><span class="tag">Nested warning</span><h3>References can still be shared</h3><p>If a field is another mutable object, copying its reference is shallow for that nested object. A true deep copy must copy the reachable mutable graph you intend to isolate.</p></article></div>
-      <div class="code"><button class="copy" type="button" data-copy="copy-code">Copy</button><pre id="copy-code"><code>Random r1 = new Random(4, 5);
-Random r2 = new Random(r1); <span class="comment">// separate object: copy constructor</span>
-Random r3 = r1;             <span class="comment">// same object: another reference</span>
+      <p class="section-lead">Assignment creates another reference. A copy constructor creates another outer object. If that object contains a mutable nested object, you must decide whether the nested object should be shared too.</p>
+      <div class="copy-grid"><article class="copy-card same"><span class="tag o">Same object</span><h3><code>alias = original</code></h3><p>No new outer object. Both variables point to the same <code>Student</code>.</p></article><article class="copy-card new"><span class="tag m">New outer object</span><h3>Shallow copy</h3><p>A new <code>Student</code> is created, but its <code>Address</code> reference can still point to the original address.</p></article><article class="copy-card"><span class="tag">Independent graph</span><h3>Deep copy</h3><p>A new student and a new mutable address are created, so changing one graph does not change the other.</p></article></div>
+      <div class="code"><button class="copy" type="button" data-copy="copy-code">Copy</button><pre><code id="copy-code" class="language-java">public class CopyDemo {
+    static final class Address {
+        String city;
 
-r3.x = 14;
-System.out.println(r1.x);   <span class="comment">// 14: r1 and r3 share Object A</span>
-System.out.println(r2.x);   <span class="comment">// 4: r2 owns Object B</span></code></pre></div>
+        Address(String city) {
+            this.city = city;
+        }
+
+        Address(Address other) {
+            this.city = other.city;
+        }
+    }
+
+    static final class Student {
+        String name;
+        Address address;
+
+        Student(String name, Address address) {
+            this.name = name;
+            this.address = address;
+        }
+
+        Student shallowCopy() {
+            return new Student(name, address);
+        }
+
+        Student deepCopy() {
+            return new Student(name, new Address(address));
+        }
+    }
+
+    public static void main(String[] args) {
+        Student original = new Student("Mina", new Address("Pune"));
+        Student alias = original;
+        Student shallow = original.shallowCopy();
+        Student deep = original.deepCopy();
+
+        alias.address.city = "Delhi";
+        System.out.println(original.address.city); // Delhi
+        shallow.address.city = "Kochi";
+        System.out.println(original.address.city); // Kochi: nested address shared
+        deep.address.city = "Jaipur";
+        System.out.println(original.address.city); // Kochi: deep graph is independent
+    }
+}</code></pre></div>
+    </section>
+
+    <section id="interview" data-label="Interview angle">
+      <h2>Interview angle</h2>
+      <div class="callout"><p><b>One-line answer:</b> “Java is always pass-by-value; for an object, the copied value is the reference, so a method can mutate the shared object but cannot reassign the caller’s variable.”</p></div>
+      <div class="wrong-right"><div class="wrong"><b>✗ Say this</b><p>“Java passes objects by reference.”</p><p>That wording incorrectly suggests the method can replace the caller’s variable.</p></div><div class="right"><b>✓ Say this</b><p>“Java passes the reference value by value.”</p><p>Then demonstrate mutation versus parameter reassignment.</p></div></div>
+      <div class="grid2" style="margin-top:14px"><article class="card"><span class="tag o">Trap 1</span><h3>Object size is not a language constant</h3><p>Name the JVM, architecture, pointer compression, compact headers, field layout, and alignment before quoting bytes.</p></article><article class="card"><span class="tag o">Trap 2</span><h3>Shallow is not always independent</h3><p>Ask whether fields are primitives, immutable values, or references to mutable objects. Copy the graph you actually need to isolate.</p></article></div>
     </section>
 
     <section id="work" data-label="At work">
-      <h2>At work: make ownership visible</h2>
-      <p class="section-lead">The same reference rules show up in services, DTOs, caches, and event payloads. The bug is rarely “Java passed by reference”; it is usually unclear ownership of a mutable object.</p>
-      <div class="grid2"><article class="card"><span class="tag m">Repurposer</span><h3>Do not leak a mutable job configuration</h3><p>If a service stores a mutable processing configuration and returns the same instance to a caller, the caller can change future job behaviour accidentally. Use an immutable configuration, a record, or a deliberate defensive copy at the boundary.</p></article><article class="card"><span class="tag">Webinar tool</span><h3>Snapshot event data before publishing</h3><p>A webinar comment or attendee object may be changed after an event is queued. Publish an immutable snapshot of the fields consumers need so retries and asynchronous handlers see stable data.</p></article></div>
-      <div class="callout"><p><b>Practical question:</b> “Should this method mutate the object it receives, return a new object, or reject mutation entirely?” Decide that contract before coding. The reference-copy rule tells you what will happen; ownership design tells you whether it should happen.</p></div>
+      <h2>At work: make ownership explicit</h2>
+      <p class="section-lead">The same reference rules appear in ordinary services. The useful design question is not only what Java will do, but who owns the mutable state.</p>
+      <div class="grid2"><article class="card"><span class="tag m">A job-config service</span><h3>Do not leak mutable configuration</h3><p>If a service stores a mutable configuration and returns the same instance, a caller can change future job behaviour accidentally. Prefer an immutable configuration, a record with immutable components, or a deliberate defensive copy.</p></article><article class="card"><span class="tag">An event publisher</span><h3>Snapshot data before publishing</h3><p>An event payload may be changed after it is queued. Publish an immutable snapshot so asynchronous consumers and retries see stable data.</p></article></div>
+      <div class="callout"><p><b>Ownership question:</b> should this method mutate the object it receives, return a new object, or reject mutation entirely? Decide that contract before coding.</p></div>
     </section>
 
-    <section id="practice" data-label="Practice">
+    <section id="practice" data-label="Flashcards + quiz">
       <h2>Flashcards + hard quiz</h2>
       <p class="section-lead">Try to explain the result before flipping the card. The quiz uses code traces and edge cases rather than definitions alone.</p>
-      <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Flashcard, press to flip"><div class="flash-inner"><div class="face front"><q id="flash-question"></q><small>Tap to flip</small></div><div class="face back"><div id="flash-answer"></div><small>Tap to flip back</small></div></div></div>
+      <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Flashcard, press to flip" aria-live="polite"><div class="flash-inner"><div class="face front" id="flash-front" aria-hidden="false"><q id="flash-question"></q><small>Tap to flip</small></div><div class="face back" id="flash-back" aria-hidden="true"><div id="flash-answer"></div><small>Tap to flip back</small></div></div></div>
       <div class="flash-nav"><button class="btn" id="flash-prev" type="button">Previous</button><span id="flash-count"></span><button class="btn" id="flash-next" type="button">Next</button></div>
-      <h3 style="margin-top:42px">Hard quiz</h3><div class="quiz" id="quiz"></div><p class="score" id="score"></p>
+      <h3 style="margin-top:42px">Hard quiz</h3><div class="quiz" id="quiz"></div><div class="quiz-actions"><button class="btn" id="retry-quiz" type="button">Retry quiz</button><p class="score" id="score" aria-live="polite"></p></div>
     </section>
 
-    <section id="summary" data-label="Summary"><h2>Interview-ready summary</h2><div class="callout"><p><b>Stack reference, heap object; header + fields + padding; Java always passes by value; object mutation can be observed through an aliased reference; parameter reassignment cannot replace the caller’s variable; assignment is not a deep copy.</b></p></div><div class="sources"><p>This chapter is an interactive adaptation of the supplied Chapter 14 notes. Object-size numbers are explicitly presented as a common compressed-reference estimate because the Java language does not standardise a universal object layout.</p></div></section>
+    <section id="summary" data-label="Summary"><h2>Summary</h2><div class="callout"><p><b>Java is always pass-by-value: the copied value for an object is its reference; mutation follows the shared object, reassignment does not, and copy depth determines whether nested state remains shared.</b></p></div><div class="sources"><p>Based on lecture notes, Chapter 14. Object-layout figures are typical HotSpot estimates and vary by JDK, architecture, flags, alignment, and JIT optimisation. For current compact-header status, see the <a href="https://www.oracle.com/java/technologies/javase/27-relnote-issues.html">Oracle JDK 27 release notes</a>.</p></div></section>
   </main>
-  <footer>Chapter 14 · Object Deep Dive</footer>
+  <footer>Based on lecture notes, Chapter 14.</footer>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/common.min.js"></script>
   <script>
     const sections=[...document.querySelectorAll('main section[data-label]')],nav=document.getElementById('nav');
-    sections.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.label;nav.appendChild(a)});
-    const navLinks=[...nav.querySelectorAll('a')],observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-42% 0px -52% 0px'});sections.forEach(s=>observer.observe(s));
-    const collapseKey='engineering-notes:chapter-14:sections';let collapseState={};try{collapseState=JSON.parse(localStorage.getItem(collapseKey))||{}}catch{}
+    const collapseKey='engineering-notes:chapter-14:collapsed';let collapseState={};try{collapseState=JSON.parse(localStorage.getItem(collapseKey))||{}}catch{}
     function saveCollapseState(){try{localStorage.setItem(collapseKey,JSON.stringify(collapseState))}catch{}}
-    sections.filter(section=>section.id!=='start').forEach(section=>{const heading=[...section.children].find(child=>child.tagName==='H2');if(!heading)return;section.classList.add('collapsible-section');const row=document.createElement('div');row.className='section-title-row';section.insertBefore(row,heading);row.appendChild(heading);const toggle=document.createElement('button');toggle.type='button';toggle.className='section-toggle';row.appendChild(toggle);function setCollapsed(collapsed){section.classList.toggle('collapsed',collapsed);toggle.setAttribute('aria-expanded',String(!collapsed));toggle.textContent=collapsed?'Expand section':'Collapse section'}toggle.onclick=()=>{const collapsed=!section.classList.contains('collapsed');collapseState[section.id]=collapsed;saveCollapseState();setCollapsed(collapsed)};setCollapsed(collapseState[section.id]===true)});
-    const root=document.documentElement;document.getElementById('theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'};
-    document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}catch{b.textContent='Select code'}});
-
-    let objectState={x:4,y:5,parameter:'same'};const caller=document.getElementById('caller-box'),callee=document.getElementById('callee-box'),objectResult=document.getElementById('object-result');
-    function renderObjectDemo(){caller.innerHTML=`<strong>r1</strong> → Object A<br>x = ${objectState.x}, y = ${objectState.y}`;callee.innerHTML=objectState.parameter==='new'?'<strong>r</strong> → Object B<br>x = 99, y = 99<br><small>Object A is still unchanged.</small>':'<strong>r</strong> → Object A<br>x = '+objectState.x+', y = '+objectState.y+'<br><small>r and r1 hold copied reference values to the same object.</small>'}
-    document.getElementById('mutate-object').onclick=()=>{objectState={x:14,y:15,parameter:'same'};objectResult.textContent='Caller observes (14, 15): the shared heap object was mutated.';renderObjectDemo()};document.getElementById('reassign-reference').onclick=()=>{objectState.parameter='new';objectResult.textContent=`Caller still observes (${objectState.x}, ${objectState.y}): only the callee's local reference was reassigned.`;renderObjectDemo()};document.getElementById('reset-object').onclick=()=>{objectState={x:4,y:5,parameter:'same'};objectResult.textContent='Choose an operation to see what the caller observes.';renderObjectDemo()};renderObjectDemo();
-
-    const fieldInputs=[...document.querySelectorAll('[data-field-size]')],referenceSize=document.getElementById('reference-size');function calculateSize(){const ref=Number(referenceSize.value),mark=8,klass=ref,fields=fieldInputs.filter(x=>x.checked).reduce((sum,x)=>sum+Number(x.dataset.fieldSize),0),subtotal=mark+klass+fields,padding=(8-subtotal%8)%8,total=subtotal+padding;document.getElementById('mark-size').textContent=mark+' B';document.getElementById('class-size').textContent=klass+' B';document.getElementById('fields-size').textContent=fields+' B';document.getElementById('padding-size').textContent=padding+' B';document.getElementById('total-size').textContent=total+' B'}fieldInputs.forEach(x=>x.addEventListener('change',calculateSize));referenceSize.addEventListener('change',calculateSize);calculateSize();
-
-    const flashcards=[['What exactly is copied when an object is passed to a method?','The reference value is copied. Both variables can point to the same heap object, but the parameter is still a separate local variable.'],['Why can a method mutate an object but not replace the caller’s variable?','Mutation follows the copied reference to the shared object. Reassignment only changes the callee’s local copy of the reference.'],['Why is a 1-byte field not usually a 1-byte object?','The object also pays for its header and alignment padding. A common 12-byte header plus one byte rounds to a 16-byte estimate.'],['Does r2 = r1 create a copy?','No. It creates another reference to the same object. A copy constructor or another explicit copying strategy must create a new object.'],['What is the danger of copying a field that is itself mutable?','Copying the nested field reference preserves sharing. The outer objects may look separate while both still mutate the same nested object.'],['Can final Random r still have r.x changed?','Yes. final prevents reassigning r to a different reference; it does not make the object immutable.']];let flashIndex=0,flash=document.getElementById('flashcard');function renderFlash(){flash.classList.remove('flip');document.getElementById('flash-question').textContent=flashcards[flashIndex][0];document.getElementById('flash-answer').textContent=flashcards[flashIndex][1];document.getElementById('flash-count').textContent=`${flashIndex+1} of ${flashcards.length}`}flash.onclick=()=>flash.classList.toggle('flip');flash.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flash.classList.toggle('flip')}};document.getElementById('flash-next').onclick=()=>{flashIndex=(flashIndex+1)%flashcards.length;renderFlash()};document.getElementById('flash-prev').onclick=()=>{flashIndex=(flashIndex-1+flashcards.length)%flashcards.length;renderFlash()};renderFlash();
-
+    sections.forEach(section=>{const heading=[...section.children].find(child=>child.tagName==='H2');if(!heading)return;const body=document.createElement('div');body.className='section-body';body.id=`${section.id}-content`;const row=document.createElement('div');row.className='section-title-row';section.insertBefore(row,heading);row.appendChild(heading);[...section.children].filter(child=>child!==row).forEach(child=>body.appendChild(child));section.appendChild(body);if(section.id==='start')return;section.classList.add('collapsible-section');const toggle=document.createElement('button');toggle.type='button';toggle.className='section-toggle';toggle.setAttribute('aria-controls',body.id);row.appendChild(toggle);function setCollapsed(collapsed){section.classList.toggle('is-collapsed',collapsed);toggle.setAttribute('aria-expanded',String(!collapsed));toggle.textContent=collapsed?'Expand section':'Collapse section'}toggle.addEventListener('click',()=>{const collapsed=!section.classList.contains('is-collapsed');collapseState[section.id]=collapsed;saveCollapseState();setCollapsed(collapsed)});setCollapsed(collapseState[section.id]===true)});
+    sections.forEach(section=>{const link=document.createElement('a');link.href=`#${section.id}`;link.textContent=section.dataset.label;nav.appendChild(link)});const navLinks=[...nav.querySelectorAll('a')];nav.addEventListener('click',event=>{const link=event.target.closest('a');if(!link)return;const target=document.getElementById(link.hash.slice(1));if(target?.classList.contains('is-collapsed')){target.querySelector('.section-toggle').click();event.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'})}});const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)navLinks.forEach(link=>link.classList.toggle('active',link.hash===`#${entry.target.id}`))}),{rootMargin:'-42% 0px -52% 0px'});sections.forEach(section=>observer.observe(section));
+    const root=document.documentElement,themeButton=document.getElementById('theme');function setTheme(theme){if(theme)root.dataset.theme=theme;else delete root.dataset.theme;const dark=(root.dataset.theme||getComputedStyle(root).colorScheme)==='dark';themeButton.textContent=dark?'Theme: Dark':'Theme: Light';themeButton.setAttribute('aria-pressed',String(dark))}const savedTheme=localStorage.getItem('engineering-notes:theme');setTheme(savedTheme||null);themeButton.addEventListener('click',()=>{const dark=(root.dataset.theme||getComputedStyle(root).colorScheme)==='dark';const next=dark?'light':'dark';localStorage.setItem('engineering-notes:theme',next);setTheme(next)});
+    document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);button.textContent='Copied';setTimeout(()=>button.textContent='Copy',1200)}catch{button.textContent='Select code'}}));if(window.hljs)document.querySelectorAll('pre code').forEach(block=>window.hljs.highlightElement(block));
+    let objectState={x:4,y:5,parameter:'same'};const caller=document.getElementById('caller-box'),callee=document.getElementById('callee-box'),objectResult=document.getElementById('object-result');function renderObjectDemo(){caller.innerHTML=`<strong>point</strong> → Point A<br>x = ${objectState.x}, y = ${objectState.y}`;callee.innerHTML=objectState.parameter==='new'?'<strong>point</strong> → Point B<br>x = 99, y = 99<br><small>Point A is still unchanged.</small>':'<strong>point</strong> → Point A<br>x = '+objectState.x+', y = '+objectState.y+'<br><small>point and the caller hold copied reference values to the same object.</small>'}document.getElementById('mutate-object').onclick=()=>{objectState={x:14,y:15,parameter:'same'};objectResult.textContent='Caller observes (14, 15): the shared heap object was mutated.';renderObjectDemo()};document.getElementById('reassign-reference').onclick=()=>{objectState.parameter='new';objectResult.textContent=`Caller still observes (${objectState.x}, ${objectState.y}): only the callee's local reference was reassigned.`;renderObjectDemo()};document.getElementById('reset-object').onclick=()=>{objectState={x:4,y:5,parameter:'same'};objectResult.textContent='Choose an operation to see what the caller observes.';renderObjectDemo()};renderObjectDemo();
+    const fieldInputs=[...document.querySelectorAll('[data-field-size],[data-ref]')],referenceSize=document.getElementById('reference-size');function calculateSize(){const ref=Number(referenceSize.value),mark=8,klass=ref,fields=fieldInputs.filter(input=>input.checked).reduce((sum,input)=>sum+(input.hasAttribute('data-ref')?ref:Number(input.dataset.fieldSize)),0),subtotal=mark+klass+fields,padding=(8-subtotal%8)%8,total=subtotal+padding;document.getElementById('mark-size').textContent=`${mark} B`;document.getElementById('class-size').textContent=`${klass} B`;document.getElementById('fields-size').textContent=`${fields} B`;document.getElementById('padding-size').textContent=`${padding} B`;document.getElementById('total-size').textContent=`${total} B`}fieldInputs.forEach(input=>input.addEventListener('change',calculateSize));referenceSize.addEventListener('change',calculateSize);calculateSize();
+    const flashcards=[['What exactly is copied when an object is passed to a method?','The reference value is copied. Both variables can point to the same heap object, but the parameter is still a separate local variable.'],['Why can a method mutate an object but not replace the caller’s variable?','Mutation follows the copied reference to the shared object. Reassignment only changes the callee’s local copy of the reference.'],['Why is a 1-byte field not usually a 1-byte object?','The object also pays for its header and alignment padding. A common 12-byte header plus one byte rounds to a 16-byte estimate.'],['Does alias = original create a copy?','No. It creates another reference to the same object. A copy constructor or another explicit copying strategy must create a new object.'],['What is the danger of copying a field that is itself mutable?','Copying the nested field reference preserves sharing. The outer objects may look separate while both still mutate the same nested object.'],['Can final Box box still have box.value changed?','Yes. final prevents reassigning box to a different reference; it does not make the object immutable.']];let flashIndex=0,flash=document.getElementById('flashcard'),flashFront=document.getElementById('flash-front'),flashBack=document.getElementById('flash-back');function renderFlash(){flash.classList.remove('flip');flashFront.setAttribute('aria-hidden','false');flashBack.setAttribute('aria-hidden','true');document.getElementById('flash-question').textContent=flashcards[flashIndex][0];document.getElementById('flash-answer').textContent=flashcards[flashIndex][1];document.getElementById('flash-count').textContent=`${flashIndex+1} of ${flashcards.length}`}function flipFlash(){const flipped=!flash.classList.contains('flip');flash.classList.toggle('flip',flipped);flashFront.setAttribute('aria-hidden',String(flipped));flashBack.setAttribute('aria-hidden',String(!flipped))}flash.addEventListener('click',flipFlash);flash.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();flipFlash()}});document.getElementById('flash-next').onclick=()=>{flashIndex=(flashIndex+1)%flashcards.length;renderFlash()};document.getElementById('flash-prev').onclick=()=>{flashIndex=(flashIndex-1+flashcards.length)%flashcards.length;renderFlash()};renderFlash();
     const questions=[
-      {q:'What is printed?',o:['1','9','A NullPointerException'],a:0,w:'reassign(Box b) changes only its local copy. The caller still points to the original Box whose n is 1.'},
-      {q:'Using the estimate in this chapter, what is the size of an object with a 12 B header, one int, one boolean, and one compressed 4 B reference?',o:['17 B','21 B','24 B','32 B'],a:2,w:'12 + 4 + 1 + 4 = 21 B; padding rounds it up to the next multiple of 8: 24 B.'},
-      {q:'Which statement about final Box box is correct?',o:['Neither box nor box.n can change','box can be reassigned but box.n cannot change','box cannot be reassigned but box.n can change','final makes Box deeply immutable'],a:2,w:'final freezes the reference variable, not the object graph it points to.'},
-      {q:'Box a = new Box(1); Box b = a; b.n = 2; What is a.n?',o:['1','2','It depends on the GC','Compilation fails'],a:1,w:'a and b are aliases for the same heap object.'},
-      {q:'A copy constructor copies an outer field Address address; as address = other.address. What does that create?',o:['A full deep copy','A shared nested Address reference','A primitive copy','A new Address automatically'],a:1,w:'The outer object is new, but its Address field still points to the same nested object.'},
-      {q:'What happens after this method returns: void clear(Box b) { b = null; }?',o:['The caller’s Box variable becomes null','The heap object is immediately collected','Only the local parameter becomes null','Every reference to the object becomes null'],a:2,w:'The null value is assigned to the parameter’s local copy. The caller’s reference is unchanged.'},
-      {q:'Why is String name counted as a reference-sized field in the object estimate?',o:['A String always has four bytes','The field stores an address; the String object is separate','Strings are stored on the stack','The JVM ignores reference fields'],a:1,w:'The Student field stores a reference to a separate String object, not the String’s character storage inline.'},
-      {q:'Which design best prevents an async consumer from seeing later mutations to an event payload?',o:['Pass the same mutable object to every consumer','Make the payload field final only','Publish an immutable snapshot or deliberate defensive copy','Set the local variable to null after publishing'],a:2,w:'A stable immutable snapshot gives consumers ownership-independent data. final alone does not make nested state immutable.'}
+      {q:'What is printed by this complete program?',code:`public class TraceOne {\n    static final class Box {\n        int value;\n        Box(int value) { this.value = value; }\n    }\n    static void reassign(Box box) {\n        box = new Box(9);\n    }\n    public static void main(String[] args) {\n        Box box = new Box(1);\n        reassign(box);\n        System.out.println(box.value);\n    }\n}`,o:['1','9','null'],a:0,w:'The parameter receives a copied reference. Reassigning it does not change the caller’s box variable.'},
+      {q:'Using the classic estimate in this chapter, what is the size of an object with a 12 B header, one int, one boolean, and one compressed 4 B reference?',o:['17 B','21 B','24 B','32 B'],a:2,w:'12 + 4 + 1 + 4 = 21 B; padding rounds it up to the next multiple of 8: 24 B.'},
+      {q:'What is printed by this complete program?',code:`public class TraceThree {\n    static final class Box {\n        int value;\n    }\n    public static void main(String[] args) {\n        final Box box = new Box();\n        box.value = 10;\n        System.out.println(box.value);\n    }\n}`,o:['0','10','Compilation fails because box is final'],a:1,w:'final prevents reassigning the reference; it does not prevent mutation of the object’s fields.'},
+      {q:'What is printed by this complete program?',code:`public class TraceFour {\n    static final class Box {\n        int value;\n    }\n    public static void main(String[] args) {\n        Box first = new Box();\n        first.value = 1;\n        Box second = first;\n        second.value = 2;\n        System.out.println(first.value);\n    }\n}`,o:['1','2','Compilation fails because aliases are not allowed'],a:1,w:'first and second are two references to the same heap object.'},
+      {q:'What is printed by this complete program?',code:`public class TraceFive {\n    static final class Address {\n        String city;\n        Address(String city) { this.city = city; }\n    }\n    static final class Student {\n        Address address;\n        Student(Address address) { this.address = address; }\n        Student shallowCopy() { return new Student(address); }\n    }\n    public static void main(String[] args) {\n        Student first = new Student(new Address("Pune"));\n        Student second = first.shallowCopy();\n        second.address.city = "Delhi";\n        System.out.println(first.address.city);\n    }\n}`,o:['Pune','Delhi','null'],a:1,w:'The outer Student is new, but shallowCopy copies the Address reference, so both students share the same Address.'},
+      {q:'What is printed by this complete program?',code:`public class TraceSix {\n    static final class Box {\n        int value;\n        Box(int value) { this.value = value; }\n    }\n    static void clear(Box box) {\n        box = null;\n    }\n    public static void main(String[] args) {\n        Box box = new Box(7);\n        clear(box);\n        System.out.println(box.value);\n    }\n}`,o:['7','0','NullPointerException'],a:0,w:'Only the local parameter becomes null. The caller still holds its original reference.'},
+      {q:'Which statement about a String field is correct in the classic compressed-reference estimate?',o:['The characters are stored inline inside every containing object','The field stores a reference; the separate String object has its own layout','Every String field is exactly 4 bytes on every JVM','String fields do not count toward object size'],a:1,w:'A reference field stores a pointer-sized value. The separate String object and its backing storage are additional objects.'},
+      {q:'Which design best prevents an asynchronous consumer from seeing later mutations to an event payload?',o:['Pass the same mutable object to every consumer','Mark the reference final only','Publish an immutable snapshot or deliberate defensive copy','Set the local variable to null after publishing'],a:2,w:'A stable immutable snapshot gives consumers ownership-independent data. final alone does not make nested state immutable.'}
     ];
-    const quiz=document.getElementById('quiz');let answered=0,correct=0;questions.forEach((question,index)=>{const box=document.createElement('article');box.className='quiz-card';box.innerHTML=`<h3>${index+1}. ${question.q}</h3><div class="options"></div><p class="why" hidden></p>`;const options=box.querySelector('.options'),why=box.querySelector('.why');question.o.forEach((option,optionIndex)=>{const button=document.createElement('button');button.type='button';button.textContent=option;button.onclick=()=>{options.querySelectorAll('button').forEach((item,itemIndex)=>{item.disabled=true;if(itemIndex===question.a)item.classList.add('right')});if(optionIndex===question.a)correct++;else button.classList.add('wrong');why.hidden=false;why.textContent=question.w;answered++;if(answered===questions.length)document.getElementById('score').textContent=`Score: ${correct} of ${questions.length}. Revisit every explanation you missed.`};options.appendChild(button)});quiz.appendChild(box)});
+    const quiz=document.getElementById('quiz'),score=document.getElementById('score');let answered=0,correct=0;function shuffle(items){return [...items].sort(()=>Math.random()-.5)}function renderQuiz(){quiz.replaceChildren();answered=0;correct=0;score.textContent='';questions.forEach((question,index)=>{const box=document.createElement('article');box.className='quiz-card';const heading=document.createElement('h3');heading.textContent=`${index+1}. ${question.q}`;box.appendChild(heading);if(question.code){const pre=document.createElement('pre');pre.className='quiz-code';const code=document.createElement('code');code.className='language-java';code.textContent=question.code;pre.appendChild(code);box.appendChild(pre)}const options=document.createElement('div');options.className='options';const explanation=document.createElement('p');explanation.className='why';explanation.setAttribute('aria-live','polite');explanation.hidden=true;shuffle(question.o.map((text,optionIndex)=>({text,optionIndex}))).forEach(option=>{const button=document.createElement('button');button.type='button';button.textContent=option.text;button.addEventListener('click',()=>{options.querySelectorAll('button').forEach((item,itemIndex)=>{item.disabled=true;if(option.optionIndex===question.a&&item.textContent===question.o[question.a])item.classList.add('right');if(item.textContent===question.o[question.a])item.classList.add('right')});if(option.optionIndex!==question.a)button.classList.add('wrong');else correct++;explanation.hidden=false;explanation.textContent=question.w;answered++;if(answered===questions.length)score.textContent=`Score: ${correct} of ${questions.length}. Revisit every explanation you missed.`});options.appendChild(button)});box.appendChild(options);box.appendChild(explanation);quiz.appendChild(box)});if(window.hljs)quiz.querySelectorAll('pre code').forEach(block=>window.hljs.highlightElement(block))}document.getElementById('retry-quiz').addEventListener('click',renderQuiz);renderQuiz();
   </script>
 </body>
 </html>
