@@ -209,7 +209,7 @@
     const percent = all.length ? Math.round((done / all.length) * 100) : 0;
     document.getElementById('overall-count').textContent = `${done} / ${all.length} done`;
     document.getElementById('overall-meter-fill').style.width = `${percent}%`;
-    document.getElementById('overall-message').textContent = percent === 100 ? 'Everything is complete. Keep the knowledge warm with spaced revision.' : `${percent}% of the Java series is fully revised. Small, consistent checks beat a giant catch-up session.`;
+    document.getElementById('overall-message').textContent = percent === 100 ? 'Everything is complete. Keep the knowledge warm with spaced revision.' : `${percent}% of the series is fully revised. Small, consistent checks beat a giant catch-up session.`;
     bindCheckboxes();
   }
 
@@ -238,7 +238,7 @@
   });
 
   document.getElementById('reset-progress').addEventListener('click', () => {
-    if (!window.confirm('Reset all checklist progress for this Java tracker?')) return;
+    if (!window.confirm('Reset all checklist progress for this tracker?')) return;
     state = {};
     saveState();
     render();
