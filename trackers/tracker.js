@@ -2,7 +2,7 @@
   const root = document.querySelector('[data-tracker-root]');
   if (!root) return;
 
-  const episode = (number, title, sourceStatus, duration, views, notes = '', revise = '', sourceNote = '') => ({
+  const episode = (number, title, sourceStatus, duration, views, notes = '', revise = '', sourceNote = '', href = '') => ({
     id: `episode-${number}`,
     number,
     title,
@@ -12,6 +12,7 @@
     notes,
     revise,
     sourceNote,
+    href,
     defaultProgress: {
       watched: sourceStatus === 'Watched' || sourceStatus === 'Re-watch',
       notes: notes === 'DONE',
@@ -44,7 +45,7 @@
       chapters: [
         episode(12, 'Object Oriented Programming in Java | Classes, Objects, new Keyword', 'Watched', '1:05:11', '266k', 'DONE'),
         episode(13, 'Constructors in Java | Constructor Chaining, Overloading & this', 'Re-watch', '58:02', '93k', 'DONE'),
-        episode(14, 'Objects Deep Dive | Size, Call by Value vs Reference | Shallow vs Deep Copy', 'Watched', '44:21', '58k', 'DONE', 'Done'),
+        episode(14, 'Objects Deep Dive | Size, Call by Value vs Reference | Shallow vs Deep Copy', 'Watched', '44:21', '58k', 'DONE', 'Done', '', 'notes/java-oop/episode-14-object-deep-dive.html'),
         episode(15, 'Static & Final in Java | Static Methods, Blocks & String[] args', 'Watched', '45:28', '54k', 'DONE', 'Done'),
         episode(16, 'Encapsulation & Inheritance in Java | Java Packages & Super Keyword', 'Watched', '1:38:02', '89k', 'DONE'),
         episode(17, 'Abstraction & Polymorphism in Depth | Abstract Class vs Interfaces', 'Re-watch', '1:28:01', '72k', 'DONE'),
@@ -111,6 +112,7 @@
   ];
 
   const storageKey = `engineering-notes:${root.dataset.trackerId || 'tracker'}`;
+  const pathPrefix = root.dataset.pathPrefix || '';
   let state = readState();
   let activeFilter = 'all';
   let searchTerm = '';
@@ -180,6 +182,7 @@
       <div class="episode-meta"><span class="source-status source-${chapter.sourceStatus.toLowerCase().replace(/[^a-z]+/g, '-')}">${chapter.sourceStatus}</span><span>${chapter.duration}</span><span>${chapter.views} views</span></div>
       ${chapter.notes ? `<p class="source-record">Notes: <strong>${chapter.notes}</strong>${chapter.revise ? ` · Revise: <strong>${chapter.revise}</strong>` : ''}</p>` : ''}
       ${sourceNote}
+      ${chapter.href ? `<a class="chapter-link" href="${pathPrefix}${chapter.href}">Open notebook <span aria-hidden="true">↗</span></a>` : ''}
       <div class="checklist" aria-label="Episode ${chapter.number} revision checklist">${checklist}</div>
     </article>`;
   }
