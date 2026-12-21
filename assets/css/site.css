@@ -31,6 +31,8 @@ section { margin-top:64px; }
 .subject-home-card h3 { margin:11px 0 8px; font-size:1.25rem; }
 .subject-home-card > p { margin:0; color:var(--muted); }
 .subject-home-card .planned { margin-top:18px; font-size:.9rem; }
+.subject-tracker-link { display:inline-flex; align-items:center; gap:7px; margin-top:18px; color:var(--accent); font-size:.88rem; font-weight:750; text-decoration:none; }
+.subject-tracker-link:hover { text-decoration:underline; }
 .subject-note { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; padding:12px 13px; border:1px solid var(--line); border-radius:10px; color:inherit; text-decoration:none; }
 .subject-note:hover { border-color:var(--accent); color:var(--accent); }
 .subject-note strong,.subject-note small { display:block; }
