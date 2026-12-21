@@ -191,17 +191,19 @@
     const sourceNote = chapter.sourceNote ? `<p class="source-note"><strong>Note:</strong> ${chapter.sourceNote}</p>` : '';
 
     return `<article class="chapter-card status-${status}">
-      <div class="chapter-card-top">
+      <div class="card-main">
+        <p class="episode-number">Episode ${chapter.number}</p>
+        <h3>${chapter.title}</h3>
+        <div class="episode-meta"><span class="source-status source-${chapter.sourceStatus.toLowerCase().replace(/[^a-z]+/g, '-')}">${chapter.sourceStatus}</span><span>${chapter.duration}</span><span>${chapter.views} views</span></div>
+        ${chapter.notes ? `<p class="source-record">Notes: <strong>${chapter.notes}</strong>${chapter.revise ? ` · Revise: <strong>${chapter.revise}</strong>` : ''}</p>` : ''}
+        ${sourceNote}
+        ${chapter.href ? `<a class="chapter-link" href="${pathPrefix}${chapter.href}">Open notebook <span aria-hidden="true">↗</span></a>` : ''}
+      </div>
+      <div class="card-aside">
         <span class="status-badge"><span class="status-dot" aria-hidden="true"></span>${statusLabel}</span>
         <span class="check-count">${completed} / 4</span>
+        <div class="checklist" aria-label="Episode ${chapter.number} revision checklist">${checklist}</div>
       </div>
-      <p class="episode-number">Episode ${chapter.number}</p>
-      <h3>${chapter.title}</h3>
-      <div class="episode-meta"><span class="source-status source-${chapter.sourceStatus.toLowerCase().replace(/[^a-z]+/g, '-')}">${chapter.sourceStatus}</span><span>${chapter.duration}</span><span>${chapter.views} views</span></div>
-      ${chapter.notes ? `<p class="source-record">Notes: <strong>${chapter.notes}</strong>${chapter.revise ? ` · Revise: <strong>${chapter.revise}</strong>` : ''}</p>` : ''}
-      ${sourceNote}
-      ${chapter.href ? `<a class="chapter-link" href="${pathPrefix}${chapter.href}">Open notebook <span aria-hidden="true">↗</span></a>` : ''}
-      <div class="checklist" aria-label="Episode ${chapter.number} revision checklist">${checklist}</div>
     </article>`;
   }
 

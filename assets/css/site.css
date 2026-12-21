@@ -38,8 +38,7 @@ section { margin-top:64px; }
 .subject-note strong,.subject-note small { display:block; }
 .subject-note strong { font-size:.93rem; }
 .subject-note small { margin-top:2px; color:var(--muted); font-size:.78rem; }
-.chapter-card .episode-number { min-height:0; margin:17px 0 5px; color:var(--accent); font-size:.78rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
-.chapter-card h3 { margin-top:0; }
+.chapter-card .episode-number { min-height:0; margin:0 0 5px; color:var(--accent); font-size:.78rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
 .episode-meta { display:flex; flex-wrap:wrap; gap:7px 12px; color:var(--muted); font-size:.78rem; }
 .episode-meta > span:not(.source-status)::before { content:"·"; margin-right:7px; color:var(--line); }
 .source-status { padding:3px 7px; border-radius:999px; background:color-mix(in srgb,var(--line) 48%,var(--surface)); font-weight:700; }
@@ -86,10 +85,11 @@ section { margin-top:64px; }
 .subject-toggle { border:1px solid var(--line); border-radius:999px; padding:5px 10px; color:var(--muted); background:var(--surface); font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; }
 .subject-toggle:hover { border-color:var(--accent); color:var(--accent); }
 .subject-section.is-collapsed .chapter-grid { display:none; }
-.chapter-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:14px; }
-.chapter-card { min-height:300px; padding:20px; border:1px solid var(--line); border-radius:16px; background:var(--surface); box-shadow:0 1px 2px rgb(24 32 44 / .04); }
+.chapter-grid { display:flex; flex-direction:column; gap:10px; }
+.chapter-card { min-height:0; display:flex; align-items:stretch; padding:0; border:1px solid var(--line); border-radius:16px; background:var(--surface); box-shadow:0 1px 2px rgb(24 32 44 / .04); overflow:hidden; }
+.card-main { flex:1; min-width:0; padding:16px 20px; }
+.card-aside { flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:10px; padding:16px 20px; border-left:1px solid var(--line); }
 .chapter-card.status-done { border-color:color-mix(in srgb,#159447 45%,var(--line)); }
-.chapter-card-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .status-badge { display:inline-flex; align-items:center; gap:7px; padding:5px 9px; border-radius:999px; background:color-mix(in srgb,var(--line) 48%,var(--surface)); color:var(--muted); font-size:.78rem; font-weight:750; }
 .status-dot { width:7px; height:7px; border-radius:50%; background:var(--muted); }
 .status-progress .status-badge { color:#a56400; background:color-mix(in srgb,#f5a623 15%,var(--surface)); }
@@ -97,11 +97,11 @@ section { margin-top:64px; }
 .status-done .status-badge { color:#137b3d; background:color-mix(in srgb,#159447 13%,var(--surface)); }
 .status-done .status-dot { background:#159447; }
 .check-count { color:var(--muted); font-size:.8rem; }
-.chapter-card h3 { margin:17px 0 7px; font-size:1.2rem; }
-.chapter-card p { min-height:50px; margin:0; color:var(--muted); font-size:.92rem; line-height:1.5; }
+.chapter-card h3 { margin:0 0 7px; font-size:1.1rem; }
+.chapter-card p { min-height:0; margin:0; color:var(--muted); font-size:.92rem; line-height:1.5; }
 .chapter-link { display:inline-block; margin-top:14px; color:var(--accent); font-size:.9rem; font-weight:700; text-decoration:none; }
 .chapter-link:hover { text-decoration:underline; }
-.checklist { display:grid; grid-template-columns:1fr 1fr; gap:7px 10px; margin-top:18px; padding-top:15px; border-top:1px solid var(--line); }
+.checklist { display:grid; grid-template-columns:1fr 1fr; gap:7px 10px; }
 .check-item { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:.82rem; cursor:pointer; }
 .check-item input { position:absolute; width:1px; height:1px; opacity:0; }
 .check-box { display:grid; width:17px; height:17px; flex:0 0 17px; place-items:center; border:1.5px solid color-mix(in srgb,var(--muted) 60%,var(--line)); border-radius:5px; background:var(--surface); }
@@ -122,4 +122,7 @@ section { margin-top:64px; }
   .overall-meter { min-width:0; text-align:left; }
   .search-box { width:100%; margin-left:0; }
   .search-box input { width:100%; }
+  .chapter-card { flex-direction:column; }
+  .card-aside { border-left:0; border-top:1px solid var(--line); flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .card-aside .checklist { width:100%; }
 }
