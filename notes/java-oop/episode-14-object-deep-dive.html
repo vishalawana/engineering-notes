@@ -46,13 +46,13 @@
       <h2>The one mental model to keep</h2>
       <p class="section-lead">A variable holding an object does not contain the whole object. It contains a reference value that points to an object somewhere in the heap.</p>
       <div class="callout"><p><b>Memory hook:</b> Java passes everything by value. For objects, the value being copied is the reference. Mutating the shared object is visible to both variables; reassigning the copied reference is not.</p></div>
-      <div class="memory-layout"><div class="memory-pane"><h3>Stack frame</h3><div class="memory-box"><strong>Student student</strong><br>reference value: 0xA1</div><div class="memory-arrow">──────── points to ────────▶</div><p class="truth">When the method returns, this local variable disappears with its stack frame.</p></div><div class="memory-pane"><h3>Heap object</h3><div class="memory-box"><strong>Object A · Student</strong><br>header: metadata<br>name: reference<br>age: 21<br>rollNo: 7<br>college: reference</div><p class="truth">The object remains while it is reachable. Collection can reclaim it only after no live reference can reach it.</p></div></div>
+      <div class="memory-layout"><div class="memory-pane"><h3>Stack frame</h3><div class="memory-box"><strong>Student student</strong><br>reference value: illustrative 0xA1</div><div class="memory-arrow">──────── points to ────────▶</div><p class="truth">The address is illustrative; Java never exposes a real object address. Local primitives and local references live in a stack frame, but primitive fields live inside their heap object.</p></div><div class="memory-pane"><h3>Heap object</h3><div class="memory-box"><strong>Object A · Student</strong><br>header: metadata<br>name: reference<br>age: 21<br>rollNo: 7<br>college: reference</div><p class="truth">Garbage collection can reclaim the object once it is unreachable from GC roots. A cycle of unreachable objects is still collectable.</p></div></div>
     </section>
 
     <section id="try-it" data-label="Try it">
       <h2>Try the reference-copy experiment</h2>
       <p class="section-lead">Both buttons pass the same starting reference into a method. One mutates the shared object; the other only repoints the method’s local copy.</p>
-      <div class="memory-layout"><div class="memory-pane"><h3>Caller: <code>main</code></h3><div class="memory-box" id="caller-box"></div></div><div class="memory-pane"><h3>Callee: <code>change(Point point)</code></h3><div class="memory-box" id="callee-box"></div><div class="memory-buttons"><button type="button" id="mutate-object">Mutate object</button><button type="button" id="reassign-reference">Reassign parameter</button><button type="button" id="reset-object">Reset</button></div><div class="demo-result" id="object-result" aria-live="polite">Choose an operation to see what the caller observes.</div></div></div>
+      <div class="memory-layout"><div class="memory-pane"><h3>Caller: <code>main</code></h3><div class="memory-box" id="caller-box"></div></div><div class="memory-pane"><h3>Callee: <code>change(Point point)</code></h3><div class="memory-box" id="callee-box"></div><div class="memory-buttons"><button type="button" id="mutate-object">Mutate object</button><button type="button" id="reassign-reference">Reassign parameter</button><button type="button" id="null-parameter">Null parameter</button><button type="button" id="swap-parameters">Swap parameters</button><button type="button" id="reset-object">Reset</button></div><div class="demo-result" id="object-result" aria-live="polite">Choose an operation to see what the caller observes.</div></div></div>
       <div class="code"><button class="copy" type="button" data-copy="pass-code">Copy</button><pre><code id="pass-code" class="language-java">public class ReferencePassingDemo {
     static final class Point {
         int x;
@@ -73,11 +73,23 @@
         point = new Point(99, 99);
     }
 
+    static void clear(Point point) {
+        point = null;
+    }
+
+    static void swap(Point left, Point right) {
+        Point temporary = left;
+        left = right;
+        right = temporary;
+    }
+
     public static void main(String[] args) {
         Point point = new Point(4, 5);
         mutate(point);
         System.out.println(point.x + ", " + point.y); // 14, 15
         reassign(point);
+        System.out.println(point.x + ", " + point.y); // 14, 15
+        clear(point);
         System.out.println(point.x + ", " + point.y); // 14, 15
     }
 }</code></pre></div>
@@ -87,6 +99,41 @@
       <h2>Deep dive: identity, layout, and ownership</h2>
       <p class="section-lead">These are three separate questions: which object is this, how might a JVM lay it out, and who is allowed to mutate it?</p>
       <div class="wrong-right"><div class="wrong"><b>✗ Common shortcut</b><p>“A reference is the object.” A reference is a value that identifies or points to an object; it is not the object’s fields.</p></div><div class="right"><b>✓ Precise model</b><p>Variables hold values. A reference value can point to a heap object. Copying that value creates another route to the same object.</p></div></div>
+      <h3 style="margin-top:28px"><code>==</code> asks identity; <code>equals()</code> asks logical equality</h3>
+      <p>For references, <code>==</code> checks whether two variables point to the exact same object. <code>equals()</code> only has value-based meaning when the class overrides it. If you override <code>equals()</code>, override <code>hashCode()</code> too.</p>
+      <div class="code"><button class="copy" type="button" data-copy="identity-code">Copy</button><pre><code id="identity-code" class="language-java">public class IdentityDemo {
+    static final class Point {
+        int x;
+        int y;
+
+        Point(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (!(other instanceof Point)) return false;
+            Point point = (Point) other;
+            return x == point.x &amp;&amp; y == point.y;
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * x + y;
+        }
+    }
+
+    public static void main(String[] args) {
+        Point first = new Point(2, 3);
+        Point second = new Point(2, 3);
+        System.out.println(first == second);      // false
+        System.out.println(first.equals(second)); // true
+    }
+}</code></pre></div>
+      <h3 style="margin-top:28px"><code>clone()</code> is usually the wrong default</h3>
+      <p><code>Object.clone()</code> performs a field-by-field shallow copy. The <code>Cloneable</code> marker has no copy method, and the convention relies on a protected method plus checked exception. That makes the contract easy to get wrong, especially when mutable nested fields exist. Prefer a copy constructor or a named factory whose depth is obvious.</p>
+      <div class="wrong-right"><div class="wrong"><b>✗ Ambiguous</b><p><code>value.clone()</code>: readers must know whether the class supports it and whether nested state is shared.</p></div><div class="right"><b>✓ Explicit</b><p><code>new Student(existing)</code> or <code>Student.deepCopyOf(existing)</code>: the code names the ownership decision.</p></div></div>
       <div class="code"><button class="copy" type="button" data-copy="primitive-code">Copy</button><pre><code id="primitive-code" class="language-java">public class ValuePassingDemo {
     static void addTen(int value) {
         value += 10;
@@ -101,9 +148,9 @@
       <h3 style="margin-top:28px">Object size: a typical HotSpot estimate</h3>
       <p>For a classic 64-bit HotSpot layout with compressed class pointers, a useful estimate is:</p>
       <div class="callout"><p><b>Estimated size = object header + instance fields + alignment padding.</b> The result is implementation-dependent, not a Java-language guarantee.</p></div>
-      <div class="size-lab"><div class="lab" style="padding:18px"><h3>Choose instance fields</h3><div class="field-list"><label><input type="checkbox" data-field-size="4" checked> <code>int age</code> · 4 B</label><label><input type="checkbox" data-field-size="4" checked> <code>int rollNo</code> · 4 B</label><label><input type="checkbox" data-ref checked> <code>String name</code> · reference</label><label><input type="checkbox" data-ref checked> <code>String college</code> · reference</label><label><input type="checkbox" data-field-size="1"> <code>boolean active</code> · 1 B</label><label><input type="checkbox" data-field-size="8"> <code>long id</code> · 8 B</label></div><div class="size-controls"><label for="reference-size">Reference model</label><select id="reference-size"><option value="4" selected>Compressed references · 4 B</option><option value="8">Uncompressed references · 8 B</option></select></div></div><div class="size-result"><h3>Calculation</h3><div class="size-line"><span>Mark word</span><b id="mark-size">8 B</b></div><div class="size-line"><span>Class pointer</span><b id="class-size">4 B</b></div><div class="size-line"><span>Fields</span><b id="fields-size">16 B</b></div><div class="size-line"><span>Padding</span><b id="padding-size">4 B</b></div><div class="size-line"><span>Total estimate</span><b id="total-size">32 B</b></div></div></div>
-      <div class="callout warn"><p><b>Version note:</b> the classic 12 B header is not universal. JDK 24 introduced 8 B compact object headers experimentally (JEP 450); JDK 25 made them a product feature (JEP 519); Oracle JDK 27 enables them by default. Vendor flags and future releases can differ. Arrays also have array-specific metadata, including a length field, so do not reuse an ordinary-object calculation for arrays.</p></div>
-      <table><thead><tr><th>Part</th><th>Student example</th><th>Why it exists</th></tr></thead><tbody><tr><td>Header</td><td>12 B classic estimate</td><td>Runtime metadata such as identity, class, locking, and GC bookkeeping</td></tr><tr><td>Exact data</td><td>16 B with compressed references</td><td>Four fields; each <code>String</code> field stores a reference, not character storage inline</td></tr><tr><td>Padding</td><td>4 B</td><td>Rounds the 28 B subtotal to an 8-byte boundary in this model</td></tr></tbody></table>
+      <div class="size-lab"><div class="lab" style="padding:18px"><h3>Choose instance fields</h3><div class="field-list"><label><input type="checkbox" data-field-size="4" checked> <code>int age</code> · 4 B</label><label><input type="checkbox" data-field-size="4" checked> <code>int rollNo</code> · 4 B</label><label><input type="checkbox" data-ref checked> <code>String name</code> · reference</label><label><input type="checkbox" data-ref checked> <code>String college</code> · reference</label><label><input type="checkbox" data-field-size="1"> <code>boolean active</code> · 1 B</label><label><input type="checkbox" data-field-size="8"> <code>long id</code> · 8 B</label></div><div class="size-controls"><label for="layout-model">Layout model</label><select id="layout-model"><option value="classic-4" selected>Classic header 12 B · 4 B refs</option><option value="classic-8">Classic header 16 B · 8 B refs</option><option value="compact-4">Compact header 8 B · 4 B refs</option></select></div></div><div class="size-result"><h3>Calculation</h3><div class="size-line"><span>Object header</span><b id="header-size">12 B</b></div><div class="size-line"><span>Fields</span><b id="fields-size">16 B</b></div><div class="size-line"><span>Padding</span><b id="padding-size">4 B</b></div><div class="size-line"><span>Total estimate</span><b id="total-size">32 B</b></div></div></div>
+      <div class="callout warn"><p><b>Version note:</b> the classic 12 B header is not universal. JDK 24 introduced 8 B compact object headers experimentally behind a flag and off by default (JEP 450); JDK 25 made them a product feature (JEP 519); JEP 534 made compact headers the default in JDK 27. Most JDK 17/21/25 deployments may still use the classic layout, so compare both models. Compressed references commonly cover heaps up to roughly 32 GB, but exact limits depend on alignment and flags. Arrays also have array-specific metadata, including a length field.</p></div>
+      <table><thead><tr><th>Model</th><th>Student estimate</th><th>What it teaches</th></tr></thead><tbody><tr><td>Classic, 4 B refs</td><td>12 + 16 + 4 = <b>32 B</b></td><td>Traditional 12 B header plus alignment padding</td></tr><tr><td>Classic, 8 B refs</td><td>16 + 24 + 0 = <b>40 B</b></td><td>Uncompressed references enlarge both header/class metadata and reference fields</td></tr><tr><td>Compact, 4 B refs</td><td>8 + 16 + 0 = <b>24 B</b></td><td>JDK 27’s compact-header contrast; real layouts still require measurement</td></tr></tbody></table>
       <h3 style="margin-top:28px">Escape analysis: the source model is not the whole runtime</h3>
       <p>A JIT compiler can prove that a newly created object never escapes a method and may remove the allocation or replace the object with scalar fields. That is often called scalar replacement. It does not mean Java objects generally “live off-heap”; it means an optimizing runtime may avoid materialising a particular object.</p>
       <h3 style="margin-top:28px"><code>final</code> freezes a reference, not an object graph</h3>
@@ -119,7 +166,7 @@
         System.out.println(box.value); // 10
     }
 }</code></pre></div>
-      <p>For value-like data, records and immutable classes reduce aliasing surprises. A record gives you a concise immutable-looking boundary for its component references, but nested mutable components still need their own immutability or defensive copies.</p>
+      <p>For value-like data, records and immutable classes reduce aliasing surprises. A record is <b>shallowly immutable</b>: its components cannot be reassigned through the record, but a component that refers to a mutable object can still be mutated unless that nested type is immutable or defensively copied.</p>
     </section>
 
     <section id="copies" data-label="Copies">
@@ -171,6 +218,108 @@
         System.out.println(original.address.city); // Kochi: deep graph is independent
     }
 }</code></pre></div>
+      <div class="callout"><p><b>Why is <code>city</code> copied by reference in the copy constructor?</b> <code>String</code> is immutable, so sharing the same string value is safe. If <code>Address</code> contained a mutable object instead, that nested object would need its own copy for a truly independent graph.</p></div>
+      <h3 style="margin-top:28px">Defensive copies protect ownership boundaries</h3>
+      <p>Copy mutable input in the constructor and copy mutable state again in the getter. Otherwise callers can mutate your internal state without calling a business method.</p>
+      <div class="code"><button class="copy" type="button" data-copy="defensive-code">Copy</button><pre><code id="defensive-code" class="language-java">public class DefensiveCopyDemo {
+    static final class Address {
+        String city;
+
+        Address(String city) {
+            this.city = city;
+        }
+
+        Address(Address other) {
+            this.city = other.city;
+        }
+    }
+
+    static final class Profile {
+        private final Address address;
+
+        Profile(Address address) {
+            this.address = new Address(address); // copy input
+        }
+
+        Address getAddress() {
+            return new Address(address);         // copy output
+        }
+    }
+
+    public static void main(String[] args) {
+        Address input = new Address("Pune");
+        Profile profile = new Profile(input);
+        input.city = "Delhi";
+        System.out.println(profile.getAddress().city); // Pune
+        Address returned = profile.getAddress();
+        returned.city = "Kochi";
+        System.out.println(profile.getAddress().city); // Pune
+    }
+}</code></pre></div>
+    </section>
+
+    <section id="collections" data-label="Collection copies">
+      <h2>Collection copies are shallow too</h2>
+      <p class="section-lead">The collection container can be new while the elements remain shared. The method name tells you about the container’s mutability, not whether every element was cloned.</p>
+      <div class="compare"><div><b><code>new ArrayList&lt;&gt;(source)</code></b><p>New mutable list; element references are copied.</p></div><div class="good"><b><code>List.copyOf(source)</code></b><p>New unmodifiable list; element references are still copied, not cloned.</p></div></div>
+      <div class="callout warn"><p><b>View versus copy:</b> <code>Collections.unmodifiableList(source)</code> is an unmodifiable view. If another reference mutates <code>source</code>, the view reflects that change. It is not an independent snapshot.</p></div>
+      <div class="code"><button class="copy" type="button" data-copy="collection-code">Copy</button><pre><code id="collection-code" class="language-java">import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class CollectionCopyDemo {
+    static final class Box {
+        int value;
+        Box(int value) { this.value = value; }
+    }
+
+    public static void main(String[] args) {
+        Box element = new Box(1);
+        List&lt;Box&gt; source = new ArrayList&lt;&gt;();
+        source.add(element);
+        List&lt;Box&gt; copiedContainer = new ArrayList&lt;&gt;(source);
+        List&lt;Box&gt; immutableCopy = List.copyOf(source);
+        List&lt;Box&gt; view = Collections.unmodifiableList(source);
+
+        element.value = 2;
+        System.out.println(copiedContainer.get(0).value); // 2
+        System.out.println(immutableCopy.get(0).value);   // 2
+        System.out.println(view.get(0).value);             // 2
+    }
+}</code></pre></div>
+    </section>
+
+    <section id="traps" data-label="Swap + arrays">
+      <h2>The swap trap and array arguments</h2>
+      <p class="section-lead">A method cannot swap the caller’s reference variables, but it can mutate the array object those variables refer to. This distinction is a frequent interview edge case.</p>
+      <div class="wrong-right"><div class="wrong"><b>✗ Swap references</b><p><code>swap(first, second)</code> only swaps the local parameter copies. The caller’s variables keep their original references.</p></div><div class="right"><b>✓ Mutate an array</b><p><code>values[0] = 99</code> follows the copied array reference to the shared array object, so the caller sees the changed element.</p></div></div>
+      <div class="code"><button class="copy" type="button" data-copy="swap-code">Copy</button><pre><code id="swap-code" class="language-java">public class SwapArrayDemo {
+    static final class Point {
+        String label;
+        Point(String label) { this.label = label; }
+    }
+
+    static void swap(Point left, Point right) {
+        Point temporary = left;
+        left = right;
+        right = temporary;
+    }
+
+    static void changeFirst(int[] values) {
+        values[0] = 99;
+    }
+
+    public static void main(String[] args) {
+        Point first = new Point("A");
+        Point second = new Point("B");
+        swap(first, second);
+        System.out.println(first.label + "/" + second.label); // A/B
+
+        int[] scores = {10, 20};
+        changeFirst(scores);
+        System.out.println(scores[0]); // 99
+    }
+}</code></pre></div>
     </section>
 
     <section id="interview" data-label="Interview angle">
@@ -207,18 +356,18 @@
     sections.forEach(section=>{const link=document.createElement('a');link.href=`#${section.id}`;link.textContent=section.dataset.label;nav.appendChild(link)});const navLinks=[...nav.querySelectorAll('a')];nav.addEventListener('click',event=>{const link=event.target.closest('a');if(!link)return;const target=document.getElementById(link.hash.slice(1));if(target?.classList.contains('is-collapsed')){target.querySelector('.section-toggle').click();event.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'})}});const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)navLinks.forEach(link=>link.classList.toggle('active',link.hash===`#${entry.target.id}`))}),{rootMargin:'-42% 0px -52% 0px'});sections.forEach(section=>observer.observe(section));
     const root=document.documentElement,themeButton=document.getElementById('theme');function setTheme(theme){if(theme)root.dataset.theme=theme;else delete root.dataset.theme;const dark=(root.dataset.theme||getComputedStyle(root).colorScheme)==='dark';themeButton.textContent=dark?'Theme: Dark':'Theme: Light';themeButton.setAttribute('aria-pressed',String(dark))}const savedTheme=localStorage.getItem('engineering-notes:theme');setTheme(savedTheme||null);themeButton.addEventListener('click',()=>{const dark=(root.dataset.theme||getComputedStyle(root).colorScheme)==='dark';const next=dark?'light':'dark';localStorage.setItem('engineering-notes:theme',next);setTheme(next)});
     document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);button.textContent='Copied';setTimeout(()=>button.textContent='Copy',1200)}catch{button.textContent='Select code'}}));if(window.hljs)document.querySelectorAll('pre code').forEach(block=>window.hljs.highlightElement(block));
-    let objectState={x:4,y:5,parameter:'same'};const caller=document.getElementById('caller-box'),callee=document.getElementById('callee-box'),objectResult=document.getElementById('object-result');function renderObjectDemo(){caller.innerHTML=`<strong>point</strong> → Point A<br>x = ${objectState.x}, y = ${objectState.y}`;callee.innerHTML=objectState.parameter==='new'?'<strong>point</strong> → Point B<br>x = 99, y = 99<br><small>Point A is still unchanged.</small>':'<strong>point</strong> → Point A<br>x = '+objectState.x+', y = '+objectState.y+'<br><small>point and the caller hold copied reference values to the same object.</small>'}document.getElementById('mutate-object').onclick=()=>{objectState={x:14,y:15,parameter:'same'};objectResult.textContent='Caller observes (14, 15): the shared heap object was mutated.';renderObjectDemo()};document.getElementById('reassign-reference').onclick=()=>{objectState.parameter='new';objectResult.textContent=`Caller still observes (${objectState.x}, ${objectState.y}): only the callee's local reference was reassigned.`;renderObjectDemo()};document.getElementById('reset-object').onclick=()=>{objectState={x:4,y:5,parameter:'same'};objectResult.textContent='Choose an operation to see what the caller observes.';renderObjectDemo()};renderObjectDemo();
-    const fieldInputs=[...document.querySelectorAll('[data-field-size],[data-ref]')],referenceSize=document.getElementById('reference-size');function calculateSize(){const ref=Number(referenceSize.value),mark=8,klass=ref,fields=fieldInputs.filter(input=>input.checked).reduce((sum,input)=>sum+(input.hasAttribute('data-ref')?ref:Number(input.dataset.fieldSize)),0),subtotal=mark+klass+fields,padding=(8-subtotal%8)%8,total=subtotal+padding;document.getElementById('mark-size').textContent=`${mark} B`;document.getElementById('class-size').textContent=`${klass} B`;document.getElementById('fields-size').textContent=`${fields} B`;document.getElementById('padding-size').textContent=`${padding} B`;document.getElementById('total-size').textContent=`${total} B`}fieldInputs.forEach(input=>input.addEventListener('change',calculateSize));referenceSize.addEventListener('change',calculateSize);calculateSize();
-    const flashcards=[['What exactly is copied when an object is passed to a method?','The reference value is copied. Both variables can point to the same heap object, but the parameter is still a separate local variable.'],['Why can a method mutate an object but not replace the caller’s variable?','Mutation follows the copied reference to the shared object. Reassignment only changes the callee’s local copy of the reference.'],['Why is a 1-byte field not usually a 1-byte object?','The object also pays for its header and alignment padding. A common 12-byte header plus one byte rounds to a 16-byte estimate.'],['Does alias = original create a copy?','No. It creates another reference to the same object. A copy constructor or another explicit copying strategy must create a new object.'],['What is the danger of copying a field that is itself mutable?','Copying the nested field reference preserves sharing. The outer objects may look separate while both still mutate the same nested object.'],['Can final Box box still have box.value changed?','Yes. final prevents reassigning box to a different reference; it does not make the object immutable.']];let flashIndex=0,flash=document.getElementById('flashcard'),flashFront=document.getElementById('flash-front'),flashBack=document.getElementById('flash-back');function renderFlash(){flash.classList.remove('flip');flashFront.setAttribute('aria-hidden','false');flashBack.setAttribute('aria-hidden','true');document.getElementById('flash-question').textContent=flashcards[flashIndex][0];document.getElementById('flash-answer').textContent=flashcards[flashIndex][1];document.getElementById('flash-count').textContent=`${flashIndex+1} of ${flashcards.length}`}function flipFlash(){const flipped=!flash.classList.contains('flip');flash.classList.toggle('flip',flipped);flashFront.setAttribute('aria-hidden',String(flipped));flashBack.setAttribute('aria-hidden',String(!flipped))}flash.addEventListener('click',flipFlash);flash.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();flipFlash()}});document.getElementById('flash-next').onclick=()=>{flashIndex=(flashIndex+1)%flashcards.length;renderFlash()};document.getElementById('flash-prev').onclick=()=>{flashIndex=(flashIndex-1+flashcards.length)%flashcards.length;renderFlash()};renderFlash();
+    let objectState={x:4,y:5,parameter:'same'};const caller=document.getElementById('caller-box'),callee=document.getElementById('callee-box'),objectResult=document.getElementById('object-result');function renderObjectDemo(){if(objectState.parameter==='swap'){caller.innerHTML='<strong>first</strong> → Point A (4, 5)<br><strong>second</strong> → Point B (9, 10)';callee.innerHTML='<strong>left</strong> → Point B<br><strong>right</strong> → Point A<br><small>Only local parameter order changed.</small>';return}caller.innerHTML=`<strong>point</strong> → Point A<br>x = ${objectState.x}, y = ${objectState.y}`;callee.innerHTML=objectState.parameter==='new'?'<strong>point</strong> → Point B<br>x = 99, y = 99<br><small>Point A is still unchanged.</small>':objectState.parameter==='null'?'<strong>point</strong> = null<br><small>The caller still points to Point A.</small>':'<strong>point</strong> → Point A<br>x = '+objectState.x+', y = '+objectState.y+'<br><small>point and the caller hold copied reference values to the same object.</small>'}document.getElementById('mutate-object').onclick=()=>{objectState={x:14,y:15,parameter:'same'};objectResult.textContent='Caller observes (14, 15): the shared heap object was mutated.';renderObjectDemo()};document.getElementById('reassign-reference').onclick=()=>{objectState.parameter='new';objectResult.textContent=`Caller still observes (${objectState.x}, ${objectState.y}): only the callee's local reference was reassigned.`;renderObjectDemo()};document.getElementById('null-parameter').onclick=()=>{objectState.parameter='null';objectResult.textContent='Caller still has Point A: assigning null changed only the parameter copy.';renderObjectDemo()};document.getElementById('swap-parameters').onclick=()=>{objectState.parameter='swap';objectResult.textContent='The method can swap its local parameter values, but the caller’s first and second variables keep their original references.';renderObjectDemo()};document.getElementById('reset-object').onclick=()=>{objectState={x:4,y:5,parameter:'same'};objectResult.textContent='Choose an operation to see what the caller observes.';renderObjectDemo()};renderObjectDemo();
+    const fieldInputs=[...document.querySelectorAll('[data-field-size],[data-ref]')],layoutModel=document.getElementById('layout-model');function calculateSize(){const model=layoutModel.value,header=model==='compact-4'?8:model==='classic-8'?16:12,ref=model==='classic-8'?8:4,fields=fieldInputs.filter(input=>input.checked).reduce((sum,input)=>sum+(input.hasAttribute('data-ref')?ref:Number(input.dataset.fieldSize)),0),subtotal=header+fields,padding=(8-subtotal%8)%8,total=subtotal+padding;document.getElementById('header-size').textContent=`${header} B`;document.getElementById('fields-size').textContent=`${fields} B`;document.getElementById('padding-size').textContent=`${padding} B`;document.getElementById('total-size').textContent=`${total} B`}fieldInputs.forEach(input=>input.addEventListener('change',calculateSize));layoutModel.addEventListener('change',calculateSize);calculateSize();
+    const flashcards=[['What exactly is copied when an object is passed to a method?','The reference value is copied. Both variables can point to the same heap object, but the parameter is still a separate local variable.'],['Why can a method mutate an object but not replace the caller’s variable?','Mutation follows the copied reference to the shared object. Reassignment only changes the callee’s local copy of the reference.'],['Why is a 1-byte field not usually a 1-byte object?','The object also pays for its header and alignment padding. A common 12-byte header plus one byte rounds to a 16-byte estimate.'],['Does alias = original create a copy?','No. It creates another reference to the same object. A copy constructor or another explicit copying strategy must create a new object.'],['What is the danger of copying a field that is itself mutable?','Copying the nested field reference preserves sharing. The outer objects may look separate while both still mutate the same nested object.'],['Can final Box box still have box.value changed?','Yes. final prevents reassigning box to a different reference; it does not make the object immutable.'],['What changed across JEP 450, JEP 519, and JEP 534?','Compact object headers arrived experimentally in JDK 24, became a product feature in JDK 25, and became the default in JDK 27.'],['What does escape analysis allow a JIT to do?','If an object does not escape a method, the JIT may eliminate its allocation or scalar-replace its fields. This is an optimisation, not a change to Java’s source-level model.'],['What does shallowly immutable mean for a record?','The record’s components cannot be reassigned through the record, but a mutable object stored in a component can still be changed.'],['When is == true for two object references?','Only when both references point to the exact same object, or both are null. Value equality belongs in equals().']];let flashIndex=0,flash=document.getElementById('flashcard'),flashFront=document.getElementById('flash-front'),flashBack=document.getElementById('flash-back');function renderFlash(){flash.classList.remove('flip');flashFront.setAttribute('aria-hidden','false');flashBack.setAttribute('aria-hidden','true');document.getElementById('flash-question').textContent=flashcards[flashIndex][0];document.getElementById('flash-answer').textContent=flashcards[flashIndex][1];document.getElementById('flash-count').textContent=`${flashIndex+1} of ${flashcards.length}`}function flipFlash(){const flipped=!flash.classList.contains('flip');flash.classList.toggle('flip',flipped);flashFront.setAttribute('aria-hidden',String(flipped));flashBack.setAttribute('aria-hidden',String(!flipped))}flash.addEventListener('click',flipFlash);flash.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();flipFlash()}});document.getElementById('flash-next').onclick=()=>{flashIndex=(flashIndex+1)%flashcards.length;renderFlash()};document.getElementById('flash-prev').onclick=()=>{flashIndex=(flashIndex-1+flashcards.length)%flashcards.length;renderFlash()};renderFlash();
     const questions=[
       {q:'What is printed by this complete program?',code:`public class TraceOne {\n    static final class Box {\n        int value;\n        Box(int value) { this.value = value; }\n    }\n    static void reassign(Box box) {\n        box = new Box(9);\n    }\n    public static void main(String[] args) {\n        Box box = new Box(1);\n        reassign(box);\n        System.out.println(box.value);\n    }\n}`,o:['1','9','null'],a:0,w:'The parameter receives a copied reference. Reassigning it does not change the caller’s box variable.'},
       {q:'Using the classic estimate in this chapter, what is the size of an object with a 12 B header, one int, one boolean, and one compressed 4 B reference?',o:['17 B','21 B','24 B','32 B'],a:2,w:'12 + 4 + 1 + 4 = 21 B; padding rounds it up to the next multiple of 8: 24 B.'},
       {q:'What is printed by this complete program?',code:`public class TraceThree {\n    static final class Box {\n        int value;\n    }\n    public static void main(String[] args) {\n        final Box box = new Box();\n        box.value = 10;\n        System.out.println(box.value);\n    }\n}`,o:['0','10','Compilation fails because box is final'],a:1,w:'final prevents reassigning the reference; it does not prevent mutation of the object’s fields.'},
-      {q:'What is printed by this complete program?',code:`public class TraceFour {\n    static final class Box {\n        int value;\n    }\n    public static void main(String[] args) {\n        Box first = new Box();\n        first.value = 1;\n        Box second = first;\n        second.value = 2;\n        System.out.println(first.value);\n    }\n}`,o:['1','2','Compilation fails because aliases are not allowed'],a:1,w:'first and second are two references to the same heap object.'},
-      {q:'What is printed by this complete program?',code:`public class TraceFive {\n    static final class Address {\n        String city;\n        Address(String city) { this.city = city; }\n    }\n    static final class Student {\n        Address address;\n        Student(Address address) { this.address = address; }\n        Student shallowCopy() { return new Student(address); }\n    }\n    public static void main(String[] args) {\n        Student first = new Student(new Address("Pune"));\n        Student second = first.shallowCopy();\n        second.address.city = "Delhi";\n        System.out.println(first.address.city);\n    }\n}`,o:['Pune','Delhi','null'],a:1,w:'The outer Student is new, but shallowCopy copies the Address reference, so both students share the same Address.'},
-      {q:'What is printed by this complete program?',code:`public class TraceSix {\n    static final class Box {\n        int value;\n        Box(int value) { this.value = value; }\n    }\n    static void clear(Box box) {\n        box = null;\n    }\n    public static void main(String[] args) {\n        Box box = new Box(7);\n        clear(box);\n        System.out.println(box.value);\n    }\n}`,o:['7','0','NullPointerException'],a:0,w:'Only the local parameter becomes null. The caller still holds its original reference.'},
-      {q:'Which statement about a String field is correct in the classic compressed-reference estimate?',o:['The characters are stored inline inside every containing object','The field stores a reference; the separate String object has its own layout','Every String field is exactly 4 bytes on every JVM','String fields do not count toward object size'],a:1,w:'A reference field stores a pointer-sized value. The separate String object and its backing storage are additional objects.'},
-      {q:'Which design best prevents an asynchronous consumer from seeing later mutations to an event payload?',o:['Pass the same mutable object to every consumer','Mark the reference final only','Publish an immutable snapshot or deliberate defensive copy','Set the local variable to null after publishing'],a:2,w:'A stable immutable snapshot gives consumers ownership-independent data. final alone does not make nested state immutable.'}
+      {q:'What is printed by this complete program?',code:`public class TraceFour {\n    static final class Point {\n        int x;\n        int y;\n        Point(int x, int y) { this.x = x; this.y = y; }\n        @Override public boolean equals(Object other) {\n            if (!(other instanceof Point)) return false;\n            Point point = (Point) other;\n            return x == point.x && y == point.y;\n        }\n    }\n    public static void main(String[] args) {\n        Point first = new Point(2, 3);\n        Point second = new Point(2, 3);\n        System.out.println(first == second);\n        System.out.println(first.equals(second));\n    }\n}`,o:['true / true','false / true','false / false'],a:1,w:'They are different objects, so == is false. The overridden equals method compares their coordinate values, so equals is true.'},
+      {q:'What is printed by this complete program?',code:`public class TraceFive {\n    public static void main(String[] args) {\n        String first = "java";\n        String second = first;\n        first = first.toUpperCase();\n        System.out.println(second + "/" + first);\n    }\n}`,o:['JAVA/JAVA','java/JAVA','java/java'],a:1,w:'String is immutable. toUpperCase returns a new String and reassigns only first; second still refers to the original value.'},
+      {q:'What is printed by this complete program?',code:`public class TraceSix {\n    static final class Point {\n        String label;\n        Point(String label) { this.label = label; }\n    }\n    static void swap(Point left, Point right) {\n        Point temporary = left;\n        left = right;\n        right = temporary;\n    }\n    public static void main(String[] args) {\n        Point first = new Point("A");\n        Point second = new Point("B");\n        swap(first, second);\n        System.out.println(first.label + "/" + second.label);\n    }\n}`,o:['A/B','B/A','null/null'],a:0,w:'swap exchanges only local parameter copies. The caller variables still point to their original Point objects.'},
+      {q:'What is printed by this complete program?',code:`public class TraceSeven {\n    static void changeFirst(int[] values) {\n        values[0] = 99;\n    }\n    public static void main(String[] args) {\n        int[] values = {10, 20};\n        changeFirst(values);\n        System.out.println(values[0]);\n    }\n}`,o:['10','20','99'],a:2,w:'The array reference is copied, but both references reach the same array object. Mutating its element is visible to the caller.'},
+      {q:'What is printed by this complete program?',code:`import java.util.ArrayList;\nimport java.util.List;\n\npublic class TraceEight {\n    static final class Box {\n        int value;\n        Box(int value) { this.value = value; }\n    }\n    public static void main(String[] args) {\n        Box element = new Box(1);\n        List<Box> source = new ArrayList<>();\n        source.add(element);\n        List<Box> copy = new ArrayList<>(source);\n        element.value = 2;\n        System.out.println(copy.get(0).value);\n    }\n}`,o:['1','2','UnsupportedOperationException'],a:1,w:'The list container was copied, but its element reference was not. Both lists still point to the same Box.'}
     ];
     const quiz=document.getElementById('quiz'),score=document.getElementById('score');let answered=0,correct=0;function shuffle(items){return [...items].sort(()=>Math.random()-.5)}function renderQuiz(){quiz.replaceChildren();answered=0;correct=0;score.textContent='';questions.forEach((question,index)=>{const box=document.createElement('article');box.className='quiz-card';const heading=document.createElement('h3');heading.textContent=`${index+1}. ${question.q}`;box.appendChild(heading);if(question.code){const pre=document.createElement('pre');pre.className='quiz-code';const code=document.createElement('code');code.className='language-java';code.textContent=question.code;pre.appendChild(code);box.appendChild(pre)}const options=document.createElement('div');options.className='options';const explanation=document.createElement('p');explanation.className='why';explanation.setAttribute('aria-live','polite');explanation.hidden=true;shuffle(question.o.map((text,optionIndex)=>({text,optionIndex}))).forEach(option=>{const button=document.createElement('button');button.type='button';button.textContent=option.text;button.addEventListener('click',()=>{options.querySelectorAll('button').forEach((item,itemIndex)=>{item.disabled=true;if(option.optionIndex===question.a&&item.textContent===question.o[question.a])item.classList.add('right');if(item.textContent===question.o[question.a])item.classList.add('right')});if(option.optionIndex!==question.a)button.classList.add('wrong');else correct++;explanation.hidden=false;explanation.textContent=question.w;answered++;if(answered===questions.length)score.textContent=`Score: ${correct} of ${questions.length}. Revisit every explanation you missed.`});options.appendChild(button)});box.appendChild(options);box.appendChild(explanation);quiz.appendChild(box)});if(window.hljs)quiz.querySelectorAll('pre code').forEach(block=>window.hljs.highlightElement(block))}document.getElementById('retry-quiz').addEventListener('click',renderQuiz);renderQuiz();
   </script>

@@ -24,6 +24,9 @@ Use these rules for every new notebook under `notes/<subject>/<chapter-name>.htm
 - Include important edge cases and a wrong-versus-right comparison when a common mistake exists.
 - Treat JVM object layout, defaults, APIs, and byte counts as version- or implementation-dependent. Verify current facts and state the caveat next to the claim.
 - For object-size calculators, every affected value must update when an option changes, including reference fields, headers, padding, and totals.
+- For object and reference chapters, cover `==` versus `equals()`, `final` references, `clone()` limitations, shallowly immutable records, collection copies versus views, swap and array arguments, and defensive copies when relevant.
+- Prefer copy constructors or named factories over ambiguous cloning; explain why immutable values such as `String` can be safely shared.
+- When discussing HotSpot headers, distinguish classic and compact layouts and name the relevant JEP/version rather than presenting one byte count as universal.
 
 ## Interaction and accessibility
 
