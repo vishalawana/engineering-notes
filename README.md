@@ -14,7 +14,7 @@ Then visit `http://localhost:8000`. The System Design Notebook uses Google Fonts
 
 ## Use the revision tracker
 
-Open `index.html` or `trackers/index.html`. The tracker groups planned chapters by subject and lets you mark each chapter as watched, notes revised, code revised, and done. Progress is saved in the browser with `localStorage`, so it survives refreshes without needing a server or database.
+Open `index.html` for the subject-only notes homepage, or `trackers/index.html` for the 57-episode Java course tracker. The tracker keeps the episode titles and numbers from the series, groups them by Java category, and lets you mark each episode as watched, notes revised, code revised, and done. Progress is saved in the browser with `localStorage`, so it survives refreshes without needing a server or database.
 
 To add another independent tracker, copy `trackers/index.html` to a new file inside `trackers/`, change its title and `data-tracker-id`, and point its script tag to `tracker.js`. A different tracker ID gives it a separate saved progress set.
 

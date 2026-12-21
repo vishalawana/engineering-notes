@@ -2,63 +2,115 @@
   const root = document.querySelector('[data-tracker-root]');
   if (!root) return;
 
+  const episode = (number, title, sourceStatus, duration, views, notes = '', revise = '', sourceNote = '') => ({
+    id: `episode-${number}`,
+    number,
+    title,
+    sourceStatus,
+    duration,
+    views,
+    notes,
+    revise,
+    sourceNote,
+    defaultProgress: {
+      watched: sourceStatus === 'Watched' || sourceStatus === 'Re-watch',
+      notes: notes === 'DONE',
+      code: false,
+      done: revise === 'Done'
+    }
+  });
+
   const chapters = [
     {
-      subject: 'Java Core',
+      subject: 'Java Foundations',
+      detail: 'Episodes 1–11 · language basics, control flow, arrays, and methods',
       chapters: [
-        { id: 'streams-methods', title: 'Streams methods', description: 'map, filter, reduce, flatMap, collect, and the operations you use every day.', href: 'notes/java-core/streams-methods.html' },
-        { id: 'primitive-streams', title: 'Primitive streams', description: 'IntStream, LongStream, DoubleStream, boxing costs, and numeric pipelines.', href: 'notes/java-core/primitive-streams.html' },
-        { id: 'optional', title: 'Optional', description: 'Model absence clearly without turning every value into a chain of guesses.', href: 'notes/java-core/optional.html' },
-        { id: 'exceptions', title: 'Exceptions', description: 'Checked versus unchecked exceptions, custom errors, and useful handling boundaries.', href: 'notes/java-core/exceptions.html' },
-        { id: 'memory-gc', title: 'Memory & GC', description: 'Stack, heap, references, allocation, and what garbage collection actually reclaims.', href: 'notes/java-core/memory-gc.html' }
+        episode(1, 'Introduction to JAVA | Java Full Course for Beginners in 2026', 'Watched', '59:07', '976k', 'DONE'),
+        episode(2, 'Write Your First JAVA Program | JVM, JDK & JRE Explained | JSE vs JEE vs JME', 'Watched', '41:34', '157k', 'DONE'),
+        episode(3, 'Java Variables & Data Types Explained | Identifiers, Literals, Keywords', 'Watched', '1:06:43', '142k', 'DONE'),
+        episode(4, 'How Java Stores Negative & Floating Point Numbers', 'Watched', '57:55', '83k', 'DONE'),
+        episode(5, 'Java Type Conversions & Type Promotions Explained | Casting in Java', 'Watched', '36:43', '65k', 'DONE'),
+        episode(6, 'Java Operators | Arithmetic + Unary + Logical + Bitwise + Assignment Operators', 'Watched', '2:08:10', '81k', 'DONE'),
+        episode(7, 'Java Conditional Statements | If, If-Else, If-Else-If Ladder, Switch Explained', 'Watched', '1:21:29', '55k', 'DONE'),
+        episode(8, 'Java Loops & Jump Statements | for, while, do-while, break, continue Explained', 'Watched', '1:25:07', '51k', 'DONE'),
+        episode(9, 'Introduction to Arrays | Declaration, Initialization, Traversal | String Intro', 'Watched', '1:47:01', '83k', 'DONE'),
+        episode(10, 'How Arrays work in Java | Heap, Contiguous Storage, Random Access', 'Watched', '54:03', '42k', 'DONE'),
+        episode(11, 'Java Functions Deep Dive | Recursion | Method Overloading', 'Watched', '1:24:50', '59k', 'DONE')
+      ]
+    },
+    {
+      subject: 'Object-Oriented Java',
+      detail: 'Episodes 12–24 · classes, objects, inheritance, interfaces, and core types',
+      chapters: [
+        episode(12, 'Object Oriented Programming in Java | Classes, Objects, new Keyword', 'Watched', '1:05:11', '266k', 'DONE'),
+        episode(13, 'Constructors in Java | Constructor Chaining, Overloading & this', 'Re-watch', '58:02', '93k', 'DONE'),
+        episode(14, 'Objects Deep Dive | Size, Call by Value vs Reference | Shallow vs Deep Copy', 'Watched', '44:21', '58k', 'DONE', 'Done'),
+        episode(15, 'Static & Final in Java | Static Methods, Blocks & String[] args', 'Watched', '45:28', '54k', 'DONE', 'Done'),
+        episode(16, 'Encapsulation & Inheritance in Java | Java Packages & Super Keyword', 'Watched', '1:38:02', '89k', 'DONE'),
+        episode(17, 'Abstraction & Polymorphism in Depth | Abstract Class vs Interfaces', 'Re-watch', '1:28:01', '72k', 'DONE'),
+        episode(18, 'AutoBoxing, Abstract classes & POJOs | Why only one public class in java file', 'Re-watch', '1:12:01', '43k', 'DONE'),
+        episode(19, 'Java Nested Classes | Static Nested, Inner, Local & Anonymous Classes', 'Re-watch', '1:20:58', '42k', 'DONE'),
+        episode(20, 'Java I/O Deep Dive | InputStreams, System.in, Scanner vs BufferedReader', 'Re-watch', '1:11:13', '45k', 'DONE'),
+        episode(21, 'Immutable Classes in Java | How to Create Immutable Objects', 'Re-watch', '35:04', '22k', 'DONE'),
+        episode(22, 'Most Important Class in Java | Object Class (equals, hashCode, toString)', 'Watched', '1:07:31', '34k', 'DONE'),
+        episode(23, 'Java Enums | Why Not Use int/String for Constants?', 'Watched', '1:12:09', '23k', 'DONE'),
+        episode(24, 'Java Interfaces Deep Dive | Default Methods, Functional, Marker Interfaces', 'Watched', '59:55', '33k', 'DONE')
+      ]
+    },
+    {
+      subject: 'Strings, Generics & Collections',
+      detail: 'Episodes 25–36 · strings, generic types, collection APIs, and heaps',
+      chapters: [
+        episode(25, 'Java Strings | String Pool, Immutability, Internals', 'To Do', '1:08:59', '33k', 'DONE'),
+        episode(26, 'Java Strings Part 2 | All String Methods + StringBuilder vs StringBuffer', 'To Do', '1:15:55', '26k', 'DONE'),
+        episode(27, 'Java Generics Deep Dive | Bounded Types using extends', 'Watched', '1:05:08', '127k', 'DONE'),
+        episode(28, 'Wildcards in Generics | ?, ? extends, ? super', 'Watched', '1:22:24', '31k', 'DONE'),
+        episode(29, 'Java Collection Framework Explained | Data Structures + Complete Hierarchy', 'Watched', '1:15:58', '55k', 'DONE'),
+        episode(30, 'Iterable Interface in Java | Why Iterator Exists? | For-Each Loop', 'Watched', '1:16:01', '29k', 'DONE'),
+        episode(31, 'Java Collection Interface Deep Dive | Methods & Internals', 'Watched', '29:15', '17k', 'DONE'),
+        episode(32, 'Java List Interface Deep Dive | ArrayList, LinkedList, Vector, Stack', 'Watched', '44:38', '23k', 'DONE'),
+        episode(33, 'Set & Map Interface in Java | Internal Working of HashMap, HashSet & TreeMap', 'Watched', '1:37:28', '32k', 'DONE'),
+        episode(34, 'Set & Map Methods Explained | EnumMaps, IdentityHashMaps & More', 'Watched', '1:11:20', '17k', 'DONE'),
+        episode(35, 'Java Queue Interface Deep Dive | PriorityQueue & Heap Explained', 'Watched', '1:17:25', '18k', 'DONE'),
+        episode(36, 'Comparable Interface in Java | Collections class | Comparing Objects', 'Watched', '44:35', '15k', 'DONE')
+      ]
+    },
+    {
+      subject: 'Functional Java & Streams',
+      detail: 'Episodes 37–46 · lambdas, functional interfaces, streams, Optional, exceptions, and memory',
+      chapters: [
+        episode(37, 'Java Lambdas & Functional Interfaces | Comparator Interface', 'Watched', '49:38', '29k', 'DONE'),
+        episode(38, 'Lambdas & Functional Interface Deep Dive | Method References & Composition', 'Watched', '1:55:09', '25k', 'DONE'),
+        episode(39, 'Introduction to Java Streams | Creation & Architecture', 'Watched', '1:03:20', '32k', 'DONE', '', 'Primitive stream is still pending to be studied'),
+        episode(40, 'Java Stream Methods Deep Dive | All Intermediate & Terminal Operations', 'To Do', '1:00:12', '19k'),
+        episode(41, 'Java Optional Explained from Scratch | All Methods + Streams Integration', 'To Do', '1:16:34', '15k'),
+        episode(42, 'Parallel Streams in Java Explained | Primitive Optional Classes', 'To Do', '42:35', '9.7k'),
+        episode(43, 'Java Exception Handling from scratch | Exceptions vs Errors', 'To Do', '55:46', '49k'),
+        episode(44, 'Exception Hierarchy Deep Dive | throw vs throws | Custom Exceptions', 'To Do', '1:05:23', '25k'),
+        episode(45, 'Java Memory Management Explained in Depth | Stack, Heap, Method Area & PC', 'To Do', '1:04:10', '36k'),
+        episode(46, 'Java Heap Memory Deep Dive | Garbage Collection Algorithms Explained', 'To Do', '1:02:53', '23k')
       ]
     },
     {
       subject: 'Java Concurrency',
-      detail: 'Videos 47–57',
+      detail: 'Episodes 47–57 · threads, locks, atomics, executors, and asynchronous work',
       chapters: [
-        { id: 'threads', title: 'Threads', description: 'Thread lifecycle, interruption, visibility, and safe coordination.', href: 'notes/java-concurrency/threads.html' },
-        { id: 'locks', title: 'Locks & synchronized', description: 'Intrinsic locks, ReentrantLock, fairness, and avoiding lock hazards.', href: 'notes/java-concurrency/locks.html' },
-        { id: 'cas', title: 'CAS & atomics', description: 'Compare-and-set, AtomicInteger, lock-free thinking, and the ABA problem.', href: 'notes/java-concurrency/cas.html' },
-        { id: 'executors', title: 'Executors', description: 'Thread pools, queues, shutdown, back pressure, and choosing a pool shape.', href: 'notes/java-concurrency/executors.html' },
-        { id: 'completable-future', title: 'CompletableFuture', description: 'Compose asynchronous work, handle errors, and understand execution context.', href: 'notes/java-concurrency/completable-future.html' }
-      ]
-    },
-    {
-      subject: 'Collections',
-      chapters: [
-        { id: 'hashmap-internals', title: 'HashMap internals', description: 'Hashing, buckets, collisions, resizing, tree bins, and the equals/hashCode contract.', href: 'notes/collections/hashmap-internals.html' },
-        { id: 'list-set-map', title: 'List / Set / Map', description: 'Choose the right collection by ordering, uniqueness, lookup, and mutation needs.', href: 'notes/collections/list-set-map.html' },
-        { id: 'queue-heap', title: 'Queue / Heap', description: 'FIFO work, priority ordering, heaps, and practical queue implementations.', href: 'notes/collections/queue-heap.html' }
-      ]
-    },
-    {
-      subject: 'Functional Java',
-      chapters: [
-        { id: 'functional-programming', title: 'Functional programming in Java', description: 'Existing notebook: functional interfaces, lambdas, primitive specialisations, and composition.', href: 'notes/java-advanced/36-functional-programming.html', defaultProgress: { watched: true, notes: true, code: true, done: true } },
-        { id: 'lambdas', title: 'Lambdas', description: 'Capture behaviour as a value and understand what a lambda compiles to conceptually.', href: 'notes/java-advanced/lambdas.html' },
-        { id: 'method-references', title: 'Method references', description: 'Use the compact :: syntax when it makes the target method and intent clearer.', href: 'notes/java-advanced/method-references.html' },
-        { id: 'streams-architecture', title: 'Streams architecture', description: 'Sources, intermediate operations, terminal operations, laziness, and parallelism.', href: 'notes/java-advanced/streams-architecture.html' }
-      ]
-    },
-    {
-      subject: 'System Design',
-      chapters: [
-        { id: 'kafka-rabbitmq', title: 'Kafka vs RabbitMQ', description: 'Existing notebook: event logs, queues, delivery guarantees, ordering, and practical trade-offs.', href: 'notes/system-design-basics/System%20Design%20Notebook.html', defaultProgress: { watched: true, notes: true, code: true, done: true } },
-        { id: 'caching', title: 'Caching strategies', description: 'Cache-aside, invalidation, TTLs, hot keys, and when caching makes a system harder.', href: 'notes/system-design-basics/caching.html' },
-        { id: 'database-scaling', title: 'Database scaling', description: 'Indexes, replicas, partitioning, consistency, and the questions to ask before sharding.', href: 'notes/system-design-basics/database-scaling.html' }
-      ]
-    },
-    {
-      subject: 'Interview Prep',
-      chapters: [
-        { id: 'pwc-java-playbook', title: 'PwC Java Interview Playbook', description: 'Existing notebook: four interview rounds, Spring Boot, microservices, coding drills, and answer practice.', href: 'notes/java-interview-exp/PwC%20Java%20Interview%20Playbook.html', defaultProgress: { watched: true, notes: true, code: true, done: true } }
+        episode(47, 'Introduction to Multithreading in Java | Process vs Thread', 'Watched', '51:38', '158k'),
+        episode(48, 'Java Thread Creation & Lifecycle Explained from Scratch', 'To Do', '1:01:00', '43k'),
+        episode(49, 'Thread Methods | sleep, join, yield, interrupt, isAlive, priority & more', 'To Do', '39:05', '25k'),
+        episode(50, 'Problems in Multithreading | Race Condition, Visibility, Ordering Explained', 'To Do', '55:54', '23k'),
+        episode(51, 'Monitor Locks in Java | Synchronized Keyword, Static Sync & Custom Locks', 'To Do', '47:57', '21k'),
+        episode(52, 'Inter Thread Communication in Java | wait(), notify(), notifyAll() Deep Dive', 'To Do', '1:03:17', '22k'),
+        episode(53, 'Java Locks | ReentrantLock, ReadWriteLock, StampedLock, Semaphore & Condition', 'To Do', '1:20:05', '24k'),
+        episode(54, 'Lock-Free Concurrency in Java | AtomicVariables & CAS Explained', 'To Do', '49:07', '15k'),
+        episode(55, 'Lock-Free Concurrency in Java - 2 | CAS Retry, Compare-and-Swap & ABA Problem', 'To Do', '31:29', '11k'),
+        episode(56, 'Executor Framework Deep Dive | ThreadPool, Future & Callable', 'To Do', '1:19:14', '44k'),
+        episode(57, 'CompletableFuture, Fork-Join Pool, ThreadLocal & Virtual Threads', 'To Do', '1:22:18', '50k')
       ]
     }
   ];
 
   const storageKey = `engineering-notes:${root.dataset.trackerId || 'tracker'}`;
-  const prefix = root.dataset.pathPrefix || '';
   let state = readState();
   let activeFilter = 'all';
   let searchTerm = '';
@@ -79,6 +131,14 @@
     }
   }
 
+  function flatten() {
+    return chapters.flatMap(group => group.chapters);
+  }
+
+  function findChapter(id) {
+    return flatten().find(chapter => chapter.id === id) || { id };
+  }
+
   function getProgress(chapter) {
     return { watched: false, notes: false, code: false, done: false, ...(chapter.defaultProgress || {}), ...(state[chapter.id] || {}) };
   }
@@ -89,49 +149,38 @@
     return 'todo';
   }
 
-  function flatten() {
-    return chapters.flatMap(group => group.chapters);
-  }
-
-  function findChapter(id) {
-    return flatten().find(chapter => chapter.id === id) || { id };
-  }
-
   function matches(chapter) {
     const progress = getProgress(chapter);
     const statusMatches = activeFilter === 'all' || getStatus(progress) === activeFilter;
-    const searchable = `${chapter.title} ${chapter.description}`.toLowerCase();
+    const searchable = `${chapter.number} ${chapter.title} ${chapter.sourceStatus} ${chapter.sourceNote}`.toLowerCase();
     return statusMatches && searchable.includes(searchTerm);
   }
 
   function chapterCard(chapter) {
     const progress = getProgress(chapter);
     const status = getStatus(progress);
-    const checked = key => progress[key] ? ' checked' : '';
-    const labels = [
-      ['watched', 'Watched'],
-      ['notes', 'Notes revised'],
-      ['code', 'Code revised'],
-      ['done', 'Done']
-    ];
+    const labels = [['watched', 'Watched'], ['notes', 'Notes revised'], ['code', 'Code revised'], ['done', 'Done']];
     const checklist = labels.map(([key, label]) => `
       <label class="check-item${progress[key] ? ' is-checked' : ''}">
-        <input type="checkbox" data-chapter-id="${chapter.id}" data-progress-key="${key}"${checked(key)}>
+        <input type="checkbox" data-chapter-id="${chapter.id}" data-progress-key="${key}"${progress[key] ? ' checked' : ''}>
         <span class="check-box" aria-hidden="true"></span>
         <span>${label}</span>
       </label>`).join('');
     const statusLabel = status === 'done' ? 'Done' : status === 'progress' ? 'In progress' : 'To do';
     const completed = labels.filter(([key]) => progress[key]).length;
+    const sourceNote = chapter.sourceNote ? `<p class="source-note"><strong>Note:</strong> ${chapter.sourceNote}</p>` : '';
 
     return `<article class="chapter-card status-${status}">
       <div class="chapter-card-top">
         <span class="status-badge"><span class="status-dot" aria-hidden="true"></span>${statusLabel}</span>
         <span class="check-count">${completed} / 4</span>
       </div>
+      <p class="episode-number">Episode ${chapter.number}</p>
       <h3>${chapter.title}</h3>
-      <p>${chapter.description}</p>
-      <a class="chapter-link" href="${prefix}${chapter.href}">Open notebook <span aria-hidden="true">↗</span></a>
-      <div class="checklist" aria-label="${chapter.title} revision checklist">${checklist}</div>
+      <div class="episode-meta"><span class="source-status source-${chapter.sourceStatus.toLowerCase().replace(/[^a-z]+/g, '-')}">${chapter.sourceStatus}</span><span>${chapter.duration}</span><span>${chapter.views} views</span></div>
+      ${chapter.notes ? `<p class="source-record">Notes: <strong>${chapter.notes}</strong>${chapter.revise ? ` · Revise: <strong>${chapter.revise}</strong>` : ''}</p>` : ''}
+      ${sourceNote}
+      <div class="checklist" aria-label="Episode ${chapter.number} revision checklist">${checklist}</div>
     </article>`;
   }
 
@@ -146,21 +195,21 @@
       const subjectId = group.subject.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
       return `<section class="subject-section" aria-labelledby="subject-${subjectId}">
         <div class="subject-heading">
-          <div><h2 id="subject-${subjectId}">${group.subject}</h2><p>${group.detail || 'Build one focused notebook at a time.'}</p></div>
+          <div><h2 id="subject-${subjectId}">${group.subject}</h2><p>${group.detail}</p></div>
           <span class="subject-progress">${done} / ${group.chapters.length} done</span>
         </div>
         <div class="chapter-grid">${visible.map(chapterCard).join('')}</div>
       </section>`;
     }).join('');
 
-    if (!visibleCount) content.innerHTML = '<div class="empty-state"><h2>No chapters match</h2><p>Try a different search or filter.</p></div>';
+    if (!visibleCount) content.innerHTML = '<div class="empty-state"><h2>No episodes match</h2><p>Try a different search or filter.</p></div>';
 
     const all = flatten();
     const done = all.filter(chapter => getProgress(chapter).done).length;
     const percent = all.length ? Math.round((done / all.length) * 100) : 0;
     document.getElementById('overall-count').textContent = `${done} / ${all.length} done`;
     document.getElementById('overall-meter-fill').style.width = `${percent}%`;
-    document.getElementById('overall-message').textContent = percent === 100 ? 'Everything is complete. Keep the knowledge warm with spaced revision.' : `${percent}% covered. Small, consistent checks beat a giant catch-up session.`;
+    document.getElementById('overall-message').textContent = percent === 100 ? 'Everything is complete. Keep the knowledge warm with spaced revision.' : `${percent}% of the Java series is fully revised. Small, consistent checks beat a giant catch-up session.`;
     bindCheckboxes();
   }
 
@@ -189,7 +238,7 @@
   });
 
   document.getElementById('reset-progress').addEventListener('click', () => {
-    if (!window.confirm('Reset all checklist progress for this tracker?')) return;
+    if (!window.confirm('Reset all checklist progress for this Java tracker?')) return;
     state = {};
     saveState();
     render();

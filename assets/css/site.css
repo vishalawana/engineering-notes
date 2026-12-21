@@ -36,6 +36,17 @@ section { margin-top:64px; }
 .subject-note strong,.subject-note small { display:block; }
 .subject-note strong { font-size:.93rem; }
 .subject-note small { margin-top:2px; color:var(--muted); font-size:.78rem; }
+.chapter-card .episode-number { min-height:0; margin:17px 0 5px; color:var(--accent); font-size:.78rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.chapter-card h3 { margin-top:0; }
+.episode-meta { display:flex; flex-wrap:wrap; gap:7px 12px; color:var(--muted); font-size:.78rem; }
+.episode-meta > span:not(.source-status)::before { content:"·"; margin-right:7px; color:var(--line); }
+.source-status { padding:3px 7px; border-radius:999px; background:color-mix(in srgb,var(--line) 48%,var(--surface)); font-weight:700; }
+.source-watched { color:#137b3d; background:color-mix(in srgb,#159447 12%,var(--surface)); }
+.source-re-watch { color:#a56400; background:color-mix(in srgb,#f5a623 15%,var(--surface)); }
+.source-to-do { color:var(--muted); }
+.chapter-card .source-record,.chapter-card .source-note { min-height:0; margin-top:10px; font-size:.78rem; line-height:1.4; }
+.chapter-card .source-record { color:var(--muted); }
+.chapter-card .source-note { color:#a56400; }
 
 /* Revision tracker */
 .tracker-page { max-width:1120px; }
