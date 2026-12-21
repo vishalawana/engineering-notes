@@ -113,7 +113,9 @@
 
   const storageKey = `engineering-notes:${root.dataset.trackerId || 'tracker'}`;
   const pathPrefix = root.dataset.pathPrefix || '';
+  const subjectStorageKey = `${storageKey}:subjects`;
   let state = readState();
+  let collapsedSubjects = readSubjectState();
   let activeFilter = 'all';
   let searchTerm = '';
 
@@ -128,6 +130,22 @@
   function saveState() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch (error) {
+      // The tracker still works for the current page if storage is unavailable.
+    }
+  }
+
+  function readSubjectState() {
+    try {
+      return JSON.parse(localStorage.getItem(subjectStorageKey)) || {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function saveSubjectState() {
+    try {
+      localStorage.setItem(subjectStorageKey, JSON.stringify(collapsedSubjects));
     } catch (error) {
       // The tracker still works for the current page if storage is unavailable.
     }
@@ -196,10 +214,11 @@
       visibleCount += visible.length;
       const done = group.chapters.filter(chapter => getProgress(chapter).done).length;
       const subjectId = group.subject.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
-      return `<section class="subject-section" aria-labelledby="subject-${subjectId}">
+      const isCollapsed = collapsedSubjects[subjectId] === true;
+      return `<section class="subject-section${isCollapsed ? ' is-collapsed' : ''}" aria-labelledby="subject-${subjectId}">
         <div class="subject-heading">
           <div><h2 id="subject-${subjectId}">${group.subject}</h2><p>${group.detail}</p></div>
-          <span class="subject-progress">${done} / ${group.chapters.length} done</span>
+          <div class="subject-heading-actions"><span class="subject-progress">${done} / ${group.chapters.length} done</span><button class="subject-toggle" type="button" data-subject-id="${subjectId}" aria-expanded="${!isCollapsed}">${isCollapsed ? 'Expand' : 'Collapse'}</button></div>
         </div>
         <div class="chapter-grid">${visible.map(chapterCard).join('')}</div>
       </section>`;
@@ -214,6 +233,7 @@
     document.getElementById('overall-meter-fill').style.width = `${percent}%`;
     document.getElementById('overall-message').textContent = percent === 100 ? 'Everything is complete. Keep the knowledge warm with spaced revision.' : `${percent}% of the series is fully revised. Small, consistent checks beat a giant catch-up session.`;
     bindCheckboxes();
+    bindSubjectToggles();
   }
 
   function bindCheckboxes() {
@@ -222,6 +242,17 @@
         const { chapterId, progressKey } = event.target.dataset;
         state[chapterId] = { ...getProgress(findChapter(chapterId)), [progressKey]: event.target.checked, updatedAt: new Date().toISOString() };
         saveState();
+        render();
+      });
+    });
+  }
+
+  function bindSubjectToggles() {
+    root.querySelectorAll('[data-subject-id]').forEach(button => {
+      button.addEventListener('click', () => {
+        const subjectId = button.dataset.subjectId;
+        collapsedSubjects[subjectId] = collapsedSubjects[subjectId] !== true;
+        saveSubjectState();
         render();
       });
     });
