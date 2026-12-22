@@ -588,7 +588,521 @@ code:'public static int sumOfDigits(int n) {\n    int sum = 0;\n    while (n != 
 {id:90,cat:'programs',topic:'Strings',diff:'basic',
 q:'Count occurrences of a character in a string.',
 a:'',
-code:'public static int countChar(String s, char target) {\n    int count = 0;\n    for (char c : s.toCharArray()) if (c == target) count++;\n    return count;\n    // Or: return (int) s.chars().filter(c -> c == target).count();\n}'}
+code:'public static int countChar(String s, char target) {\n    int count = 0;\n    for (char c : s.toCharArray()) if (c == target) count++;\n    return count;\n    // Or: return (int) s.chars().filter(c -> c == target).count();\n}'},
+
+// ===== MORE OOP (from 50 OOP PDF) =====
+{id:91,cat:'oops',topic:'Constructor',diff:'basic',
+q:'What is a constructor? How is it different from a method?',
+a:'<table><tr><th></th><th>Constructor</th><th>Method</th></tr><tr><td>Name</td><td>Same as class</td><td>Any name</td></tr><tr><td>Return type</td><td>None (not even void)</td><td>Must have return type</td></tr><tr><td>Invocation</td><td>Automatically on new</td><td>Explicitly called</td></tr><tr><td>Inheritance</td><td>Not inherited</td><td>Inherited (if not private)</td></tr></table><p><strong>Types:</strong> Default (no-arg, auto-generated if none defined), Parameterized, Copy constructor (custom).</p>',
+code:null},
+
+{id:92,cat:'oops',topic:'Constructor',diff:'intermediate',
+q:'What is constructor chaining? How does this() and super() work?',
+a:'<ul><li><strong>this(args)</strong> — calls another constructor in the same class. Must be the first statement.</li><li><strong>super(args)</strong> — calls the parent class constructor. Must be the first statement. If not written, compiler adds super() implicitly.</li></ul><p>Purpose: avoid duplicating initialization logic across constructors.</p>',
+code:'class Animal {\n    String name;\n    Animal(String name) { this.name = name; }\n}\nclass Dog extends Animal {\n    String breed;\n    Dog(String name) { this(name, "Unknown"); } // calls Dog(String,String)\n    Dog(String name, String breed) {\n        super(name);          // calls Animal(String)\n        this.breed = breed;\n    }\n}'},
+
+{id:93,cat:'oops',topic:'Object Class',diff:'basic',
+q:'What key methods does the Object class provide?',
+a:'<ul><li><strong>equals(Object o)</strong> — logical equality; default compares references (==)</li><li><strong>hashCode()</strong> — integer hash; must be consistent with equals()</li><li><strong>toString()</strong> — string representation; default: ClassName@hexHashCode</li><li><strong>clone()</strong> — shallow copy; class must implement Cloneable</li><li><strong>getClass()</strong> — returns the runtime Class object</li><li><strong>finalize()</strong> — deprecated; called before GC (unreliable)</li><li><strong>wait()/notify()/notifyAll()</strong> — thread coordination within synchronized blocks</li></ul>',
+code:null},
+
+{id:94,cat:'oops',topic:'equals/hashCode',diff:'intermediate',
+q:'What is the contract between equals() and hashCode()?',
+a:'<ol><li>If <code>a.equals(b)</code> → <code>a.hashCode() == b.hashCode()</code> must be true</li><li>If <code>a.hashCode() != b.hashCode()</code> → <code>a.equals(b)</code> must be false</li><li>Equal hash does NOT mean equal objects (collision is allowed)</li></ol><p><strong>Why it matters:</strong> HashMap uses hashCode() to find the bucket, then equals() to compare keys. Override one without the other and HashMap breaks.</p>',
+code:null},
+
+{id:95,cat:'oops',topic:'equals/hashCode',diff:'basic',
+q:'What is the difference between == and equals()?',
+a:'<ul><li><strong>==</strong> compares <em>references</em> for objects (same memory address?) and <em>values</em> for primitives</li><li><strong>equals()</strong> compares <em>logical content</em>. String, Integer etc. override it; default falls back to ==</li></ul>',
+code:'String a = new String("hello"), b = new String("hello");\na == b;        // false (different objects)\na.equals(b);   // true (same content)\n\nString c = "hello", d = "hello";\nc == d;        // true (same string pool entry)'},
+
+{id:96,cat:'oops',topic:'String',diff:'intermediate',
+q:'Why is String immutable in Java? What is the String pool?',
+a:'<p><strong>Why immutable:</strong></p><ul><li>Security — strings used as class names, file paths, DB URLs; mutable strings could change after validation</li><li>Thread safety — no synchronization needed for shared strings</li><li>Hashcode caching — String caches hash() result</li><li>String Pool — JVM can safely reuse literals</li></ul><p><strong>String Pool:</strong> String literals (e.g. <code>"hello"</code>) are stored in a pool in the heap. JVM checks the pool first; if present, returns the same reference. <code>new String("hello")</code> always creates a new object outside the pool.</p>',
+code:null},
+
+{id:97,cat:'oops',topic:'String',diff:'basic',
+q:'String vs StringBuilder vs StringBuffer — when to use each?',
+a:'<table><tr><th></th><th>String</th><th>StringBuilder</th><th>StringBuffer</th></tr><tr><td>Mutability</td><td>Immutable</td><td>Mutable</td><td>Mutable</td></tr><tr><td>Thread-safe?</td><td>Yes</td><td>No</td><td>Yes (synchronized)</td></tr><tr><td>Performance</td><td>Slow for loops</td><td>Fastest</td><td>Slower than SB</td></tr></table><p>String + String in a loop = many intermediate objects. Use StringBuilder in single-threaded loops.</p>',
+code:null},
+
+{id:98,cat:'oops',topic:'Wrapper',diff:'basic',
+q:'What are wrapper classes? What is autoboxing and unboxing?',
+a:'<p>Wrapper classes wrap primitives as objects: int→Integer, double→Double, boolean→Boolean etc. Required for collections and generics.</p><p><strong>Autoboxing</strong> — compiler auto-converts primitive to wrapper. <strong>Unboxing</strong> — wrapper to primitive.</p><p><strong>Warning:</strong> Unboxing null wrapper → NullPointerException. Integer cache: -128 to 127 returns cached instances; == works in this range but not outside it.</p>',
+code:'Integer a = 100; // autoboxing\nint b = a;        // unboxing\n\nInteger x = 127, y = 127;\nx == y; // true  (cached)\nInteger p = 128, q = 128;\np == q; // false (not cached — use equals())'},
+
+{id:99,cat:'oops',topic:'Enum',diff:'basic',
+q:'What is an enum in Java? What features does it have?',
+a:'<ul><li>Special class with a fixed set of named constants — type-safe</li><li>Can have fields, constructors, and methods</li><li>Implicitly extends <code>java.lang.Enum</code> — cannot extend other classes</li><li>Can implement interfaces</li><li>Works in switch statements</li><li>Thread-safe — instances created at class loading</li><li>Serialization handled automatically</li></ul>',
+code:'public enum Day {\n    MON, TUE, WED, THU, FRI, SAT, SUN;\n    public boolean isWeekend() { return this == SAT || this == SUN; }\n}\nDay.MON.ordinal(); // 0\nDay.MON.name();    // "MON"\nDay.valueOf("TUE"); // Day.TUE'},
+
+{id:100,cat:'oops',topic:'Inner Classes',diff:'intermediate',
+q:'What are inner classes? What are the 4 types?',
+a:'<table><tr><th>Type</th><th>Key characteristic</th></tr><tr><td><strong>Non-static (inner) class</strong></td><td>Accesses all outer members; needs outer class instance</td></tr><tr><td><strong>Static nested class</strong></td><td>Only accesses static outer members; no outer instance needed</td></tr><tr><td><strong>Local class</strong></td><td>Defined inside a method; scope = that method</td></tr><tr><td><strong>Anonymous class</strong></td><td>Unnamed; defined and instantiated inline; often replaced by lambda</td></tr></table>',
+code:'// Anonymous class\nRunnable r = new Runnable() {\n    public void run() { System.out.println("hi"); }\n};\n// Java 8+ lambda equivalent:\nRunnable r2 = () -> System.out.println("hi");'},
+
+{id:101,cat:'oops',topic:'Keywords',diff:'basic',
+q:'What does the final keyword mean for a variable, method, and class?',
+a:'<ul><li><strong>final variable</strong> — assigned only once; must be initialized at declaration or in constructor. For object references: the reference is constant but the object state can still change.</li><li><strong>final method</strong> — cannot be overridden. Used to prevent subclass modification of critical behavior.</li><li><strong>final class</strong> — cannot be extended. E.g. String, Integer are final. Prevents inheritance-based attacks and ensures immutability.</li></ul>',
+code:null},
+
+{id:102,cat:'oops',topic:'Keywords',diff:'basic',
+q:'What does static mean in Java?',
+a:'<p><strong>static</strong> means the member belongs to the class, not to any instance.</p><ul><li><strong>Static variables</strong> — shared across all instances; one copy per class</li><li><strong>Static methods</strong> — called without an instance; cannot access this/super or instance members</li><li><strong>Static blocks</strong> — run once when class is first loaded; for static initialization</li><li><strong>Static inner class</strong> — no reference to outer class instance</li></ul>',
+code:null},
+
+{id:103,cat:'oops',topic:'Exception',diff:'basic',
+q:'What is exception handling? Checked vs unchecked exceptions?',
+a:'<table><tr><th></th><th>Checked</th><th>Unchecked (RuntimeException)</th></tr><tr><td>Extends</td><td>Exception (not RuntimeException)</td><td>RuntimeException</td></tr><tr><td>Must handle?</td><td>Yes — declare throws or catch</td><td>No — optional</td></tr><tr><td>Examples</td><td>IOException, SQLException</td><td>NullPointerException, IllegalArgumentException</td></tr><tr><td>Represents</td><td>Recoverable; caller should handle</td><td>Programming errors / bugs</td></tr></table><p><strong>Error</strong> (JVM-level, not for apps): OutOfMemoryError, StackOverflowError.</p>',
+code:null},
+
+{id:104,cat:'oops',topic:'Exception',diff:'intermediate',
+q:'What is the difference between throw and throws? What is try-with-resources?',
+a:'<ul><li><strong>throw</strong> — keyword to explicitly throw an exception object: <code>throw new IllegalArgumentException("bad value");</code></li><li><strong>throws</strong> — method signature declaration that the method may propagate a checked exception: <code>void read() throws IOException</code></li></ul><p><strong>try-with-resources (Java 7+):</strong> Automatically closes resources implementing AutoCloseable.</p>',
+code:'// Without try-with-resources — manual close in finally\ntry {\n    BufferedReader br = new BufferedReader(new FileReader("f.txt"));\n    // ...\n    br.close();\n} catch (IOException e) { ... }\n\n// With try-with-resources — auto-close guaranteed\ntry (BufferedReader br = new BufferedReader(new FileReader("f.txt"))) {\n    String line = br.readLine();\n} // br.close() called automatically'},
+
+{id:105,cat:'oops',topic:'Design Patterns',diff:'intermediate',
+q:'What are the SOLID principles?',
+a:'<ul><li><strong>S — Single Responsibility:</strong> A class has one reason to change. One class, one job.</li><li><strong>O — Open/Closed:</strong> Open for extension, closed for modification. Add via new classes, not editing existing ones.</li><li><strong>L — Liskov Substitution:</strong> Subtypes must be substitutable for their base types without breaking the program.</li><li><strong>I — Interface Segregation:</strong> Many small focused interfaces > one large one. Clients shouldn\'t be forced to implement methods they don\'t use.</li><li><strong>D — Dependency Inversion:</strong> Depend on abstractions, not concretions. High-level modules should not depend on low-level modules.</li></ul>',
+code:null},
+
+{id:106,cat:'oops',topic:'Design Patterns',diff:'intermediate',
+q:'What is the Singleton pattern? How do you implement a thread-safe singleton?',
+a:'<p>Ensures a class has only one instance and provides a global access point.</p>',
+code:'// Best approach: Initialization-on-demand holder (lazy, thread-safe, no lock overhead)\npublic class Singleton {\n    private Singleton() {}\n    private static class Holder {\n        static final Singleton INSTANCE = new Singleton(); // class load is thread-safe\n    }\n    public static Singleton getInstance() { return Holder.INSTANCE; }\n}\n\n// Simplest: enum (also serialization-safe)\npublic enum AppConfig {\n    INSTANCE;\n    public void doWork() { ... }\n}'},
+
+{id:107,cat:'oops',topic:'Design Patterns',diff:'intermediate',
+q:'What is the Factory pattern? Give an example.',
+a:'<p>Factory Pattern provides a method to create objects without specifying the exact class — the creation logic is encapsulated.</p>',
+code:'interface Shape { void draw(); }\nclass Circle  implements Shape { public void draw() { System.out.println("Circle"); } }\nclass Square  implements Shape { public void draw() { System.out.println("Square"); } }\n\nclass ShapeFactory {\n    public static Shape create(String type) {\n        return switch (type) {\n            case "circle" -> new Circle();\n            case "square" -> new Square();\n            default -> throw new IllegalArgumentException("Unknown: " + type);\n        };\n    }\n}\n// Client:\nShape s = ShapeFactory.create("circle");\ns.draw(); // Circle'},
+
+{id:108,cat:'oops',topic:'Relationships',diff:'intermediate',
+q:'What is the difference between Association, Aggregation, and Composition?',
+a:'<ul><li><strong>Association</strong> — general "uses-a" relationship. Objects are independent. E.g. Student and Teacher.</li><li><strong>Aggregation</strong> — "has-a" with weak lifecycle. Child can outlive the parent. E.g. Department has Employees; employees exist without that department.</li><li><strong>Composition</strong> — "has-a" with strong lifecycle. Child cannot exist without the parent. E.g. House has Rooms; rooms don\'t exist without the house. Destroy parent → children destroyed.</li></ul>',
+code:null},
+
+{id:109,cat:'oops',topic:'Covariant',diff:'intermediate',
+q:'What is covariant return type?',
+a:'<p>In Java 5+, an overriding method can return a subtype of the return type declared in the parent class. This is <strong>covariant return type</strong>.</p>',
+code:'class Animal {\n    public Animal create() { return new Animal(); }\n}\nclass Dog extends Animal {\n    @Override\n    public Dog create() { return new Dog(); } // covariant — Dog is subtype of Animal\n}'},
+
+{id:110,cat:'oops',topic:'Access Modifiers',diff:'basic',
+q:'What are the 4 access modifiers in Java? What is their scope?',
+a:'<table><tr><th>Modifier</th><th>Same class</th><th>Same package</th><th>Subclass (other pkg)</th><th>Other package</th></tr><tr><td>private</td><td>✓</td><td>✗</td><td>✗</td><td>✗</td></tr><tr><td>default (package)</td><td>✓</td><td>✓</td><td>✗</td><td>✗</td></tr><tr><td>protected</td><td>✓</td><td>✓</td><td>✓</td><td>✗</td></tr><tr><td>public</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr></table>',
+code:null},
+
+// ===== MORE COLLECTIONS =====
+{id:111,cat:'collections',topic:'Hierarchy',diff:'basic',
+q:'What is the Java Collections Framework hierarchy?',
+a:'<p><strong>Iterable → Collection</strong></p><ul><li><strong>List</strong>: ArrayList, LinkedList, Vector, Stack</li><li><strong>Set</strong>: HashSet, LinkedHashSet, TreeSet (SortedSet)</li><li><strong>Queue/Deque</strong>: ArrayDeque, LinkedList, PriorityQueue</li></ul><p><strong>Map</strong> (separate hierarchy — not a Collection):</p><ul><li>HashMap, LinkedHashMap, TreeMap, Hashtable, ConcurrentHashMap</li></ul>',
+code:null},
+
+{id:112,cat:'collections',topic:'Iterator',diff:'basic',
+q:'Iterator vs ListIterator — what are the differences?',
+a:'<table><tr><th></th><th>Iterator</th><th>ListIterator</th></tr><tr><td>Traversal</td><td>Forward only</td><td>Forward and backward</td></tr><tr><td>Works with</td><td>Any Collection</td><td>List only</td></tr><tr><td>Add elements?</td><td>No</td><td>Yes (add())</td></tr><tr><td>Set elements?</td><td>No</td><td>Yes (set())</td></tr><tr><td>Get index?</td><td>No</td><td>Yes (nextIndex(), previousIndex())</td></tr></table>',
+code:null},
+
+{id:113,cat:'collections',topic:'Queue',diff:'intermediate',
+q:'What is the difference between peek(), poll(), and remove() in Queue?',
+a:'<table><tr><th>Method</th><th>When empty</th><th>What it does</th></tr><tr><td>peek()</td><td>Returns null</td><td>Retrieves head; does NOT remove</td></tr><tr><td>element()</td><td>Throws NoSuchElementException</td><td>Retrieves head; does NOT remove</td></tr><tr><td>poll()</td><td>Returns null</td><td>Retrieves AND removes head</td></tr><tr><td>remove()</td><td>Throws NoSuchElementException</td><td>Retrieves AND removes head</td></tr></table><p>Prefer poll()/peek() when empty-queue should not throw.</p>',
+code:null},
+
+{id:114,cat:'collections',topic:'Map',diff:'intermediate',
+q:'What is WeakHashMap? When would you use it?',
+a:'<p><strong>WeakHashMap</strong> uses weak references for keys. When a key has no other strong references, it becomes eligible for GC and the entry is automatically removed.</p><p><strong>Use cases:</strong> Caching associated data where you don\'t want to prevent GC of keys; canonical mappings (associating metadata with objects without holding them in memory).</p><p><strong>Warning:</strong> Keys can disappear at any time. Don\'t use where you need stable map contents.</p>',
+code:null},
+
+{id:115,cat:'collections',topic:'Map',diff:'intermediate',
+q:'How does LinkedHashMap implement access-order? (LRU use case)',
+a:'<p>LinkedHashMap maintains a doubly-linked list connecting all entries in insertion order (default) or access order (<code>new LinkedHashMap(capacity, loadFactor, true)</code>).</p><p>In access-order mode, every <code>get()</code> moves the entry to the tail. The head is the least-recently-used entry.</p><p>Override <code>removeEldestEntry()</code> to implement a simple LRU cache:</p>',
+code:'Map<Integer, String> lru = new LinkedHashMap<>(16, 0.75f, true) {\n    @Override\n    protected boolean removeEldestEntry(Map.Entry<Integer,String> eldest) {\n        return size() > 100; // evict when capacity exceeded\n    }\n};'},
+
+{id:116,cat:'collections',topic:'Sort',diff:'intermediate',
+q:'How does Collections.sort() work? What algorithm does Java use?',
+a:'<p><strong>Arrays.sort() on primitives</strong> — Dual-Pivot Quicksort (Java 7+). Average O(n log n).</p><p><strong>Arrays.sort() on objects / Collections.sort()</strong> — TimSort. A hybrid of Merge Sort + Insertion Sort. Stable, O(n log n) worst case. Exploits existing runs in the data.</p><p><strong>Stable</strong> means equal elements maintain their original relative order — important for multi-key sorting.</p>',
+code:null},
+
+{id:117,cat:'collections',topic:'Thread-safe',diff:'intermediate',
+q:'Collections.synchronizedList vs CopyOnWriteArrayList vs Vector — which to choose?',
+a:'<table><tr><th></th><th>Vector</th><th>synchronizedList</th><th>CopyOnWriteArrayList</th></tr><tr><td>Locking</td><td>Whole-object</td><td>Whole-list</td><td>Lock only on write</td></tr><tr><td>Read perf.</td><td>Poor (locked)</td><td>Poor (locked)</td><td>Excellent (no lock)</td></tr><tr><td>Write perf.</td><td>OK</td><td>OK</td><td>Poor (copy array)</td></tr><tr><td>Iterator</td><td>Fail-fast</td><td>Fail-fast (must sync)</td><td>Snapshot — no CME</td></tr></table><p>Use CopyOnWriteArrayList for read-heavy lists (e.g. event listeners). Avoid Vector.</p>',
+code:null},
+
+{id:118,cat:'collections',topic:'Map',diff:'intermediate',
+q:'TreeMap internal working — how are keys sorted?',
+a:'<p><strong>TreeMap</strong> is backed by a <strong>Red-Black Tree</strong> — a self-balancing BST.</p><ul><li>Keys are sorted by their natural ordering (Comparable) or by a provided Comparator</li><li>All operations (get, put, remove) are O(log n)</li><li>Provides SortedMap/NavigableMap operations: firstKey(), lastKey(), floorKey(), ceilingKey(), subMap(), headMap(), tailMap()</li></ul>',
+code:null},
+
+{id:119,cat:'collections',topic:'Special',diff:'intermediate',
+q:'What is PriorityQueue? How does it work internally?',
+a:'<p><strong>PriorityQueue</strong> is a min-heap by default (smallest element polled first). Custom ordering via Comparator.</p><ul><li>Backed by an array representing a heap tree</li><li>offer()/add() — O(log n) — bubbles up</li><li>poll() — O(log n) — removes root, sifts down</li><li>peek() — O(1) — just returns array[0]</li></ul><p>Not thread-safe. Use PriorityBlockingQueue for concurrent use.</p>',
+code:'PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Comparator.reverseOrder());\nmaxHeap.offer(3); maxHeap.offer(1); maxHeap.offer(5);\nmaxHeap.poll(); // 5 (max element)'},
+
+{id:120,cat:'collections',topic:'Special',diff:'intermediate',
+q:'What are EnumSet and EnumMap? Why are they more efficient?',
+a:'<p><strong>EnumSet:</strong> Set implementation for enum types. Internally represented as a bit vector (long). Operations are O(1) bitwise operations. Much faster and more memory-efficient than HashSet for enums.</p><p><strong>EnumMap:</strong> Map implementation for enum keys. Backed by an array indexed by ordinal. O(1) for all operations; compact; iteration in enum declaration order.</p>',
+code:'EnumSet<Day> weekend = EnumSet.of(Day.SAT, Day.SUN);\nEnumSet<Day> weekdays = EnumSet.complementOf(weekend);\n\nEnumMap<Day, String> schedule = new EnumMap<>(Day.class);\nschedule.put(Day.MON, "Standup 9am");'},
+
+// ===== MORE JAVA 8+ =====
+{id:121,cat:'java8',topic:'Streams',diff:'intermediate',
+q:'What is Collectors.groupingBy()? Give an example.',
+a:'<p>groupingBy() collects stream elements into a Map, grouping by a classifier function.</p>',
+code:'// Count per city\nMap<String, Long> countByCity = people.stream()\n    .collect(Collectors.groupingBy(Person::getCity, Collectors.counting()));\n\n// Downstream: average salary per department\nMap<String, Double> avgSal = employees.stream()\n    .collect(Collectors.groupingBy(Employee::getDept,\n             Collectors.averagingDouble(Employee::getSalary)));\n\n// Multi-level grouping\nMap<String, Map<String, List<Person>>> byCityDept = people.stream()\n    .collect(Collectors.groupingBy(Person::getCity,\n             Collectors.groupingBy(Person::getDept)));'},
+
+{id:122,cat:'java8',topic:'Streams',diff:'intermediate',
+q:'What is reduce() in streams? Give an example.',
+a:'<p>reduce() folds stream elements into a single result using an associative accumulator.</p>',
+code:'// Sum with identity\nint total = List.of(1,2,3,4,5).stream()\n    .reduce(0, Integer::sum); // 15\n\n// String join\nString joined = Stream.of("Java","is","fun")\n    .reduce("", (a, b) -> a.isEmpty() ? b : a + " " + b); // "Java is fun"\n\n// Max element\nOptional<Integer> max = Stream.of(3,1,4,1,5)\n    .reduce(Integer::max); // 5'},
+
+{id:123,cat:'java8',topic:'Functional',diff:'intermediate',
+q:'Function chaining: compose() vs andThen()',
+a:'<ul><li><strong>andThen(f)</strong> — this first, then f: <code>g.andThen(f)</code> = f(g(x))</li><li><strong>compose(f)</strong> — f first, then this: <code>g.compose(f)</code> = g(f(x))</li></ul>',
+code:'Function<Integer, Integer> times2 = x -> x * 2;\nFunction<Integer, Integer> plus3  = x -> x + 3;\n\ntimes2.andThen(plus3).apply(5); // (5*2)+3 = 13\ntimes2.compose(plus3).apply(5); // (5+3)*2 = 16'},
+
+{id:124,cat:'java8',topic:'Functional',diff:'basic',
+q:'What is Predicate chaining? (and, or, negate)',
+a:'<p>Predicates compose logically:</p>',
+code:'Predicate<String> notEmpty   = s -> !s.isEmpty();\nPredicate<String> startsWithA = s -> s.startsWith("A");\n\nPredicate<String> both  = notEmpty.and(startsWithA);  // &&\nPredicate<String> either = notEmpty.or(startsWithA);  // ||\nPredicate<String> empty = notEmpty.negate();          // !\n\nList.of("Alice","","Bob","Anna").stream()\n    .filter(both)\n    .forEach(System.out::println); // Alice, Anna'},
+
+{id:125,cat:'java8',topic:'DateTime',diff:'basic',
+q:'What is the new Date/Time API in Java 8?',
+a:'<table><tr><th>Class</th><th>Contains</th><th>Use for</th></tr><tr><td>LocalDate</td><td>Year, month, day</td><td>Birthdays, calendar dates (no time, no zone)</td></tr><tr><td>LocalTime</td><td>Hour, minute, second, nano</td><td>Store opening times</td></tr><tr><td>LocalDateTime</td><td>Date + Time</td><td>Timestamps without timezone</td></tr><tr><td>ZonedDateTime</td><td>Date + Time + Zone</td><td>Scheduling across timezones</td></tr><tr><td>Instant</td><td>Unix timestamp (UTC)</td><td>Machine timestamps, duration measurement</td></tr><tr><td>Duration</td><td>Time-based amount</td><td>Between two Instants/times</td></tr><tr><td>Period</td><td>Date-based amount (Y/M/D)</td><td>Between two LocalDates</td></tr></table><p>All classes are immutable and thread-safe. Replaced the old <code>java.util.Date</code> and <code>Calendar</code>.</p>',
+code:null},
+
+{id:126,cat:'java8',topic:'Interface',diff:'basic',
+q:'What are default and static interface methods? Why were they added?',
+a:'<p><strong>Default methods (Java 8)</strong> — interface methods with a body. Allow adding new methods to interfaces without breaking existing implementations.</p><p><strong>Static methods</strong> — utility methods on the interface itself. Not inherited by implementing classes.</p><p><strong>Why added:</strong> To allow evolving the Collections API (e.g. add <code>forEach</code>, <code>stream()</code> to Iterable/Collection) without breaking the millions of existing implementations.</p>',
+code:'interface Greeter {\n    String greet(String name);              // abstract\n    default String shout(String name) {     // default\n        return greet(name).toUpperCase();\n    }\n    static Greeter formal() {               // static factory\n        return name -> "Good day, " + name;\n    }\n}'},
+
+{id:127,cat:'java8',topic:'Streams',diff:'intermediate',
+q:'Stream.of() vs Arrays.stream() vs Collection.stream() — differences?',
+a:'<ul><li><strong>Stream.of(T... values)</strong> — creates a stream from varargs. For arrays, wraps the entire array as one element (use Arrays.stream() for primitive arrays).</li><li><strong>Arrays.stream(array)</strong> — creates a stream from an array; supports range (from, to); works with int[], double[], long[] → IntStream etc.</li><li><strong>collection.stream()</strong> — standard method on any Collection; also supports parallelStream().</li></ul>',
+code:'int[] arr = {1,2,3};\nArrays.stream(arr).sum(); // 6 — works with primitive arrays\nStream.of(arr);           // Stream<int[]> — wraps array as one element!\n\nList<String> list = List.of("a","b");\nlist.stream()         // Stream<String>\n    .map(String::toUpperCase)\n    .collect(Collectors.toList());'},
+
+{id:128,cat:'java8',topic:'Streams',diff:'intermediate',
+q:'What is the difference between findFirst() and findAny()? anyMatch vs allMatch vs noneMatch?',
+a:'<ul><li><strong>findFirst()</strong> — returns the first element in encounter order. In parallel streams, finding "first" requires coordination. Use when order matters.</li><li><strong>findAny()</strong> — returns any element, whichever thread finds one first. Faster in parallel streams.</li></ul><ul><li><strong>anyMatch(pred)</strong> — true if at least one element matches. Short-circuits.</li><li><strong>allMatch(pred)</strong> — true if ALL elements match (or stream is empty). Short-circuits on first false.</li><li><strong>noneMatch(pred)</strong> — true if NO element matches.</li></ul>',
+code:null},
+
+// ===== MORE CONCURRENCY =====
+{id:129,cat:'concurrency',topic:'Thread States',diff:'basic',
+q:'What are the 6 states of a Java thread (Thread.State)?',
+a:'<ul><li><strong>NEW</strong> — created but start() not yet called</li><li><strong>RUNNABLE</strong> — running or ready to run; waiting for CPU</li><li><strong>BLOCKED</strong> — waiting to acquire a monitor lock (blocked on synchronized)</li><li><strong>WAITING</strong> — waiting indefinitely (wait(), join() with no timeout)</li><li><strong>TIMED_WAITING</strong> — waiting with a timeout (sleep(ms), wait(ms), join(ms))</li><li><strong>TERMINATED</strong> — run() completed</li></ul>',
+code:null},
+
+{id:130,cat:'concurrency',topic:'Daemon',diff:'basic',
+q:'What is a daemon thread?',
+a:'<ul><li><strong>User threads</strong> — normal threads; JVM waits for all to finish before exiting</li><li><strong>Daemon threads</strong> — background threads; JVM exits when only daemons remain, even if still running</li></ul><p>Examples: GC, JIT compiler, timer threads.</p>',
+code:'Thread t = new Thread(() -> { while(true) { /* background */ } });\nt.setDaemon(true); // must be called BEFORE start()\nt.start();\n// JVM exits when main() ends — t is killed automatically'},
+
+{id:131,cat:'concurrency',topic:'Semaphore',diff:'intermediate',
+q:'What is a Semaphore? How is it different from a mutex?',
+a:'<p>A Semaphore maintains a permit count. <code>acquire()</code> blocks if 0; <code>release()</code> increments.</p><ul><li><strong>Mutex (binary semaphore, 1 permit)</strong> — only the acquiring thread should release it; mutual exclusion</li><li><strong>Counting semaphore (n permits)</strong> — any thread can release; used to cap concurrent access (e.g. max 10 DB connections)</li></ul>',
+code:'Semaphore pool = new Semaphore(10);\n\npublic void useResource() throws InterruptedException {\n    pool.acquire(); // blocks if 10 already acquired\n    try {\n        // use resource\n    } finally {\n        pool.release();\n    }\n}'},
+
+{id:132,cat:'concurrency',topic:'ReadWriteLock',diff:'intermediate',
+q:'What is ReadWriteLock? When is it better than synchronized?',
+a:'<p>Allows multiple concurrent readers OR one exclusive writer.</p><ul><li>As long as no writer holds the lock, any number of readers can proceed</li><li>A writer blocks all readers and other writers</li></ul><p><strong>Better than synchronized when:</strong> reads vastly outnumber writes. synchronized blocks all threads, even concurrent reads that would be safe together.</p>',
+code:'ReadWriteLock rw = new ReentrantReadWriteLock();\nMap<String, String> cache = new HashMap<>();\n\npublic String get(String key) {\n    rw.readLock().lock();\n    try { return cache.get(key); } finally { rw.readLock().unlock(); }\n}\npublic void put(String key, String value) {\n    rw.writeLock().lock();\n    try { cache.put(key, value); } finally { rw.writeLock().unlock(); }\n}'},
+
+{id:133,cat:'concurrency',topic:'ForkJoin',diff:'advanced',
+q:'What is ForkJoinPool and how does work-stealing work?',
+a:'<p>ForkJoinPool is for recursive parallel computation.</p><ul><li><strong>Fork:</strong> split a task into subtasks, submit them asynchronously</li><li><strong>Join:</strong> wait for subtasks, combine results</li><li><strong>Work-stealing:</strong> each thread has its own deque. Idle threads steal tasks from the tail of busy threads\' deques. Maximizes CPU utilization with minimal synchronization.</li></ul><p>Parallel streams use the common ForkJoinPool internally.</p>',
+code:'class SumTask extends RecursiveTask<Long> {\n    protected Long compute() {\n        if (length <= THRESHOLD) return sumDirectly();\n        SumTask left = new SumTask(array, start, mid);\n        SumTask right = new SumTask(array, mid, end);\n        left.fork();                          // async\n        return right.compute() + left.join(); // sync\n    }\n}\nlong result = ForkJoinPool.commonPool().invoke(new SumTask(array, 0, array.length));'},
+
+{id:134,cat:'concurrency',topic:'Singleton',diff:'advanced',
+q:'Why is double-checked locking broken without volatile? How is it fixed?',
+a:'<p>Without volatile, CPU/JVM instruction reordering can make a half-initialized object visible to other threads.</p><p><code>instance = new Singleton()</code> is NOT atomic — it involves: allocate memory, initialize fields, assign reference. Without volatile, the reference can be assigned before initialization completes.</p>',
+code:'// BROKEN — no volatile\nprivate static Broken instance;\npublic static Broken get() {\n    if (instance == null) {\n        synchronized(Broken.class) {\n            if (instance == null) instance = new Broken(); // reorder risk\n        }\n    }\n    return instance; // may return partially initialized object!\n}\n\n// FIXED — volatile prevents reordering\nprivate static volatile Fixed instance;\npublic static Fixed get() {\n    if (instance == null) {\n        synchronized(Fixed.class) {\n            if (instance == null) instance = new Fixed();\n        }\n    }\n    return instance;\n}'},
+
+{id:135,cat:'concurrency',topic:'Executors',diff:'intermediate',
+q:'What is the difference between submit() and execute() in ExecutorService?',
+a:'<table><tr><th></th><th>execute(Runnable)</th><th>submit()</th></tr><tr><td>Return</td><td>void</td><td>Future&lt;T&gt;</td></tr><tr><td>Accepts</td><td>Runnable only</td><td>Runnable or Callable&lt;T&gt;</td></tr><tr><td>Exception</td><td>Uncaught exception propagates to UncaughtExceptionHandler</td><td>Exception stored in Future; thrown on future.get()</td></tr></table><p>Always prefer submit() — the returned Future lets you cancel tasks, check completion, and get results.</p>',
+code:null},
+
+// ===== MORE SPRING BOOT =====
+{id:136,cat:'spring',topic:'Core',diff:'basic',
+q:'What does @SpringBootApplication combine?',
+a:'<p><code>@SpringBootApplication</code> is a meta-annotation combining:</p><ul><li><strong>@Configuration</strong> — source of bean definitions</li><li><strong>@EnableAutoConfiguration</strong> — enables Spring Boot auto-configuration</li><li><strong>@ComponentScan</strong> — scans current package + subpackages for components</li></ul>',
+code:'@SpringBootApplication  // = @Configuration + @EnableAutoConfiguration + @ComponentScan\npublic class MyApp {\n    public static void main(String[] args) {\n        SpringApplication.run(MyApp.class, args);\n    }\n}'},
+
+{id:137,cat:'spring',topic:'Bean',diff:'intermediate',
+q:'What is the difference between @Bean and @Component?',
+a:'<table><tr><th></th><th>@Component</th><th>@Bean</th></tr><tr><td>Placed on</td><td>Class definition</td><td>Method in @Configuration class</td></tr><tr><td>Detection</td><td>Auto-detected by @ComponentScan</td><td>Explicitly declared</td></tr><tr><td>Source needed?</td><td>Yes — must own the class</td><td>No — can wrap third-party classes</td></tr></table>',
+code:'@Configuration\npublic class AppConfig {\n    @Bean\n    public ObjectMapper objectMapper() { // third-party — can\'t add @Component\n        return new ObjectMapper()\n            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);\n    }\n}'},
+
+{id:138,cat:'spring',topic:'Context',diff:'intermediate',
+q:'BeanFactory vs ApplicationContext — what are the differences?',
+a:'<table><tr><th></th><th>BeanFactory</th><th>ApplicationContext</th></tr><tr><td>Lazy vs eager</td><td>Lazy — beans created on first getBean()</td><td>Eager — all singletons created on startup</td></tr><tr><td>AOP</td><td>No auto-support</td><td>Full AOP support</td></tr><tr><td>Events</td><td>No</td><td>Yes (ApplicationEvent)</td></tr><tr><td>i18n</td><td>No</td><td>Yes (MessageSource)</td></tr></table><p>Always use ApplicationContext in Spring Boot apps. BeanFactory is for memory-critical embedded environments.</p>',
+code:null},
+
+{id:139,cat:'spring',topic:'Transaction',diff:'intermediate',
+q:'How does @Transactional work internally? What are common pitfalls?',
+a:'<p>Implemented via AOP proxy. Spring wraps your bean so the proxy starts/commits/rolls back a transaction before/after calling the method.</p><p><strong>Pitfalls:</strong></p><ul><li><strong>Self-invocation:</strong> calling a @Transactional method from within the same class bypasses the proxy — no transaction. Fix: inject self or restructure.</li><li><strong>private methods:</strong> proxy can\'t intercept them — @Transactional is ignored.</li><li><strong>Rollback rules:</strong> default rollback only on RuntimeException/Error. Checked exceptions don\'t rollback unless <code>rollbackFor=Exception.class</code>.</li><li><strong>REQUIRED + REQUIRES_NEW:</strong> REQUIRES_NEW suspends outer transaction; a failure in the inner one doesn\'t affect the outer (and vice versa).</li></ul>',
+code:null},
+
+{id:140,cat:'spring',topic:'REST',diff:'basic',
+q:'@Controller vs @RestController — what is the difference?',
+a:'<ul><li><strong>@Controller</strong> — marks MVC controller; methods return view names (resolved by ViewResolver)</li><li><strong>@RestController</strong> — @Controller + @ResponseBody; methods return data serialized to JSON/XML directly in the response body</li></ul>',
+code:'@RestController\n@RequestMapping("/api/users")\npublic class UserController {\n    @GetMapping("/{id}")\n    public User getUser(@PathVariable Long id) {\n        return userService.findById(id); // auto-serialized to JSON\n    }\n}'},
+
+{id:141,cat:'spring',topic:'Testing',diff:'intermediate',
+q:'How do you test a Spring Boot REST controller with MockMvc?',
+a:'<p>Use <code>@WebMvcTest</code> to load only the web layer. Mock service dependencies with @MockBean.</p>',
+code:'@WebMvcTest(UserController.class)\nclass UserControllerTest {\n    @Autowired MockMvc mockMvc;\n    @MockBean  UserService userService;\n\n    @Test\n    void getUser_returnsUser() throws Exception {\n        when(userService.findById(1L)).thenReturn(new User(1L, "Alice"));\n\n        mockMvc.perform(get("/api/users/1"))\n            .andExpect(status().isOk())\n            .andExpect(jsonPath("$.name").value("Alice"));\n    }\n}'},
+
+{id:142,cat:'spring',topic:'Cache',diff:'intermediate',
+q:'How does Spring Boot caching work? (@Cacheable, @CacheEvict)',
+a:'<p>Add <code>@EnableCaching</code> to your app. Then annotate methods:</p><ul><li><strong>@Cacheable</strong> — first call executes the method and caches the result by key. Subsequent calls return the cached value.</li><li><strong>@CacheEvict</strong> — removes an entry from the cache (call on update/delete)</li><li><strong>@CachePut</strong> — always executes the method and updates the cache</li></ul><p>Default cache: in-memory ConcurrentHashMap. For production, add Redis: spring-boot-starter-data-redis handles it automatically.</p>',
+code:'@Service\npublic class UserService {\n    @Cacheable(value="users", key="#id")\n    public User findById(Long id) { return repo.findById(id).orElseThrow(); }\n\n    @CacheEvict(value="users", key="#user.id")\n    public User update(User user) { return repo.save(user); }\n}'},
+
+{id:143,cat:'spring',topic:'Config',diff:'intermediate',
+q:'What is @Async in Spring Boot? How does it work?',
+a:'<p>Annotate a method with <code>@Async</code> and add <code>@EnableAsync</code> to execute it on a separate thread from an Executor, returning a Future or CompletableFuture.</p><p><strong>Pitfalls:</strong></p><ul><li>Self-invocation bypasses the proxy — same issue as @Transactional</li><li>Default executor is SimpleAsyncTaskExecutor — creates a new thread per call. Configure a ThreadPoolTaskExecutor for production.</li></ul>',
+code:'@Service\npublic class MailService {\n    @Async\n    public CompletableFuture<Void> sendEmail(String to) {\n        // runs in a separate thread\n        emailClient.send(to);\n        return CompletableFuture.completedFuture(null);\n    }\n}'},
+
+{id:144,cat:'spring',topic:'Config',diff:'intermediate',
+q:'What is Spring Boot Actuator? What endpoints does it expose?',
+a:'<p>Actuator provides built-in endpoints for monitoring and managing a Spring Boot app in production.</p><p>Key endpoints (exposed over HTTP or JMX):</p><ul><li>/actuator/health — health status and component checks</li><li>/actuator/metrics — JVM, HTTP, DB, custom metrics (Micrometer)</li><li>/actuator/info — app version, environment info</li><li>/actuator/env — configuration properties</li><li>/actuator/loggers — view/change log levels at runtime</li><li>/actuator/threaddump, /heapdump</li></ul><p>By default, only /health is exposed over HTTP. Configure with <code>management.endpoints.web.exposure.include</code>.</p>',
+code:null},
+
+// ===== MORE JPA =====
+{id:145,cat:'jpa',topic:'Basics',diff:'basic',
+q:'JPA vs Hibernate vs JDBC — what is each?',
+a:'<ul><li><strong>JDBC</strong> — low-level API for raw SQL. Manage connections, statements, result sets manually. Boilerplate-heavy.</li><li><strong>JPA</strong> — a specification (interface contract) for ORM. Defines @Entity, @Id, EntityManager. Not an implementation.</li><li><strong>Hibernate</strong> — most popular JPA implementation. Adds HQL, L2 cache, extra features.</li><li><strong>Spring Data JPA</strong> — wraps JPA/Hibernate further; auto-generates repository implementations from interfaces.</li></ul>',
+code:null},
+
+{id:146,cat:'jpa',topic:'Mapping',diff:'intermediate',
+q:'How do you map @OneToMany and @ManyToOne? What is the owning side?',
+a:'<p>The <strong>owning side</strong> holds the foreign key (usually @ManyToOne). Hibernate uses it to persist the relationship. The inverse side uses <code>mappedBy</code>.</p>',
+code:'@Entity\npublic class Order {\n    @Id Long id;\n    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)\n    List<OrderItem> items; // inverse — no FK column here\n}\n\n@Entity\npublic class OrderItem {\n    @Id Long id;\n    @ManyToOne\n    @JoinColumn(name = "order_id") // owning side — FK column\n    Order order;\n}'},
+
+{id:147,cat:'jpa',topic:'Cascade',diff:'intermediate',
+q:'What are JPA cascade types? When should you use CascadeType.ALL?',
+a:'<table><tr><th>Type</th><th>When it propagates</th></tr><tr><td>PERSIST</td><td>On persist parent → persist children</td></tr><tr><td>MERGE</td><td>On merge parent → merge children</td></tr><tr><td>REMOVE</td><td>On remove parent → remove children</td></tr><tr><td>REFRESH</td><td>On refresh parent → refresh children</td></tr><tr><td>DETACH</td><td>On detach parent → detach children</td></tr><tr><td>ALL</td><td>All of the above</td></tr></table><p><strong>Warning:</strong> CascadeType.REMOVE (or ALL) on @ManyToMany can cause accidental deletion of entities shared between multiple parents. Only use ALL when child lifecycle is fully owned by the parent.</p>',
+code:null},
+
+{id:148,cat:'jpa',topic:'SQL',diff:'intermediate',
+q:'Explain SQL JOINs: INNER, LEFT, RIGHT, FULL OUTER.',
+a:'<table><tr><th>JOIN</th><th>Returns</th></tr><tr><td>INNER JOIN</td><td>Rows with matching values in BOTH tables</td></tr><tr><td>LEFT JOIN</td><td>All rows from left table + matching right; NULL if no match on right</td></tr><tr><td>RIGHT JOIN</td><td>All rows from right table + matching left; NULL if no match on left</td></tr><tr><td>FULL OUTER JOIN</td><td>All rows from both; NULL where no match on either side</td></tr></table>',
+code:'-- LEFT JOIN: all orders, even without a customer\nSELECT o.id, c.name\nFROM orders o\nLEFT JOIN customers c ON o.customer_id = c.id;\n\n-- INNER: only matched pairs\nSELECT o.id, c.name\nFROM orders o JOIN customers c ON o.customer_id = c.id;'},
+
+{id:149,cat:'jpa',topic:'SQL',diff:'advanced',
+q:'What is a SQL window function? ROW_NUMBER, RANK, DENSE_RANK.',
+a:'<p>Window functions compute values across related rows without collapsing them like GROUP BY.</p><table><tr><th>Function</th><th>Ties?</th></tr><tr><td>ROW_NUMBER()</td><td>Always unique — ties get arbitrary sequential numbers</td></tr><tr><td>RANK()</td><td>Ties get same rank; next rank skips (1,1,3)</td></tr><tr><td>DENSE_RANK()</td><td>Ties get same rank; next rank consecutive (1,1,2)</td></tr></table>',
+code:'SELECT name, dept, salary,\n       RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk\nFROM employees;\n-- PARTITION BY = window per dept\n-- Top earner in each dept has rnk=1'},
+
+{id:150,cat:'jpa',topic:'Connection Pool',diff:'intermediate',
+q:'How does connection pooling work? What is HikariCP?',
+a:'<p>Creating a DB connection is expensive. A pool pre-creates N connections and reuses them.</p><ol><li>App requests a connection → pool hands out an idle one</li><li>App uses it, then returns it (doesn\'t actually close)</li><li>Pool monitors idle connections, validates health, closes stale ones</li></ol><p><strong>HikariCP</strong> is the default pool in Spring Boot since 2.x. Known for extremely low latency. Key settings: <code>maximumPoolSize</code> (default 10), <code>minimumIdle</code>, <code>connectionTimeout</code> (default 30s), <code>idleTimeout</code>.</p>',
+code:null},
+
+{id:151,cat:'jpa',topic:'Query',diff:'intermediate',
+q:'What is JPQL? How is it different from SQL?',
+a:'<p><strong>JPQL (Java Persistence Query Language)</strong> is object-oriented — it queries JPA entities and their fields, not database tables and columns.</p><ul><li>Use entity class name (not table name): <code>FROM User u</code> not <code>FROM users u</code></li><li>Use field names (not column names): <code>u.firstName</code> not <code>u.first_name</code></li><li>Navigates associations: <code>u.orders o</code></li><li>Hibernate translates JPQL to the appropriate SQL dialect</li></ul>',
+code:'// JPQL\n@Query("SELECT u FROM User u WHERE u.email = :email")\nOptional<User> findByEmail(@Param("email") String email);\n\n// Native SQL (when you need DB-specific features)\n@Query(value="SELECT * FROM users WHERE email = :email", nativeQuery=true)\nOptional<User> findByEmailNative(@Param("email") String email);'},
+
+// ===== MORE MICROSERVICES =====
+{id:152,cat:'microservices',topic:'Discovery',diff:'intermediate',
+q:'What is service discovery? Client-side vs server-side?',
+a:'<p>In microservices, service instances can appear/disappear dynamically. Service discovery allows them to find each other without hardcoded URLs.</p><p><strong>Client-side (Eureka):</strong> Client queries the registry to get instances, then picks one with a load balancer (Spring Cloud LoadBalancer). Client does the routing decision.</p><p><strong>Server-side (AWS ALB, Consul+envoy):</strong> Client makes a request to a load balancer; the LB queries the registry and routes it. Client doesn\'t know about instances.</p>',
+code:null},
+
+{id:153,cat:'microservices',topic:'API Gateway',diff:'intermediate',
+q:'What is an API Gateway? What are its responsibilities?',
+a:'<p>The single entry point for all client requests in a microservices system.</p><p><strong>Responsibilities:</strong></p><ul><li>Routing — route to the correct downstream service</li><li>Auth — validate JWT/API keys centrally</li><li>Rate limiting — protect services from abuse</li><li>SSL termination</li><li>Request/response transformation</li><li>Circuit breaking and retries</li><li>Logging and observability</li></ul><p>Examples: AWS API Gateway, Kong, Spring Cloud Gateway, Nginx.</p>',
+code:null},
+
+{id:154,cat:'microservices',topic:'Observability',diff:'intermediate',
+q:'What is distributed tracing? What tools are used?',
+a:'<p>A single request may pass through 5–10 services. Distributed tracing tracks the full path with timing for each step.</p><ul><li><strong>Trace</strong> — the full end-to-end journey of one request</li><li><strong>Span</strong> — a single operation (one service call) within a trace</li><li><strong>Trace ID</strong> — unique ID propagated in request headers across all services</li></ul><p><strong>Tools:</strong> OpenTelemetry (standard instrumentation), Jaeger or Zipkin (visualization), Micrometer Tracing (Spring Boot integration).</p>',
+code:null},
+
+{id:155,cat:'microservices',topic:'Patterns',diff:'advanced',
+q:'What is the Outbox pattern? Why is it needed?',
+a:'<p><strong>Problem:</strong> You write to your DB and publish an event to Kafka. If the app crashes between DB commit and Kafka publish, the event is lost. No transaction spans both DB and Kafka.</p><p><strong>Outbox pattern:</strong></p><ol><li>Write DB record + write an "outbox" event row in the SAME local transaction</li><li>A separate poller reads pending outbox events and publishes to Kafka</li><li>Mark events as published (idempotent)</li></ol><p>Guarantees at-least-once delivery because event and business data share a transaction boundary.</p>',
+code:null},
+
+{id:156,cat:'microservices',topic:'Messaging',diff:'intermediate',
+q:'What is Kafka? Key concepts: topic, partition, consumer group, offset.',
+a:'<ul><li><strong>Topic</strong> — named category/feed. Like a table.</li><li><strong>Partition</strong> — topic split for parallelism. Messages within a partition are ordered. Scale by adding partitions.</li><li><strong>Consumer Group</strong> — group of consumers that collectively consume a topic. Each partition assigned to exactly one consumer in the group.</li><li><strong>Offset</strong> — position of a consumer in a partition. Committed offsets enable at-least-once processing and replay.</li><li><strong>Retention</strong> — Kafka retains messages by time or size, allowing replay.</li></ul>',
+code:null},
+
+{id:157,cat:'microservices',topic:'Reliability',diff:'advanced',
+q:'What is event sourcing? How is it different from CRUD?',
+a:'<p><strong>CRUD:</strong> Store the current state. Overwrite on update.</p><p><strong>Event Sourcing:</strong> Store a log of all state-change events. The current state is derived by replaying events.</p><p><strong>Benefits:</strong></p><ul><li>Full audit trail — every change recorded</li><li>Temporal queries — reconstruct state at any point in time</li><li>Event replay — rebuild projections, fix bugs by replaying</li></ul><p><strong>Downsides:</strong></p><ul><li>More complex reads (must replay or maintain projections)</li><li>Event schema evolution is tricky</li><li>Pairs with CQRS for practical use</li></ul>',
+code:null},
+
+{id:158,cat:'microservices',topic:'Deployment',diff:'intermediate',
+q:'What is blue-green deployment vs canary deployment?',
+a:'<p><strong>Blue-Green:</strong> Run two identical production environments (blue = live, green = new version). Switch all traffic at once from blue to green. Zero-downtime; instant rollback by switching back.</p><p><strong>Canary:</strong> Gradually roll out the new version to a small percentage of users (e.g. 5%), monitor, then gradually increase to 100%. Risk is spread; real-user validation before full rollout. Requires feature flags or weighted routing.</p>',
+code:null},
+
+// ===== MORE DSA (from 70 DSA PDF) =====
+{id:159,cat:'dsa',topic:'Arrays',diff:'basic',
+q:'Best Time to Buy and Sell Stock — maximum profit from one transaction.',
+a:'<p><strong>Approach:</strong> Single pass. Track min price seen so far; compute profit at each step.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public int maxProfit(int[] prices) {\n    int minPrice = Integer.MAX_VALUE, maxProfit = 0;\n    for (int price : prices) {\n        if (price < minPrice) minPrice = price;\n        else maxProfit = Math.max(maxProfit, price - minPrice);\n    }\n    return maxProfit;\n}'},
+
+{id:160,cat:'dsa',topic:'Arrays',diff:'intermediate',
+q:'Container With Most Water — two lines forming the largest container.',
+a:'<p><strong>Approach:</strong> Two pointers. Width = right − left. Height = min(h[left], h[right]). Move the shorter pointer inward.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public int maxArea(int[] height) {\n    int left = 0, right = height.length - 1, max = 0;\n    while (left < right) {\n        max = Math.max(max, Math.min(height[left], height[right]) * (right - left));\n        if (height[left] < height[right]) left++; else right--;\n    }\n    return max;\n}'},
+
+{id:161,cat:'dsa',topic:'Arrays',diff:'advanced',
+q:'Trapping Rain Water.',
+a:'<p><strong>Approach:</strong> Two pointers. Water at each position = min(maxLeft, maxRight) − height[i].</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public int trap(int[] height) {\n    int l = 0, r = height.length - 1, lMax = 0, rMax = 0, water = 0;\n    while (l < r) {\n        if (height[l] < height[r]) {\n            lMax = Math.max(lMax, height[l]);\n            water += lMax - height[l++];\n        } else {\n            rMax = Math.max(rMax, height[r]);\n            water += rMax - height[r--];\n        }\n    }\n    return water;\n}'},
+
+{id:162,cat:'dsa',topic:'Arrays',diff:'intermediate',
+q:'Longest Consecutive Sequence (O(n)).',
+a:'<p><strong>Approach:</strong> HashSet for O(1) lookup. Only start counting from sequence start (num−1 not in set).</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'public int longestConsecutive(int[] nums) {\n    Set<Integer> set = new HashSet<>();\n    for (int n : nums) set.add(n);\n    int longest = 0;\n    for (int n : set) {\n        if (!set.contains(n - 1)) { // sequence start\n            int len = 1;\n            while (set.contains(n + len)) len++;\n            longest = Math.max(longest, len);\n        }\n    }\n    return longest;\n}'},
+
+{id:163,cat:'dsa',topic:'Arrays',diff:'intermediate',
+q:'Product of Array Except Self — no division, O(n).',
+a:'<p><strong>Approach:</strong> Two passes. Left products fill result array. Right pass multiplies in-place.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1) extra</p>',
+code:'public int[] productExceptSelf(int[] nums) {\n    int n = nums.length;\n    int[] res = new int[n];\n    res[0] = 1;\n    for (int i = 1; i < n; i++) res[i] = res[i-1] * nums[i-1];\n    int right = 1;\n    for (int i = n-1; i >= 0; i--) { res[i] *= right; right *= nums[i]; }\n    return res;\n}'},
+
+{id:164,cat:'dsa',topic:'Arrays',diff:'basic',
+q:'Find Missing Number in array [0..n].',
+a:'<p><strong>Approach:</strong> Expected sum = n*(n+1)/2. Actual sum subtracted gives the missing number.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public int missingNumber(int[] nums) {\n    int n = nums.length;\n    int expected = n * (n + 1) / 2;\n    int actual = 0;\n    for (int x : nums) actual += x;\n    return expected - actual;\n}'},
+
+{id:165,cat:'dsa',topic:'Strings',diff:'intermediate',
+q:'Group Anagrams.',
+a:'<p><strong>Approach:</strong> Sort each string as the key. Anagrams have the same sorted string.</p><p><strong>Time:</strong> O(n · k log k) | <strong>Space:</strong> O(nk)</p>',
+code:'public List<List<String>> groupAnagrams(String[] strs) {\n    Map<String, List<String>> map = new HashMap<>();\n    for (String s : strs) {\n        char[] c = s.toCharArray(); Arrays.sort(c);\n        map.computeIfAbsent(new String(c), k -> new ArrayList<>()).add(s);\n    }\n    return new ArrayList<>(map.values());\n}'},
+
+{id:166,cat:'dsa',topic:'Strings',diff:'advanced',
+q:'Minimum Window Substring — smallest window in s containing all chars of t.',
+a:'<p><strong>Approach:</strong> Sliding window with two frequency maps. Expand right, then shrink left while valid.</p><p><strong>Time:</strong> O(|s| + |t|) | <strong>Space:</strong> O(|t|)</p>',
+code:'public String minWindow(String s, String t) {\n    Map<Character,Integer> need = new HashMap<>(), have = new HashMap<>();\n    for (char c : t.toCharArray()) need.merge(c, 1, Integer::sum);\n    int formed = 0, required = need.size(), l = 0;\n    int[] best = {-1, 0, 0}; // length, left, right\n    for (int r = 0; r < s.length(); r++) {\n        char c = s.charAt(r);\n        have.merge(c, 1, Integer::sum);\n        if (need.containsKey(c) && have.get(c).equals(need.get(c))) formed++;\n        while (formed == required) {\n            if (best[0] == -1 || r - l + 1 < best[0]) best = new int[]{r-l+1, l, r};\n            char lc = s.charAt(l++);\n            have.merge(lc, -1, Integer::sum);\n            if (need.containsKey(lc) && have.get(lc) < need.get(lc)) formed--;\n        }\n    }\n    return best[0] == -1 ? "" : s.substring(best[1], best[2]+1);\n}'},
+
+{id:167,cat:'dsa',topic:'Linked List',diff:'intermediate',
+q:'Merge Two Sorted Lists.',
+a:'<p><strong>Approach:</strong> Dummy head + iterative comparison.</p><p><strong>Time:</strong> O(m+n) | <strong>Space:</strong> O(1)</p>',
+code:'public ListNode mergeTwoLists(ListNode l1, ListNode l2) {\n    ListNode dummy = new ListNode(0), cur = dummy;\n    while (l1 != null && l2 != null) {\n        if (l1.val <= l2.val) { cur.next = l1; l1 = l1.next; }\n        else                  { cur.next = l2; l2 = l2.next; }\n        cur = cur.next;\n    }\n    cur.next = (l1 != null) ? l1 : l2;\n    return dummy.next;\n}'},
+
+{id:168,cat:'dsa',topic:'Linked List',diff:'intermediate',
+q:'Remove Nth Node From End of List.',
+a:'<p><strong>Approach:</strong> Two pointers. Advance fast by n+1 steps. Move both until fast is null. Slow is at node before the target.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public ListNode removeNthFromEnd(ListNode head, int n) {\n    ListNode dummy = new ListNode(0); dummy.next = head;\n    ListNode fast = dummy, slow = dummy;\n    for (int i = 0; i <= n; i++) fast = fast.next;\n    while (fast != null) { fast = fast.next; slow = slow.next; }\n    slow.next = slow.next.next;\n    return dummy.next;\n}'},
+
+{id:169,cat:'dsa',topic:'Stack',diff:'intermediate',
+q:'Min Stack — push, pop, top, and getMin all in O(1).',
+a:'<p><strong>Approach:</strong> Two stacks. minStack tracks the current minimum; push to it only when new value ≤ current min.</p>',
+code:'class MinStack {\n    Deque<Integer> stack = new ArrayDeque<>(), minStack = new ArrayDeque<>();\n    public void push(int v) {\n        stack.push(v);\n        if (minStack.isEmpty() || v <= minStack.peek()) minStack.push(v);\n    }\n    public void pop() {\n        int v = stack.pop();\n        if (v == minStack.peek()) minStack.pop();\n    }\n    public int top()    { return stack.peek(); }\n    public int getMin() { return minStack.peek(); }\n}'},
+
+{id:170,cat:'dsa',topic:'Trees',diff:'intermediate',
+q:'Invert Binary Tree.',
+a:'<p><strong>Approach:</strong> Recursive: swap left and right, recurse.</p><p><strong>Time:</strong> O(n)</p>',
+code:'public TreeNode invertTree(TreeNode root) {\n    if (root == null) return null;\n    TreeNode tmp = root.left;\n    root.left  = invertTree(root.right);\n    root.right = invertTree(tmp);\n    return root;\n}'},
+
+{id:171,cat:'dsa',topic:'Trees',diff:'intermediate',
+q:'Binary Tree Level Order Traversal (BFS).',
+a:'<p><strong>Approach:</strong> BFS with a queue. Process all nodes at current level before moving to next.</p><p><strong>Time:</strong> O(n)</p>',
+code:'public List<List<Integer>> levelOrder(TreeNode root) {\n    List<List<Integer>> res = new ArrayList<>();\n    if (root == null) return res;\n    Queue<TreeNode> q = new LinkedList<>();\n    q.offer(root);\n    while (!q.isEmpty()) {\n        int size = q.size();\n        List<Integer> level = new ArrayList<>();\n        for (int i = 0; i < size; i++) {\n            TreeNode n = q.poll();\n            level.add(n.val);\n            if (n.left  != null) q.offer(n.left);\n            if (n.right != null) q.offer(n.right);\n        }\n        res.add(level);\n    }\n    return res;\n}'},
+
+{id:172,cat:'dsa',topic:'Trees',diff:'intermediate',
+q:'Validate Binary Search Tree.',
+a:'<p><strong>Approach:</strong> DFS with min/max bounds. Each node must be strictly within its ancestor-imposed range.</p><p><strong>Time:</strong> O(n)</p>',
+code:'public boolean isValidBST(TreeNode root) {\n    return check(root, Long.MIN_VALUE, Long.MAX_VALUE);\n}\nboolean check(TreeNode n, long min, long max) {\n    if (n == null) return true;\n    if (n.val <= min || n.val >= max) return false;\n    return check(n.left, min, n.val) && check(n.right, n.val, max);\n}'},
+
+{id:173,cat:'dsa',topic:'Trees',diff:'intermediate',
+q:'Lowest Common Ancestor of a Binary Tree.',
+a:'<p><strong>Approach:</strong> If root is p or q, return root. Recurse left and right. If both return non-null, root is LCA. Otherwise return the non-null side.</p><p><strong>Time:</strong> O(n)</p>',
+code:'public TreeNode lca(TreeNode root, TreeNode p, TreeNode q) {\n    if (root == null || root == p || root == q) return root;\n    TreeNode left  = lca(root.left,  p, q);\n    TreeNode right = lca(root.right, p, q);\n    return (left != null && right != null) ? root : (left != null ? left : right);\n}'},
+
+{id:174,cat:'dsa',topic:'Binary Search',diff:'basic',
+q:'Binary Search on a sorted array.',
+a:'<p><strong>Time:</strong> O(log n) | <strong>Space:</strong> O(1)</p>',
+code:'public int search(int[] nums, int target) {\n    int l = 0, r = nums.length - 1;\n    while (l <= r) {\n        int mid = l + (r - l) / 2; // avoids overflow\n        if      (nums[mid] == target) return mid;\n        else if (nums[mid] <  target) l = mid + 1;\n        else                          r = mid - 1;\n    }\n    return -1;\n}'},
+
+{id:175,cat:'dsa',topic:'Binary Search',diff:'intermediate',
+q:'Search in Rotated Sorted Array.',
+a:'<p><strong>Approach:</strong> Modified binary search. At each step, determine which half is sorted. Check if target falls in sorted half; if so, search there; otherwise search the other half.</p><p><strong>Time:</strong> O(log n)</p>',
+code:'public int search(int[] nums, int target) {\n    int l = 0, r = nums.length - 1;\n    while (l <= r) {\n        int mid = l + (r - l) / 2;\n        if (nums[mid] == target) return mid;\n        if (nums[l] <= nums[mid]) { // left half sorted\n            if (target >= nums[l] && target < nums[mid]) r = mid - 1;\n            else l = mid + 1;\n        } else { // right half sorted\n            if (target > nums[mid] && target <= nums[r]) l = mid + 1;\n            else r = mid - 1;\n        }\n    }\n    return -1;\n}'},
+
+{id:176,cat:'dsa',topic:'Arrays',diff:'intermediate',
+q:'Kth Largest Element in an Array (min-heap approach).',
+a:'<p><strong>Approach:</strong> Maintain a min-heap of size k. The heap top is the kth largest.</p><p><strong>Time:</strong> O(n log k) | <strong>Space:</strong> O(k)</p>',
+code:'public int findKthLargest(int[] nums, int k) {\n    PriorityQueue<Integer> heap = new PriorityQueue<>(); // min-heap\n    for (int n : nums) {\n        heap.offer(n);\n        if (heap.size() > k) heap.poll(); // remove smallest\n    }\n    return heap.peek(); // kth largest remaining\n}'},
+
+{id:177,cat:'dsa',topic:'DP',diff:'intermediate',
+q:'House Robber — max loot without robbing adjacent houses.',
+a:'<p><strong>Approach:</strong> DP. For each house: skip it (take prev max) or rob it (prev-prev + current).</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public int rob(int[] nums) {\n    int prev2 = 0, prev1 = 0;\n    for (int n : nums) {\n        int cur = Math.max(prev1, prev2 + n);\n        prev2 = prev1;\n        prev1 = cur;\n    }\n    return prev1;\n}'},
+
+{id:178,cat:'dsa',topic:'DP',diff:'advanced',
+q:'Longest Increasing Subsequence (O(n log n)).',
+a:'<p><strong>Approach:</strong> Patience sorting with binary search. Maintain a "tails" array where tails[i] = smallest tail of all increasing subsequences of length i+1.</p><p><strong>Time:</strong> O(n log n)</p>',
+code:'public int lengthOfLIS(int[] nums) {\n    List<Integer> tails = new ArrayList<>();\n    for (int n : nums) {\n        int pos = Collections.binarySearch(tails, n);\n        if (pos < 0) pos = -(pos + 1);\n        if (pos == tails.size()) tails.add(n);\n        else tails.set(pos, n);\n    }\n    return tails.size();\n}'},
+
+{id:179,cat:'dsa',topic:'DP',diff:'advanced',
+q:'Word Break — can a string be segmented into dictionary words?',
+a:'<p><strong>Approach:</strong> Bottom-up DP. dp[i] = true if s[0..i) can be segmented.</p><p><strong>Time:</strong> O(n²) | <strong>Space:</strong> O(n)</p>',
+code:'public boolean wordBreak(String s, List<String> wordDict) {\n    Set<String> dict = new HashSet<>(wordDict);\n    boolean[] dp = new boolean[s.length() + 1];\n    dp[0] = true;\n    for (int i = 1; i <= s.length(); i++)\n        for (int j = 0; j < i; j++)\n            if (dp[j] && dict.contains(s.substring(j, i))) { dp[i] = true; break; }\n    return dp[s.length()];\n}'},
+
+{id:180,cat:'dsa',topic:'DP',diff:'advanced',
+q:'Edit Distance — minimum operations to convert word1 to word2.',
+a:'<p><strong>Approach:</strong> 2D DP. dp[i][j] = edit distance between word1[0..i) and word2[0..j).</p><p><strong>Time:</strong> O(m×n) | <strong>Space:</strong> O(m×n)</p>',
+code:'public int minDistance(String w1, String w2) {\n    int m = w1.length(), n = w2.length();\n    int[][] dp = new int[m+1][n+1];\n    for (int i = 0; i <= m; i++) dp[i][0] = i;\n    for (int j = 0; j <= n; j++) dp[0][j] = j;\n    for (int i = 1; i <= m; i++)\n        for (int j = 1; j <= n; j++)\n            dp[i][j] = w1.charAt(i-1) == w2.charAt(j-1)\n                ? dp[i-1][j-1]\n                : 1 + Math.min(dp[i-1][j-1], Math.min(dp[i-1][j], dp[i][j-1]));\n    return dp[m][n];\n}'},
+
+{id:181,cat:'dsa',topic:'DP',diff:'intermediate',
+q:'Jump Game — can you reach the last index?',
+a:'<p><strong>Approach:</strong> Greedy. Track the max index reachable so far. If i > maxReach, return false.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public boolean canJump(int[] nums) {\n    int maxReach = 0;\n    for (int i = 0; i < nums.length; i++) {\n        if (i > maxReach) return false;\n        maxReach = Math.max(maxReach, i + nums[i]);\n    }\n    return true;\n}'},
+
+{id:182,cat:'dsa',topic:'Graphs',diff:'intermediate',
+q:'Pacific Atlantic Water Flow — find cells from which water can flow to both oceans.',
+a:'<p><strong>Approach:</strong> Reverse BFS from both coasts simultaneously. Mark all cells reachable from Pacific (top/left) and Atlantic (bottom/right). Intersection = answer.</p><p><strong>Time:</strong> O(m×n)</p>',
+code:'public List<List<Integer>> pacificAtlantic(int[][] heights) {\n    int m = heights.length, n = heights[0].length;\n    boolean[][] pac = new boolean[m][n], atl = new boolean[m][n];\n    Queue<int[]> pq = new LinkedList<>(), aq = new LinkedList<>();\n    for (int i = 0; i < m; i++) {\n        pq.offer(new int[]{i,0}); pac[i][0] = true;\n        aq.offer(new int[]{i,n-1}); atl[i][n-1] = true;\n    }\n    for (int j = 0; j < n; j++) {\n        pq.offer(new int[]{0,j}); pac[0][j] = true;\n        aq.offer(new int[]{m-1,j}); atl[m-1][j] = true;\n    }\n    bfs(heights, pq, pac); bfs(heights, aq, atl);\n    List<List<Integer>> res = new ArrayList<>();\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++)\n            if (pac[i][j] && atl[i][j]) res.add(List.of(i,j));\n    return res;\n}\nvoid bfs(int[][] h, Queue<int[]> q, boolean[][] vis) {\n    int[][] dirs = {{0,1},{0,-1},{1,0},{-1,0}};\n    while (!q.isEmpty()) {\n        int[] c = q.poll();\n        for (int[] d : dirs) {\n            int r=c[0]+d[0], col=c[1]+d[1];\n            if (r<0||r>=h.length||col<0||col>=h[0].length||vis[r][col]||h[r][col]<h[c[0]][c[1]]) continue;\n            vis[r][col]=true; q.offer(new int[]{r,col});\n        }\n    }\n}'},
+
+{id:183,cat:'dsa',topic:'Sorting',diff:'intermediate',
+q:'Implement Merge Sort.',
+a:'<p><strong>Time:</strong> O(n log n) always (stable) | <strong>Space:</strong> O(n)</p>',
+code:'public void mergeSort(int[] arr, int l, int r) {\n    if (l >= r) return;\n    int mid = l + (r - l) / 2;\n    mergeSort(arr, l, mid);\n    mergeSort(arr, mid+1, r);\n    merge(arr, l, mid, r);\n}\nvoid merge(int[] arr, int l, int m, int r) {\n    int[] tmp = Arrays.copyOfRange(arr, l, r+1);\n    int i = 0, j = m-l+1, k = l;\n    while (i <= m-l && j <= r-l)\n        arr[k++] = tmp[i] <= tmp[j] ? tmp[i++] : tmp[j++];\n    while (i <= m-l) arr[k++] = tmp[i++];\n    while (j <= r-l) arr[k++] = tmp[j++];\n}'},
+
+{id:184,cat:'dsa',topic:'Sorting',diff:'intermediate',
+q:'Implement Quick Sort.',
+a:'<p><strong>Time:</strong> O(n log n) avg, O(n²) worst | <strong>Space:</strong> O(log n)</p>',
+code:'public void quickSort(int[] arr, int lo, int hi) {\n    if (lo < hi) {\n        int pi = partition(arr, lo, hi);\n        quickSort(arr, lo, pi-1);\n        quickSort(arr, pi+1, hi);\n    }\n}\nint partition(int[] arr, int lo, int hi) {\n    int pivot = arr[hi], i = lo-1;\n    for (int j = lo; j < hi; j++)\n        if (arr[j] <= pivot) { i++; int t=arr[i]; arr[i]=arr[j]; arr[j]=t; }\n    int t=arr[i+1]; arr[i+1]=arr[hi]; arr[hi]=t;\n    return i+1;\n}'},
+
+// ===== MORE PROGRAMS (from 18 programs PDF) =====
+{id:185,cat:'programs',topic:'Basics',diff:'basic',
+q:'Check odd/even and swap two numbers without a temporary variable.',
+a:'',
+code:'// Odd or Even\npublic static boolean isEven(int n) { return n % 2 == 0; }\n\n// Swap using XOR (no temp)\npublic static void swapXOR(int[] a, int i, int j) {\n    a[i] ^= a[j]; a[j] ^= a[i]; a[i] ^= a[j];\n}\n\n// Swap using arithmetic\npublic static int[] swap(int a, int b) {\n    a = a + b; b = a - b; a = a - b;\n    return new int[]{a, b};\n}'},
+
+{id:186,cat:'programs',topic:'Strings',diff:'basic',
+q:'Reverse each word in a sentence.',
+a:'',
+code:'public static String reverseWords(String sentence) {\n    String[] words = sentence.split(" ");\n    StringBuilder sb = new StringBuilder();\n    for (String w : words)\n        sb.append(new StringBuilder(w).reverse()).append(" ");\n    return sb.toString().trim();\n}\n// "Hello World" → "olleH dlroW"'},
+
+{id:187,cat:'programs',topic:'Strings',diff:'basic',
+q:'Count the number of words in a string.',
+a:'',
+code:'public static int countWords(String s) {\n    if (s == null || s.trim().isEmpty()) return 0;\n    return s.trim().split("\\\\s+").length;\n}'},
+
+{id:188,cat:'programs',topic:'Numbers',diff:'intermediate',
+q:'Check if a number is a perfect number.',
+a:'<p>A perfect number equals the sum of its proper divisors. E.g. 6 = 1+2+3; 28 = 1+2+4+7+14.</p>',
+code:'public static boolean isPerfect(int n) {\n    if (n <= 1) return false;\n    int sum = 1;\n    for (int i = 2; i * i <= n; i++) {\n        if (n % i == 0) {\n            sum += i;\n            if (i != n / i) sum += n / i;\n        }\n    }\n    return sum == n;\n}\n// isPerfect(6) → true, isPerfect(28) → true'},
+
+{id:189,cat:'programs',topic:'Numbers',diff:'intermediate',
+q:'Find all prime numbers up to N using the Sieve of Eratosthenes.',
+a:'<p>Mark all composites in O(n log log n). Most efficient for finding all primes up to N.</p>',
+code:'public static List<Integer> sieve(int n) {\n    boolean[] isComp = new boolean[n + 1];\n    for (int i = 2; (long)i*i <= n; i++)\n        if (!isComp[i])\n            for (int j = i*i; j <= n; j += i) isComp[j] = true;\n    List<Integer> primes = new ArrayList<>();\n    for (int i = 2; i <= n; i++) if (!isComp[i]) primes.add(i);\n    return primes;\n}'},
+
+{id:190,cat:'programs',topic:'Arrays',diff:'basic',
+q:'Find second largest element in an array.',
+a:'',
+code:'public static int secondLargest(int[] arr) {\n    int first = Integer.MIN_VALUE, second = Integer.MIN_VALUE;\n    for (int n : arr) {\n        if (n > first) { second = first; first = n; }\n        else if (n > second && n != first) second = n;\n    }\n    return second;\n}'},
+
+{id:191,cat:'programs',topic:'Arrays',diff:'intermediate',
+q:'Find duplicate elements in an array.',
+a:'',
+code:'// HashSet approach — O(n) time, O(n) space\npublic static List<Integer> findDuplicates(int[] arr) {\n    Set<Integer> seen = new HashSet<>();\n    List<Integer> dups = new ArrayList<>();\n    for (int n : arr) if (!seen.add(n)) dups.add(n);\n    return dups;\n}\n\n// In-place for arrays with values 1..n — O(1) extra space\npublic static List<Integer> findDuplicatesInPlace(int[] nums) {\n    List<Integer> res = new ArrayList<>();\n    for (int n : nums) {\n        int idx = Math.abs(n) - 1;\n        if (nums[idx] < 0) res.add(Math.abs(n));\n        else nums[idx] = -nums[idx];\n    }\n    return res;\n}'}
 ];
 
 // ===== STATE =====
