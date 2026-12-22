@@ -100,7 +100,37 @@
       <p class="section-lead">These are three separate questions: which object is this, how might a JVM lay it out, and who is allowed to mutate it?</p>
       <div class="wrong-right"><div class="wrong"><b>✗ Common shortcut</b><p>“A reference is the object.” A reference is a value that identifies or points to an object; it is not the object’s fields.</p></div><div class="right"><b>✓ Precise model</b><p>Variables hold values. A reference value can point to a heap object. Copying that value creates another route to the same object.</p></div></div>
       <h3 style="margin-top:28px"><code>==</code> asks identity; <code>equals()</code> asks logical equality</h3>
-      <p>For references, <code>==</code> checks whether two variables point to the exact same object. <code>equals()</code> only has value-based meaning when the class overrides it. If you override <code>equals()</code>, override <code>hashCode()</code> too.</p>
+      <p>For references, <code>==</code> checks whether two variables point to the exact same object. <code>equals()</code> only has value-based meaning when the class overrides it. The default <code>equals()</code> inherited from <code>Object</code> is literally <code>return (this == obj);</code>, so without an override it behaves identically to <code>==</code>.</p>
+      <h3 style="margin-top:28px">Why <code>hashCode()</code> must go with <code>equals()</code></h3>
+      <p>Hash-based collections (<code>HashSet</code>, <code>HashMap</code>) use a two-step lookup: <code>hashCode()</code> picks a <b>bucket</b> (fast, narrows the search), then <code>equals()</code> confirms an actual match <b>within</b> that bucket. If two objects are <code>.equals()</code> but return different hash codes, the set looks in the wrong bucket and never finds the duplicate.</p>
+      <div class="callout"><p><b>The contract (one-directional):</b> if <code>a.equals(b)</code> is <code>true</code>, then <code>a.hashCode() == b.hashCode()</code> <b>must</b> also be true. The reverse is <b>not</b> guaranteed — two different objects can share the same hash code (a <em>hash collision</em>). That is normal and expected; it is why <code>equals()</code> is still needed as the second step.</p></div>
+      <h3 style="margin-top:18px">The manual <code>hashCode()</code> recipe</h3>
+      <p>The classic pattern multiplies a running result by a prime (<code>31</code>) and adds each field's hash. This spreads values well and makes the combination order-sensitive.</p>
+      <div class="code"><button class="copy" type="button" data-copy="hashcode-recipe">Copy</button><pre><code id="hashcode-recipe" class="language-java">@Override
+public int hashCode() {
+    int result = 17;                                        // arbitrary nonzero start
+    result = 31 * result + (name == null ? 0 : name.hashCode());
+    result = 31 * result + age;                             // int used directly
+    result = 31 * result + std;
+    return result;
+}</code></pre></div>
+      <p style="margin-top:14px"><b>Shorthand:</b> <code>java.util.Objects</code> provides helpers that do the same thing in one line:</p>
+      <div class="code"><button class="copy" type="button" data-copy="objects-helpers">Copy</button><pre><code id="objects-helpers" class="language-java">// Objects.equals handles null safely: no manual null check needed
+@Override
+public boolean equals(Object obj) {
+    if (this == obj) return true;
+    if (!(obj instanceof Student)) return false;
+    Student other = (Student) obj;
+    return age == other.age
+        &amp;&amp; std == other.std
+        &amp;&amp; Objects.equals(name, other.name);
+}
+
+// Objects.hash does the 31 * result + fieldHash loop internally
+@Override
+public int hashCode() {
+    return Objects.hash(name, age, std);
+}</code></pre></div>
       <div class="code"><button class="copy" type="button" data-copy="identity-code">Copy</button><pre><code id="identity-code" class="language-java">public class IdentityDemo {
     static final class Point {
         int x;
@@ -131,6 +161,7 @@
         System.out.println(first.equals(second)); // true
     }
 }</code></pre></div>
+      <div class="callout"><p><b>Why the cast?</b> The <code>equals()</code> parameter must be declared as <code>Object</code> (not <code>Point</code>) to truly override <code>Object.equals()</code>. After <code>instanceof</code> confirms the runtime type, the cast <code>(Point) other</code> tells the compiler to treat it as a <code>Point</code> so you can access its fields. Without the <code>instanceof</code> guard, the cast would risk a <code>ClassCastException</code> at runtime if a non-<code>Point</code> was passed in.</p></div>
       <h3 style="margin-top:28px"><code>clone()</code> is usually the wrong default</h3>
       <p><code>Object.clone()</code> performs a field-by-field shallow copy. The <code>Cloneable</code> marker has no copy method, and the convention relies on a protected method plus checked exception. That makes the contract easy to get wrong, especially when mutable nested fields exist. Prefer a copy constructor or a named factory whose depth is obvious.</p>
       <div class="wrong-right"><div class="wrong"><b>✗ Ambiguous</b><p><code>value.clone()</code>: readers must know whether the class supports it and whether nested state is shared.</p></div><div class="right"><b>✓ Explicit</b><p><code>new Student(existing)</code> or <code>Student.deepCopyOf(existing)</code>: the code names the ownership decision.</p></div></div>
@@ -171,6 +202,7 @@
 
     <section id="copies" data-label="Copies">
       <h2>Shallow copy versus deep copy</h2>
+      <div class="callout warn"><p><b>Revisit later:</b> This section uses nested objects (a class containing another class as a field). If the shallow-vs-deep distinction does not fully click yet, come back after covering inner classes and collections in depth — the concept lands better once you have worked with mutable nested state hands-on.</p></div>
       <p class="section-lead">Assignment creates another reference. A copy constructor creates another outer object. If that object contains a mutable nested object, you must decide whether the nested object should be shared too.</p>
       <div class="copy-grid"><article class="copy-card same"><span class="tag o">Same object</span><h3><code>alias = original</code></h3><p>No new outer object. Both variables point to the same <code>Student</code>.</p></article><article class="copy-card new"><span class="tag m">New outer object</span><h3>Shallow copy</h3><p>A new <code>Student</code> is created, but its <code>Address</code> reference can still point to the original address.</p></article><article class="copy-card"><span class="tag">Independent graph</span><h3>Deep copy</h3><p>A new student and a new mutable address are created, so changing one graph does not change the other.</p></article></div>
       <div class="code"><button class="copy" type="button" data-copy="copy-code">Copy</button><pre><code id="copy-code" class="language-java">public class CopyDemo {
