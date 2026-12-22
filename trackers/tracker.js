@@ -2,6 +2,24 @@
   const root = document.querySelector('[data-tracker-root]');
   if (!root) return;
 
+  const videoIds = [
+    'LBqE4YOvhyc', 'pdS8_smlsXA', 'NtmULLvsABc', 'iV8hy9DdKFM',
+    'QpWha2cLS1c', 'Tdq4fmDCJH8', 'cdNhXVb5j7o', 'd6hNDJrj1bw',
+    'ajNs-dylWIM', 'Qg73uiG9b6A', 'IhtjMWXwNCc', 'tmXD7Kzun54',
+    'RADpqk79IzQ', '7yd5qO2TPr0', 'Lyg4ZcrjUBw', 'jfLpzL1VW7Q',
+    '-L9BcU6Xk2c', 'crVwHNW-fX8', '0LaBK28_470', 'yfMWLZGEPwo',
+    'vgQVz5OdFws', '541Zpv6sOKo', 'oXhy5dT-0Qs', 'YLLFHuStkW8',
+    'N0b8lRXtK_Y', 'JcAD9a22Rks', 'Y7X_ReDF3x8', 'Opb2q2WSyes',
+    'mW2OO6d6_BE', 'LVwpxEZ6uMQ', 'cazzzwdLAkQ', 'OfNtIOGDqzY',
+    'kzZ1TlGTWmY', 'b1Uj_2MPBwA', 'zj0-JIc5oPw', 'uUo7AV02vJM',
+    '0V-w2BywAM0', 'IsC0Ms2iFi8', '-jHyDEXHr_U', 'xqfOH5EA8xo',
+    'Q75kCaNa35Y', 'zrtVQ1ev_0w', 'mJg9iQZJEpw', 'xTxscoajikw',
+    'kjETbH63Pco', 'b2HSqC0RGsM', 'fyAW0W526RM', 'cVRdeQFP5IM',
+    'ZPxJby0GeOQ', 'lrrdN_c0HQ4', 'k9sURAu0xT8', 'EZS19NLnsvc',
+    'JW6-TCU0iS4', 'ujF2gNsCfBE', '2nBJPpERul4', 'VPtaTUSaBOM',
+    'FGN225TiXaE',
+  ];
+
   const episode = (number, title, sourceStatus, duration, views, notes = '', revise = '', sourceNote = '', href = '') => ({
     id: `episode-${number}`,
     number,
@@ -13,6 +31,7 @@
     revise,
     sourceNote,
     href,
+    videoId: videoIds[number - 1] || '',
     defaultProgress: {
       watched: sourceStatus === 'Watched' || sourceStatus === 'Re-watch',
       notes: notes === 'DONE',
@@ -26,17 +45,17 @@
       subject: 'Java Foundations',
       detail: 'Episodes 1–11 · language basics, control flow, arrays, and methods',
       chapters: [
-        episode(1, 'Introduction to JAVA | Java Full Course for Beginners in 2026', 'Watched', '59:07', '976k', 'DONE'),
-        episode(2, 'Write Your First JAVA Program | JVM, JDK & JRE Explained | JSE vs JEE vs JME', 'Watched', '41:34', '157k', 'DONE'),
-        episode(3, 'Java Variables & Data Types Explained | Identifiers, Literals, Keywords', 'Watched', '1:06:43', '142k', 'DONE'),
-        episode(4, 'How Java Stores Negative & Floating Point Numbers', 'Watched', '57:55', '83k', 'DONE'),
-        episode(5, 'Java Type Conversions & Type Promotions Explained | Casting in Java', 'Watched', '36:43', '65k', 'DONE'),
-        episode(6, 'Java Operators | Arithmetic + Unary + Logical + Bitwise + Assignment Operators', 'Watched', '2:08:10', '81k', 'DONE'),
-        episode(7, 'Java Conditional Statements | If, If-Else, If-Else-If Ladder, Switch Explained', 'Watched', '1:21:29', '55k', 'DONE'),
-        episode(8, 'Java Loops & Jump Statements | for, while, do-while, break, continue Explained', 'Watched', '1:25:07', '51k', 'DONE'),
-        episode(9, 'Introduction to Arrays | Declaration, Initialization, Traversal | String Intro', 'Watched', '1:47:01', '83k', 'DONE'),
+        episode(1,  'Introduction to JAVA | Java Full Course for Beginners in 2026', 'Watched', '59:07', '976k', 'DONE'),
+        episode(2,  'Write Your First JAVA Program | JVM, JDK & JRE Explained | JSE vs JEE vs JME', 'Watched', '41:34', '157k', 'DONE'),
+        episode(3,  'Java Variables & Data Types Explained | Identifiers, Literals, Keywords', 'Watched', '1:06:43', '142k', 'DONE'),
+        episode(4,  'How Java Stores Negative & Floating Point Numbers', 'Watched', '57:55', '83k', 'DONE'),
+        episode(5,  'Java Type Conversions & Type Promotions Explained | Casting in Java', 'Watched', '36:43', '65k', 'DONE'),
+        episode(6,  'Java Operators | Arithmetic + Unary + Logical + Bitwise + Assignment Operators', 'Watched', '2:08:10', '81k', 'DONE'),
+        episode(7,  'Java Conditional Statements | If, If-Else, If-Else-If Ladder, Switch Explained', 'Watched', '1:21:29', '55k', 'DONE'),
+        episode(8,  'Java Loops & Jump Statements | for, while, do-while, break, continue Explained', 'Watched', '1:25:07', '51k', 'DONE'),
+        episode(9,  'Introduction to Arrays | Declaration, Initialization, Traversal | String Intro', 'Watched', '1:47:01', '83k', 'DONE'),
         episode(10, 'How Arrays work in Java | Heap, Contiguous Storage, Random Access', 'Watched', '54:03', '42k', 'DONE'),
-        episode(11, 'Java Functions Deep Dive | Recursion | Method Overloading', 'Watched', '1:24:50', '59k', 'DONE')
+        episode(11, 'Java Functions Deep Dive | Recursion | Method Overloading', 'Watched', '1:24:50', '59k', 'DONE'),
       ]
     },
     {
@@ -55,7 +74,7 @@
         episode(21, 'Immutable Classes in Java | How to Create Immutable Objects', 'Re-watch', '35:04', '22k', 'DONE'),
         episode(22, 'Most Important Class in Java | Object Class (equals, hashCode, toString)', 'Watched', '1:07:31', '34k', 'DONE'),
         episode(23, 'Java Enums | Why Not Use int/String for Constants?', 'Watched', '1:12:09', '23k', 'DONE'),
-        episode(24, 'Java Interfaces Deep Dive | Default Methods, Functional, Marker Interfaces', 'Watched', '59:55', '33k', 'DONE')
+        episode(24, 'Java Interfaces Deep Dive | Default Methods, Functional, Marker Interfaces', 'Watched', '59:55', '33k', 'DONE'),
       ]
     },
     {
@@ -73,7 +92,7 @@
         episode(33, 'Set & Map Interface in Java | Internal Working of HashMap, HashSet & TreeMap', 'Watched', '1:37:28', '32k', 'DONE'),
         episode(34, 'Set & Map Methods Explained | EnumMaps, IdentityHashMaps & More', 'Watched', '1:11:20', '17k', 'DONE'),
         episode(35, 'Java Queue Interface Deep Dive | PriorityQueue & Heap Explained', 'Watched', '1:17:25', '18k', 'DONE'),
-        episode(36, 'Comparable Interface in Java | Collections class | Comparing Objects', 'Watched', '44:35', '15k', 'DONE')
+        episode(36, 'Comparable Interface in Java | Collections class | Comparing Objects', 'Watched', '44:35', '15k', 'DONE'),
       ]
     },
     {
@@ -89,7 +108,7 @@
         episode(43, 'Java Exception Handling from scratch | Exceptions vs Errors', 'To Do', '55:46', '49k'),
         episode(44, 'Exception Hierarchy Deep Dive | throw vs throws | Custom Exceptions', 'To Do', '1:05:23', '25k'),
         episode(45, 'Java Memory Management Explained in Depth | Stack, Heap, Method Area & PC', 'To Do', '1:04:10', '36k'),
-        episode(46, 'Java Heap Memory Deep Dive | Garbage Collection Algorithms Explained', 'To Do', '1:02:53', '23k')
+        episode(46, 'Java Heap Memory Deep Dive | Garbage Collection Algorithms Explained', 'To Do', '1:02:53', '23k'),
       ]
     },
     {
@@ -106,63 +125,50 @@
         episode(54, 'Lock-Free Concurrency in Java | AtomicVariables & CAS Explained', 'To Do', '49:07', '15k'),
         episode(55, 'Lock-Free Concurrency in Java - 2 | CAS Retry, Compare-and-Swap & ABA Problem', 'To Do', '31:29', '11k'),
         episode(56, 'Executor Framework Deep Dive | ThreadPool, Future & Callable', 'To Do', '1:19:14', '44k'),
-        episode(57, 'CompletableFuture, Fork-Join Pool, ThreadLocal & Virtual Threads', 'To Do', '1:22:18', '50k')
+        episode(57, 'CompletableFuture, Fork-Join Pool, ThreadLocal & Virtual Threads', 'To Do', '1:22:18', '50k'),
       ]
-    }
+    },
   ];
 
   const storageKey = `engineering-notes:${root.dataset.trackerId || 'tracker'}`;
   const pathPrefix = root.dataset.pathPrefix || '';
   const subjectStorageKey = `${storageKey}:subjects`;
+  const starredKey = `${storageKey}:starred`;
+
   let state = readState();
   let collapsedSubjects = readSubjectState();
-  let activeFilter = 'all';
+  let starredEpisodes = readStarred();
+  let activeFilters = new Set(['all']);
   let searchTerm = '';
 
   function readState() {
-    try {
-      return JSON.parse(localStorage.getItem(storageKey)) || {};
-    } catch (error) {
-      return {};
-    }
+    try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; }
   }
-
   function saveState() {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
-    } catch (error) {
-      // The tracker still works for the current page if storage is unavailable.
-    }
+    try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
   }
-
   function readSubjectState() {
-    try {
-      return JSON.parse(localStorage.getItem(subjectStorageKey)) || {};
-    } catch (error) {
-      return {};
-    }
+    try { return JSON.parse(localStorage.getItem(subjectStorageKey)) || {}; } catch { return {}; }
   }
-
   function saveSubjectState() {
-    try {
-      localStorage.setItem(subjectStorageKey, JSON.stringify(collapsedSubjects));
-    } catch (error) {
-      // The tracker still works for the current page if storage is unavailable.
-    }
+    try { localStorage.setItem(subjectStorageKey, JSON.stringify(collapsedSubjects)); } catch {}
+  }
+  function readStarred() {
+    try { return JSON.parse(localStorage.getItem(starredKey)) || {}; } catch { return {}; }
+  }
+  function saveStarred() {
+    try { localStorage.setItem(starredKey, JSON.stringify(starredEpisodes)); } catch {}
   }
 
   function flatten() {
     return chapters.flatMap(group => group.chapters);
   }
-
   function findChapter(id) {
-    return flatten().find(chapter => chapter.id === id) || { id };
+    return flatten().find(c => c.id === id) || { id };
   }
-
   function getProgress(chapter) {
     return { watched: false, notes: false, code: false, done: false, ...(chapter.defaultProgress || {}), ...(state[chapter.id] || {}) };
   }
-
   function getStatus(progress) {
     if (progress.done) return 'done';
     if (progress.watched || progress.notes || progress.code) return 'progress';
@@ -170,15 +176,21 @@
   }
 
   function matches(chapter) {
-    const progress = getProgress(chapter);
-    const statusMatches = activeFilter === 'all' || getStatus(progress) === activeFilter;
     const searchable = `${chapter.number} ${chapter.title} ${chapter.sourceStatus} ${chapter.sourceNote}`.toLowerCase();
-    return statusMatches && searchable.includes(searchTerm);
+    if (!searchable.includes(searchTerm)) return false;
+    if (activeFilters.has('all')) return true;
+    const progress = getProgress(chapter);
+    const status = getStatus(progress);
+    const statusFilters = [...activeFilters].filter(f => ['todo', 'progress', 'done'].includes(f));
+    const statusMatch = statusFilters.length === 0 || statusFilters.includes(status);
+    const starredMatch = !activeFilters.has('starred') || !!starredEpisodes[chapter.id];
+    return statusMatch && starredMatch;
   }
 
   function chapterCard(chapter) {
     const progress = getProgress(chapter);
     const status = getStatus(progress);
+    const isStarred = !!starredEpisodes[chapter.id];
     const labels = [['watched', 'Watched'], ['notes', 'Notes revised'], ['code', 'Code revised'], ['done', 'Done']];
     const checklist = labels.map(([key, label]) => `
       <label class="check-item${progress[key] ? ' is-checked' : ''}">
@@ -190,9 +202,15 @@
     const completed = labels.filter(([key]) => progress[key]).length;
     const sourceNote = chapter.sourceNote ? `<p class="source-note"><strong>Note:</strong> ${chapter.sourceNote}</p>` : '';
 
-    return `<article class="chapter-card status-${status}">
+    return `<article class="chapter-card status-${status}${isStarred ? ' is-starred' : ''}">
       <div class="card-main">
-        <p class="episode-number">Episode ${chapter.number}</p>
+        <div class="card-header-row">
+          <p class="episode-number">Episode ${chapter.number}</p>
+          <div class="card-actions">
+            <a class="card-action-btn watch-btn" href="https://www.youtube.com/watch?v=${chapter.videoId}" target="_blank" rel="noopener" aria-label="Watch episode ${chapter.number} on YouTube" title="Watch on YouTube">▶</a>
+            <button class="card-action-btn star-btn${isStarred ? ' is-starred' : ''}" type="button" data-star-id="${chapter.id}" aria-label="${isStarred ? 'Unstar' : 'Star'} episode ${chapter.number}" aria-pressed="${String(isStarred)}">★</button>
+          </div>
+        </div>
         <h3>${chapter.title}</h3>
         <div class="episode-meta"><span class="source-status source-${chapter.sourceStatus.toLowerCase().replace(/[^a-z]+/g, '-')}">${chapter.sourceStatus}</span><span>${chapter.duration}</span><span>${chapter.views} views</span></div>
         ${chapter.notes ? `<p class="source-record">Notes: <strong>${chapter.notes}</strong>${chapter.revise ? ` · Revise: <strong>${chapter.revise}</strong>` : ''}</p>` : ''}
@@ -214,28 +232,42 @@
       const visible = group.chapters.filter(matches);
       if (!visible.length) return '';
       visibleCount += visible.length;
-      const done = group.chapters.filter(chapter => getProgress(chapter).done).length;
+      const done = group.chapters.filter(c => getProgress(c).done).length;
+      const total = group.chapters.length;
+      const percent = total ? Math.round(done / total * 100) : 0;
       const subjectId = group.subject.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
       const isCollapsed = collapsedSubjects[subjectId] === true;
       return `<section class="subject-section${isCollapsed ? ' is-collapsed' : ''}" aria-labelledby="subject-${subjectId}">
         <div class="subject-heading">
           <div><h2 id="subject-${subjectId}">${group.subject}</h2><p>${group.detail}</p></div>
-          <div class="subject-heading-actions"><span class="subject-progress">${done} / ${group.chapters.length} done</span><button class="subject-toggle" type="button" data-subject-id="${subjectId}" aria-expanded="${!isCollapsed}">${isCollapsed ? 'Expand' : 'Collapse'}</button></div>
+          <div class="subject-heading-actions">
+            <div class="subject-stat">
+              <span class="subject-progress">${done} / ${total} done</span>
+              <div class="subject-bar" aria-hidden="true"><span style="width:${percent}%"></span></div>
+            </div>
+            <button class="subject-toggle" type="button" data-subject-id="${subjectId}" aria-expanded="${!isCollapsed}">${isCollapsed ? 'Expand' : 'Collapse'}</button>
+          </div>
         </div>
         <div class="chapter-grid">${visible.map(chapterCard).join('')}</div>
       </section>`;
     }).join('');
 
-    if (!visibleCount) content.innerHTML = '<div class="empty-state"><h2>No episodes match</h2><p>Try a different search or filter.</p></div>';
+    if (!visibleCount) {
+      content.innerHTML = '<div class="empty-state"><h2>No episodes match</h2><p>Try a different search or filter.</p></div>';
+    }
 
     const all = flatten();
-    const done = all.filter(chapter => getProgress(chapter).done).length;
+    const done = all.filter(c => getProgress(c).done).length;
     const percent = all.length ? Math.round((done / all.length) * 100) : 0;
     document.getElementById('overall-count').textContent = `${done} / ${all.length} done`;
     document.getElementById('overall-meter-fill').style.width = `${percent}%`;
-    document.getElementById('overall-message').textContent = percent === 100 ? 'Everything is complete. Keep the knowledge warm with spaced revision.' : `${percent}% of the series is fully revised. Small, consistent checks beat a giant catch-up session.`;
+    document.getElementById('overall-message').textContent = percent === 100
+      ? 'Everything is complete. Keep the knowledge warm with spaced revision.'
+      : `${percent}% of the series is fully revised. Small, consistent checks beat a giant catch-up session.`;
+
     bindCheckboxes();
     bindSubjectToggles();
+    bindStarButtons();
   }
 
   function bindCheckboxes() {
@@ -260,10 +292,38 @@
     });
   }
 
+  function bindStarButtons() {
+    root.querySelectorAll('[data-star-id]').forEach(button => {
+      button.addEventListener('click', () => {
+        const id = button.dataset.starId;
+        if (starredEpisodes[id]) {
+          delete starredEpisodes[id];
+        } else {
+          starredEpisodes[id] = true;
+        }
+        saveStarred();
+        render();
+      });
+    });
+  }
+
   document.querySelectorAll('[data-filter]').forEach(button => {
     button.addEventListener('click', () => {
-      activeFilter = button.dataset.filter;
-      document.querySelectorAll('[data-filter]').forEach(item => item.classList.toggle('is-active', item === button));
+      const filter = button.dataset.filter;
+      if (filter === 'all') {
+        activeFilters = new Set(['all']);
+      } else {
+        activeFilters.delete('all');
+        if (activeFilters.has(filter)) {
+          activeFilters.delete(filter);
+          if (activeFilters.size === 0) activeFilters.add('all');
+        } else {
+          activeFilters.add(filter);
+        }
+      }
+      document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.classList.toggle('is-active', activeFilters.has(btn.dataset.filter));
+      });
       render();
     });
   });

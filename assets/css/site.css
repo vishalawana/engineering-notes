@@ -115,6 +115,37 @@ section { margin-top:64px; }
 .tracker-help h2 { margin:0 0 8px; font-size:1.35rem; }
 .tracker-help > p:not(.eyebrow) { max-width:650px; margin:0; color:var(--muted); }
 .tracker-help .storage-note { margin-top:16px; font-size:.88rem; }
+/* Tabs */
+.tab-bar { display:flex; gap:4px; margin-top:40px; padding:4px; border:1px solid var(--line); border-radius:999px; background:var(--surface); width:fit-content; }
+.tab-btn { padding:8px 20px; border:0; border-radius:999px; color:var(--muted); background:transparent; font:inherit; font-size:.9rem; font-weight:600; cursor:pointer; transition:background 140ms,color 140ms; }
+.tab-btn:hover { color:var(--ink); }
+.tab-btn.is-active { color:var(--surface); background:var(--accent); }
+.tab-btn:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 38%,transparent); outline-offset:2px; }
+
+/* Card header row & action buttons */
+.card-header-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px; }
+.card-actions { display:flex; align-items:center; gap:6px; }
+.card-action-btn { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--muted); font-size:.85rem; text-decoration:none; cursor:pointer; transition:border-color 140ms,color 140ms,background 140ms; }
+.card-action-btn:hover { border-color:var(--accent); color:var(--accent); }
+.watch-btn { font-size:.8rem; }
+.star-btn { font-size:1rem; }
+.star-btn.is-starred { border-color:color-mix(in srgb,#f5a623 60%,var(--line)); color:#d48900; background:color-mix(in srgb,#f5a623 12%,var(--surface)); }
+.chapter-card.is-starred { border-color:color-mix(in srgb,#f5a623 50%,var(--line)); }
+.filter-starred.is-active { border-color:#d48900; color:#d48900; background:color-mix(in srgb,#f5a623 10%,var(--surface)); }
+
+/* Subject progress bar */
+.subject-stat { display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+.subject-bar { width:120px; height:5px; overflow:hidden; border-radius:999px; background:var(--line); }
+.subject-bar span { display:block; height:100%; border-radius:inherit; background:var(--accent); transition:width 300ms ease; }
+
+/* Interview prep panel */
+.interview-empty { max-width:600px; margin:80px auto; text-align:center; }
+.interview-empty-label { margin:0 0 10px; color:var(--accent); font-size:.85rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+.interview-empty h2 { margin:0 0 10px; font-size:2rem; }
+.interview-empty > p { margin:0 0 32px; color:var(--muted); font-size:1.05rem; }
+.interview-topics { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+.interview-topics span { padding:7px 14px; border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:.88rem; }
+
 .sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 @media (max-width:700px) {
   .tracker-hero,.progress-overview { align-items:stretch; flex-direction:column; }

@@ -3,56 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Personal course episode tracker. Add more independent trackers in this folder.">
-  <title>tech_j_new · Engineering Notes</title>
+  <meta name="description" content="Java Full Course revision tracker and interview preparation hub.">
+  <title>Java Tracker · Engineering Notes</title>
   <link rel="stylesheet" href="../assets/css/site.css">
 </head>
 <body>
-    <main class="page tracker-page" data-tracker-root data-tracker-id="tech-j-new" data-tracker-title="tech_j_new" data-path-prefix="../">
+  <main class="page tracker-page" data-tracker-root data-tracker-id="tech-j-new" data-tracker-title="tech_j_new" data-path-prefix="../">
+
     <header class="tracker-hero">
       <div>
         <p class="eyebrow"><a class="back-link" href="../index.html">Engineering Notes</a> · trackers</p>
-        <h1>tech_j_new<br><em>Revision Tracker</em></h1>
-        <p class="summary">Follow the exact 57-episode series in order. Tick each stage as you watch, revise, practise, and finish.</p>
+        <h1>Java Full Course<br><em>Progress Hub</em></h1>
+        <p class="summary">Track all 57 episodes, star the ones to revisit, watch directly on YouTube, and prepare for interviews — all in one place.</p>
       </div>
-      <a class="secondary-button hero-link" href="../index.html">Back to homepage <span aria-hidden="true">→</span></a>
+      <a class="secondary-button hero-link" href="../index.html">Back to notes <span aria-hidden="true">→</span></a>
     </header>
 
-    <section class="progress-overview" aria-labelledby="progress-title">
-      <div class="overview-copy">
-        <p class="eyebrow">Your coverage</p>
-        <h2 id="progress-title">Keep the loop moving</h2>
-        <p id="overall-message">Loading your progress…</p>
-      </div>
-      <div class="overall-meter" aria-label="Overall progress">
-        <div class="meter-track"><span id="overall-meter-fill"></span></div>
-        <strong id="overall-count">0 / 0 done</strong>
-      </div>
-    </section>
+    <nav class="tab-bar" role="tablist" aria-label="Hub sections">
+      <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-tracker" id="tab-tracker">Course Tracker</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-interview" id="tab-interview">Interview Prep</button>
+    </nav>
 
-    <section class="tracker-controls" aria-label="Tracker controls">
-      <div class="filter-group" role="group" aria-label="Filter chapters">
-        <button class="filter-button is-active" type="button" data-filter="all">All</button>
-        <button class="filter-button" type="button" data-filter="todo">To do</button>
-        <button class="filter-button" type="button" data-filter="progress">In progress</button>
-        <button class="filter-button" type="button" data-filter="done">Done</button>
+    <!-- Course Tracker panel -->
+    <div id="panel-tracker" role="tabpanel" aria-labelledby="tab-tracker">
+
+      <section class="progress-overview" aria-labelledby="progress-title">
+        <div class="overview-copy">
+          <p class="eyebrow">Your coverage</p>
+          <h2 id="progress-title">Keep the loop moving</h2>
+          <p id="overall-message">Loading your progress…</p>
+        </div>
+        <div class="overall-meter" aria-label="Overall progress">
+          <div class="meter-track"><span id="overall-meter-fill"></span></div>
+          <strong id="overall-count">0 / 0 done</strong>
+        </div>
+      </section>
+
+      <section class="tracker-controls" aria-label="Tracker controls">
+        <div class="filter-group" role="group" aria-label="Filter chapters">
+          <button class="filter-button is-active" type="button" data-filter="all">All</button>
+          <button class="filter-button filter-starred" type="button" data-filter="starred">★ Starred</button>
+          <button class="filter-button" type="button" data-filter="todo">To do</button>
+          <button class="filter-button" type="button" data-filter="progress">In progress</button>
+          <button class="filter-button" type="button" data-filter="done">Done</button>
+        </div>
+        <label class="search-box">
+          <span class="sr-only">Search chapters</span>
+          <input id="chapter-search" type="search" placeholder="Search chapters…">
+        </label>
+        <button class="text-button" id="reset-progress" type="button">Reset progress</button>
+      </section>
+
+      <div id="tracker-content" class="tracker-content"></div>
+
+      <section class="tracker-help" aria-labelledby="how-to-use">
+        <p class="eyebrow">A simple rhythm</p>
+        <h2 id="how-to-use">Watch → revise → code → done</h2>
+        <p>Each chapter has four independent checkboxes. ★ Star episodes you want to revisit — the Starred filter shows only your starred episodes. ▶ opens the episode directly on YouTube. Filters are multi-select: combine To do + In progress to see everything still in flight.</p>
+        <p class="storage-note"><span aria-hidden="true">↗</span> Progress, stars, and collapsed sections are saved in this browser only. They do not change your HTML files or require a database.</p>
+      </section>
+    </div>
+
+    <!-- Interview Prep panel -->
+    <div id="panel-interview" role="tabpanel" aria-labelledby="tab-interview" hidden>
+      <div class="interview-empty">
+        <p class="interview-empty-label">Coming soon</p>
+        <h2>Interview Prep</h2>
+        <p>Your PDF interview notes will be organized here as Q&amp;A cards, grouped by topic. Upload your PDFs to get started.</p>
+        <div class="interview-topics">
+          <span>Java Core</span>
+          <span>OOP Concepts</span>
+          <span>Collections &amp; Generics</span>
+          <span>Streams &amp; Lambdas</span>
+          <span>Concurrency</span>
+          <span>Exceptions &amp; Memory</span>
+          <span>Spring Boot</span>
+          <span>Microservices</span>
+          <span>System Design</span>
+        </div>
       </div>
-      <label class="search-box">
-        <span class="sr-only">Search chapters</span>
-        <input id="chapter-search" type="search" placeholder="Search chapters…">
-      </label>
-      <button class="text-button" id="reset-progress" type="button">Reset progress</button>
-    </section>
+    </div>
 
-    <div id="tracker-content" class="tracker-content"></div>
-
-    <section class="tracker-help" aria-labelledby="how-to-use">
-      <p class="eyebrow">A simple rhythm</p>
-      <h2 id="how-to-use">Watch → revise → code → done</h2>
-      <p>Each chapter has four independent checkboxes. “Done” is the final badge; the other checks let you see exactly where a chapter is waiting for you.</p>
-      <p class="storage-note"><span aria-hidden="true">↗</span> Progress is saved in this browser only. It does not change your HTML files or require a database.</p>
-    </section>
   </main>
+
   <script src="tracker.js"></script>
+  <script>
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => { b.classList.remove('is-active'); b.setAttribute('aria-selected', 'false'); });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-selected', 'true');
+        document.querySelectorAll('[role="tabpanel"]').forEach(panel => {
+          panel.hidden = panel.id !== btn.getAttribute('aria-controls');
+        });
+      });
+    });
+  </script>
 </body>
 </html>
