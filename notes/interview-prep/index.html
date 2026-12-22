@@ -1110,6 +1110,7 @@ let activeCat='all', activeDiff='all', searchTerm='';
 
 // ===== HELPERS =====
 const catLabels={fundamentals:'Fundamentals',oops:'OOP',collections:'Collections',java8:'Java 8+',concurrency:'Concurrency',spring:'Spring Boot',jpa:'JPA & SQL',microservices:'Microservices',dsa:'DSA',programs:'Programs'};
+{const _h=location.hash.slice(1);if(_h&&catLabels[_h])activeCat=_h;}
 const diffLabels={basic:'Basic',intermediate:'Intermediate',advanced:'Advanced'};
 
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}

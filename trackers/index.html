@@ -66,25 +66,68 @@
 
     <!-- Interview Prep panel -->
     <div id="panel-interview" role="tabpanel" aria-labelledby="tab-interview" hidden>
-      <div class="ip-panel-hero">
-        <div class="ip-panel-text">
-          <p class="eyebrow">110+ Questions · 10 Topics</p>
-          <h2>Java Interview Prep Hub</h2>
-          <p>Q&amp;A cards from 6 PDF sources — JVM internals, OOP, Collections, Java 8+, Concurrency, Spring Boot, JPA, Microservices, DSA problems with code, and Java programs. Searchable, filterable, expandable.</p>
-          <a class="primary-button ip-launch-btn" href="../notes/interview-prep/index.html">Open Interview Prep →</a>
-        </div>
+      <div class="ip-panel-header">
+        <p class="eyebrow">191 Questions · 6 PDF Sources + Experience</p>
+        <h2>Interview Prep Library</h2>
+        <p>Click any source to open its Q&amp;A cards — searchable and filterable by difficulty.</p>
       </div>
-      <div class="ip-topic-grid">
-        <a class="ip-topic-card" href="../notes/interview-prep/index.html"><span class="ip-topic-dot dot-fundamentals"></span><span class="ip-topic-name">Java Fundamentals</span><span class="ip-topic-count">10 Q</span></a>
-        <a class="ip-topic-card" href="../notes/interview-prep/index.html"><span class="ip-topic-dot dot-oops"></span><span class="ip-topic-name">OOP Concepts</span><span class="ip-topic-count">11 Q</span></a>
-        <a class="ip-topic-card" href="../notes/interview-prep/index.html"><span class="ip-topic-dot dot-collections"></span><span class="ip-topic-name">Collections</span><span class="ip-topic-count">10 Q</span></a>
-        <a class="ip-topic-card" href="../notes/interview-prep/index.html"><span class="ip-topic-dot dot-java8"></span><span class="ip-topic-name">Java 8+</span><span class="ip-topic-count">7 Q</span></a>
-        <a class="ip-topic-card" href="../notes/interview-prep/index.html"><span class="ip-topic-dot dot-concurrency"></span><span class="ip-topic-name">Concurrency</span><span class="ip-topic-count">9 Q</span></a>
-        <a class="ip-topic-card" href="../notes/interview-prep/index.html"><span class="ip-topic-dot dot-spring"></span><span class="ip-topic-name">Spring Boot</span><span class="ip-topic-count">7 Q</span></a>
-        <a class="ip-topic-card" href="../notes/interview-prep/index.html"><span class="ip-topic-dot dot-jpa"></span><span class="ip-topic-name">JPA &amp; SQL</span><span class="ip-topic-count">6 Q</span></a>
-        <a class="ip-topic-card" href="../notes/interview-prep/index.html"><span class="ip-topic-dot dot-microservices"></span><span class="ip-topic-name">Microservices</span><span class="ip-topic-count">6 Q</span></a>
-        <a class="ip-topic-card" href="../notes/interview-prep/index.html"><span class="ip-topic-dot dot-dsa"></span><span class="ip-topic-name">DSA Problems</span><span class="ip-topic-count">13 Q + code</span></a>
-        <a class="ip-topic-card" href="../notes/interview-prep/index.html"><span class="ip-topic-dot dot-programs"></span><span class="ip-topic-name">Java Programs</span><span class="ip-topic-count">11 Q + code</span></a>
+      <div class="ip-sources-grid">
+        <a class="ip-source-card ip-source-exp" href="../notes/java-interview-exp/PwC Java Interview Playbook.html">
+          <div class="ip-source-info">
+            <span class="ip-source-label">Experience</span>
+            <strong>PwC Java Interview Playbook</strong>
+            <span class="ip-source-desc">Java, Spring Boot &amp; Microservices · Real interview notes and answers</span>
+          </div>
+          <span class="ip-source-arrow">→</span>
+        </a>
+        <a class="ip-source-card" href="../notes/interview-prep/index.html">
+          <div class="ip-source-info">
+            <span class="ip-source-label">PDF · 60+ Q</span>
+            <strong>Interview Pro Edition</strong>
+            <span class="ip-source-desc">JVM internals, OOP, Generics, Streams, Concurrency, Microservices</span>
+          </div>
+          <span class="ip-source-arrow">→</span>
+        </a>
+        <a class="ip-source-card" href="../notes/interview-prep/index.html#spring">
+          <div class="ip-source-info">
+            <span class="ip-source-label">PDF · 150 Q</span>
+            <strong>9to5 Hustlers — 150 Q&amp;A</strong>
+            <span class="ip-source-desc">Spring Boot, JPA, Microservices, Core Java — full breadth</span>
+          </div>
+          <span class="ip-source-arrow">→</span>
+        </a>
+        <a class="ip-source-card" href="../notes/interview-prep/index.html#oops">
+          <div class="ip-source-info">
+            <span class="ip-source-label">PDF · 50 Q</span>
+            <strong>50 OOP Questions</strong>
+            <span class="ip-source-desc">Encapsulation, Inheritance, Polymorphism, Abstraction, Design patterns</span>
+          </div>
+          <span class="ip-source-arrow">→</span>
+        </a>
+        <a class="ip-source-card" href="../notes/interview-prep/index.html#dsa">
+          <div class="ip-source-info">
+            <span class="ip-source-label">PDF · 70 Q + code</span>
+            <strong>70 DSA Java Interview Solutions</strong>
+            <span class="ip-source-desc">Arrays, Strings, Linked Lists, Trees, Graphs, DP — all with Java code</span>
+          </div>
+          <span class="ip-source-arrow">→</span>
+        </a>
+        <a class="ip-source-card" href="../notes/interview-prep/index.html#programs">
+          <div class="ip-source-info">
+            <span class="ip-source-label">PDF · 18 programs</span>
+            <strong>Java Programs Part 1</strong>
+            <span class="ip-source-desc">Prime, Fibonacci, Armstrong, Palindrome, Anagram, Sorting — with code</span>
+          </div>
+          <span class="ip-source-arrow">→</span>
+        </a>
+        <a class="ip-source-card" href="../notes/interview-prep/index.html#fundamentals">
+          <div class="ip-source-info">
+            <span class="ip-source-label">PDF · 50 Q</span>
+            <strong>Java Top 50 Questions</strong>
+            <span class="ip-source-desc">JVM, Collections, Java 8+, common interview patterns</span>
+          </div>
+          <span class="ip-source-arrow">→</span>
+        </a>
       </div>
     </div>
 
@@ -93,16 +136,17 @@
   <script src="tracker.js"></script>
   <script>
     const tabBtns = document.querySelectorAll('.tab-btn');
-    tabBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        tabBtns.forEach(b => { b.classList.remove('is-active'); b.setAttribute('aria-selected', 'false'); });
-        btn.classList.add('is-active');
-        btn.setAttribute('aria-selected', 'true');
-        document.querySelectorAll('[role="tabpanel"]').forEach(panel => {
-          panel.hidden = panel.id !== btn.getAttribute('aria-controls');
-        });
+    function activateTab(btn) {
+      tabBtns.forEach(b => { b.classList.remove('is-active'); b.setAttribute('aria-selected', 'false'); });
+      btn.classList.add('is-active');
+      btn.setAttribute('aria-selected', 'true');
+      document.querySelectorAll('[role="tabpanel"]').forEach(panel => {
+        panel.hidden = panel.id !== btn.getAttribute('aria-controls');
       });
-    });
+    }
+    tabBtns.forEach(btn => btn.addEventListener('click', () => activateTab(btn)));
+    const urlTab = new URLSearchParams(location.search).get('tab');
+    if (urlTab) { const target = document.getElementById('tab-' + urlTab); if (target) activateTab(target); }
   </script>
 </body>
 </html>

@@ -100,7 +100,7 @@
       detail: 'Episodes 37–46 · lambdas, functional interfaces, streams, Optional, exceptions, and memory',
       chapters: [
         episode(37, 'Java Lambdas & Functional Interfaces | Comparator Interface', 'Watched', '49:38', '29k', 'DONE'),
-        episode(38, 'Lambdas & Functional Interface Deep Dive | Method References & Composition', 'Watched', '1:55:09', '25k', 'DONE'),
+        episode(38, 'Lambdas & Functional Interface Deep Dive | Method References & Composition', 'Watched', '1:55:09', '25k', 'DONE', '', '', 'notes/java-advanced/36-functional-programming.html'),
         episode(39, 'Introduction to Java Streams | Creation & Architecture', 'Watched', '1:03:20', '32k', 'DONE', '', 'Primitive stream is still pending to be studied'),
         episode(40, 'Java Stream Methods Deep Dive | All Intermediate & Terminal Operations', 'To Do', '1:00:12', '19k'),
         episode(41, 'Java Optional Explained from Scratch | All Methods + Streams Integration', 'To Do', '1:16:34', '15k'),
