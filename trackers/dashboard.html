@@ -35,6 +35,7 @@
     .today-chip .chip-x:hover{color:var(--red)}
     .today-empty{color:var(--muted);font-size:.85rem}
     .add-today-btn{padding:5px 11px;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:.78rem;font-weight:600}.add-today-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .focus-btn{padding:6px 14px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);font-size:.82rem;font-weight:700;transition:background 140ms,color 140ms}.focus-btn:hover{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}.focus-btn.is-on{background:var(--accent);color:#fff}
 
     /* Section header */
     .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:32px 0 12px}
@@ -105,12 +106,14 @@
         <h2>Today's picks <span id="today-date"></span></h2>
         <div class="today-actions">
           <input type="date" id="date-filter" title="Jump to a date">
+          <button class="focus-btn" type="button" id="focus-today">Show only picked</button>
           <button class="add-today-btn" type="button" id="clear-today">Clear all</button>
         </div>
       </div>
       <div class="today-picks" id="today-picks"></div>
     </div>
 
+    <div id="focused-section" style="display:none"></div>
     <div id="watched-section"></div>
     <div id="untouched-section"></div>
   </div>
@@ -221,7 +224,9 @@
 
     function todayISO() { return new Date().toISOString().slice(0,10); }
     const dateInput = document.getElementById('date-filter');
+    const focusBtn = document.getElementById('focus-today');
     let selectedDate = todayISO();
+    let focusMode = false;
     dateInput.value = selectedDate;
 
     function getTodayPicks() {
@@ -339,14 +344,39 @@
         todayEl.innerHTML = `<span class="today-empty">No episodes picked for this date. Click <b>+</b> in the table to add.</span>`;
       }
 
-      // Sections
-      document.getElementById('watched-section').innerHTML = `
-        <div class="section-head"><h2>Watched / In Progress <span class="count">(${watched.length})</span></h2></div>
-        ${tableHTML(watched)}`;
+      // Focus mode
+      const focusedEl = document.getElementById('focused-section');
+      const watchedEl = document.getElementById('watched-section');
+      const untouchedEl = document.getElementById('untouched-section');
+      focusBtn.classList.toggle('is-on', focusMode);
+      focusBtn.textContent = focusMode ? 'Show all' : 'Show only picked';
 
-      document.getElementById('untouched-section').innerHTML = `
-        <div class="section-head"><h2>Never Touched <span class="count">(${untouched.length})</span></h2></div>
-        ${tableHTML(untouched)}`;
+      if (focusMode && picks.length) {
+        const pickedEps = picks.map(n => episodes.find(e => e.n === n)).filter(Boolean);
+        focusedEl.style.display = '';
+        focusedEl.innerHTML = `
+          <div class="section-head"><h2>Picked for ${d.toLocaleDateString('en-IN', { day:'numeric', month:'short' })} <span class="count">(${pickedEps.length})</span></h2></div>
+          ${tableHTML(pickedEps)}`;
+        watchedEl.style.display = 'none';
+        untouchedEl.style.display = 'none';
+      } else {
+        focusedEl.style.display = 'none';
+        watchedEl.style.display = '';
+        untouchedEl.style.display = '';
+        watchedEl.innerHTML = `
+          <div class="section-head"><h2>Watched / In Progress <span class="count">(${watched.length})</span></h2></div>
+          ${tableHTML(watched)}`;
+        untouchedEl.innerHTML = `
+          <div class="section-head"><h2>Never Touched <span class="count">(${untouched.length})</span></h2></div>
+          ${tableHTML(untouched)}`;
+      }
+
+      if (focusMode && !picks.length) {
+        focusedEl.style.display = '';
+        focusedEl.innerHTML = `<div style="padding:32px;text-align:center;color:var(--muted)"><p>No episodes picked for this date. Use the <b>+</b> buttons below to add some, or change the date.</p></div>`;
+        watchedEl.style.display = '';
+        untouchedEl.style.display = '';
+      }
 
       // Bind today toggle buttons
       document.querySelectorAll('[data-pick]').forEach(btn => {
@@ -358,6 +388,7 @@
     }
 
     dateInput.addEventListener('change', () => { selectedDate = dateInput.value || todayISO(); render(); });
+    focusBtn.addEventListener('click', () => { focusMode = !focusMode; render(); });
     document.getElementById('clear-today').addEventListener('click', () => { setTodayPicks([]); render(); });
 
     render();
