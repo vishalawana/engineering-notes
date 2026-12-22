@@ -160,6 +160,15 @@
     try { localStorage.setItem(starredKey, JSON.stringify(starredEpisodes)); } catch {}
   }
 
+  const tagsKey = `${storageKey}:tags`;
+  let episodeTags = readTags();
+  function readTags() {
+    try { return JSON.parse(localStorage.getItem(tagsKey)) || {}; } catch { return {}; }
+  }
+  function saveTags() {
+    try { localStorage.setItem(tagsKey, JSON.stringify(episodeTags)); } catch {}
+  }
+
   function flatten() {
     return chapters.flatMap(group => group.chapters);
   }
@@ -174,6 +183,9 @@
     if (progress.watched || progress.notes || progress.code) return 'progress';
     return 'todo';
   }
+  function isMastered(progress) {
+    return !!(progress.watched && progress.notes && progress.code && progress.done);
+  }
 
   function matches(chapter) {
     const searchable = `${chapter.number} ${chapter.title} ${chapter.sourceStatus} ${chapter.sourceNote}`.toLowerCase();
@@ -184,13 +196,21 @@
     const statusFilters = [...activeFilters].filter(f => ['todo', 'progress', 'done'].includes(f));
     const statusMatch = statusFilters.length === 0 || statusFilters.includes(status);
     const starredMatch = !activeFilters.has('starred') || !!starredEpisodes[chapter.id];
-    return statusMatch && starredMatch;
+    const tags = episodeTags[chapter.id] || [];
+    const reviseMatch = !activeFilters.has('revise') || tags.includes('revise');
+    const indepthMatch = !activeFilters.has('indepth') || tags.includes('indepth');
+    return statusMatch && starredMatch && reviseMatch && indepthMatch;
   }
 
   function chapterCard(chapter) {
     const progress = getProgress(chapter);
     const status = getStatus(progress);
+    const mastered = isMastered(progress);
     const isStarred = !!starredEpisodes[chapter.id];
+    const tags = episodeTags[chapter.id] || [];
+    const hasRevise = tags.includes('revise');
+    const hasIndepth = tags.includes('indepth');
+
     const labels = [['watched', 'Watched'], ['notes', 'Notes revised'], ['code', 'Code revised'], ['done', 'Done']];
     const checklist = labels.map(([key, label]) => `
       <label class="check-item${progress[key] ? ' is-checked' : ''}">
@@ -198,11 +218,22 @@
         <span class="check-box" aria-hidden="true"></span>
         <span>${label}</span>
       </label>`).join('');
-    const statusLabel = status === 'done' ? 'Done' : status === 'progress' ? 'In progress' : 'To do';
+
+    const statusLabel = mastered ? '✓ Boss' : status === 'done' ? 'Done' : status === 'progress' ? 'In progress' : 'To do';
     const completed = labels.filter(([key]) => progress[key]).length;
     const sourceNote = chapter.sourceNote ? `<p class="source-note"><strong>Note:</strong> ${chapter.sourceNote}</p>` : '';
 
-    return `<article class="chapter-card status-${status}${isStarred ? ' is-starred' : ''}">
+    const tagPills = (hasRevise || hasIndepth) ? `<div class="episode-tags">
+      ${hasRevise ? '<span class="ep-tag ep-tag-revise">↩ Revise</span>' : ''}
+      ${hasIndepth ? '<span class="ep-tag ep-tag-indepth">📖 In-depth</span>' : ''}
+    </div>` : '';
+
+    const tagButtons = `<div class="tag-btns">
+      <button class="tag-btn${hasRevise ? ' is-tagged tag-btn-revise' : ''}" type="button" data-tag-id="${chapter.id}" data-tag-type="revise" title="${hasRevise ? 'Remove' : 'Mark: needs revision'}">↩ Revise</button>
+      <button class="tag-btn${hasIndepth ? ' is-tagged tag-btn-indepth' : ''}" type="button" data-tag-id="${chapter.id}" data-tag-type="indepth" title="${hasIndepth ? 'Remove' : 'Mark: needs in-depth study'}">📖 In-depth</button>
+    </div>`;
+
+    return `<article class="chapter-card status-${status}${mastered ? ' is-mastered' : ''}${isStarred ? ' is-starred' : ''}">
       <div class="card-main">
         <div class="card-header-row">
           <p class="episode-number">Episode ${chapter.number}</p>
@@ -215,12 +246,14 @@
         <div class="episode-meta"><span class="source-status source-${chapter.sourceStatus.toLowerCase().replace(/[^a-z]+/g, '-')}">${chapter.sourceStatus}</span><span>${chapter.duration}</span><span>${chapter.views} views</span></div>
         ${chapter.notes ? `<p class="source-record">Notes: <strong>${chapter.notes}</strong>${chapter.revise ? ` · Revise: <strong>${chapter.revise}</strong>` : ''}</p>` : ''}
         ${sourceNote}
+        ${tagPills}
         ${chapter.href ? `<a class="chapter-link" href="${pathPrefix}${chapter.href}">Open notebook <span aria-hidden="true">↗</span></a>` : ''}
       </div>
       <div class="card-aside">
-        <span class="status-badge"><span class="status-dot" aria-hidden="true"></span>${statusLabel}</span>
+        <span class="status-badge${mastered ? ' status-badge-mastered' : ''}"><span class="status-dot" aria-hidden="true"></span>${statusLabel}</span>
         <span class="check-count">${completed} / 4</span>
         <div class="checklist" aria-label="Episode ${chapter.number} revision checklist">${checklist}</div>
+        ${tagButtons}
       </div>
     </article>`;
   }
@@ -268,6 +301,7 @@
     bindCheckboxes();
     bindSubjectToggles();
     bindStarButtons();
+    bindTagButtons();
   }
 
   function bindCheckboxes() {
@@ -302,6 +336,20 @@
           starredEpisodes[id] = true;
         }
         saveStarred();
+        render();
+      });
+    });
+  }
+
+  function bindTagButtons() {
+    root.querySelectorAll('[data-tag-type]').forEach(button => {
+      button.addEventListener('click', () => {
+        const { tagId, tagType } = button.dataset;
+        const tags = episodeTags[tagId] ? [...episodeTags[tagId]] : [];
+        const idx = tags.indexOf(tagType);
+        if (idx >= 0) tags.splice(idx, 1); else tags.push(tagType);
+        if (tags.length) episodeTags[tagId] = tags; else delete episodeTags[tagId];
+        saveTags();
         render();
       });
     });

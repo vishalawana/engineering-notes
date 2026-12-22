@@ -132,6 +132,26 @@ section { margin-top:64px; }
 .star-btn.is-starred { border-color:color-mix(in srgb,#f5a623 60%,var(--line)); color:#d48900; background:color-mix(in srgb,#f5a623 12%,var(--surface)); }
 .chapter-card.is-starred { border-color:color-mix(in srgb,#f5a623 50%,var(--line)); }
 .filter-starred.is-active { border-color:#d48900; color:#d48900; background:color-mix(in srgb,#f5a623 10%,var(--surface)); }
+.filter-revise.is-active { border-color:#c2410c; color:#c2410c; background:color-mix(in srgb,#f97316 10%,var(--surface)); }
+.filter-indepth.is-active { border-color:#1d4ed8; color:#1d4ed8; background:color-mix(in srgb,#3b82f6 10%,var(--surface)); }
+
+/* Mastered (all 4 checked) card treatment */
+.chapter-card.is-mastered { border-color:color-mix(in srgb,#16a34a 50%,var(--line)); }
+.status-badge-mastered { color:#15803d !important; border-color:color-mix(in srgb,#16a34a 40%,var(--line)) !important; background:color-mix(in srgb,#16a34a 10%,var(--surface)) !important; font-weight:800 !important; }
+.chapter-card.is-mastered .status-dot { background:#16a34a !important; }
+
+/* Episode tag pills (shown on card when tagged) */
+.episode-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+.ep-tag { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:.72rem; font-weight:700; }
+.ep-tag-revise { background:color-mix(in srgb,#f97316 12%,var(--surface)); color:#c2410c; border:1px solid color-mix(in srgb,#f97316 25%,var(--line)); }
+.ep-tag-indepth { background:color-mix(in srgb,#3b82f6 12%,var(--surface)); color:#1d4ed8; border:1px solid color-mix(in srgb,#3b82f6 25%,var(--line)); }
+
+/* Tag toggle buttons (inside card-aside) */
+.tag-btns { display:flex; gap:5px; margin-top:8px; flex-wrap:wrap; }
+.tag-btn { padding:4px 9px; border:1px solid var(--line); border-radius:7px; background:var(--surface); color:var(--muted); font:600 .72rem/1 inherit; cursor:pointer; transition:border-color 130ms,color 130ms,background 130ms; }
+.tag-btn:hover { border-color:var(--accent); color:var(--accent); }
+.tag-btn.is-tagged.tag-btn-revise { border-color:color-mix(in srgb,#f97316 50%,var(--line)); color:#c2410c; background:color-mix(in srgb,#f97316 10%,var(--surface)); }
+.tag-btn.is-tagged.tag-btn-indepth { border-color:color-mix(in srgb,#3b82f6 50%,var(--line)); color:#1d4ed8; background:color-mix(in srgb,#3b82f6 10%,var(--surface)); }
 
 /* Subject progress bar */
 .subject-stat { display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
