@@ -31,7 +31,7 @@
     .today-actions input[type="date"]{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:.85rem}
     .today-picks{display:flex;flex-wrap:wrap;gap:8px}
     .today-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.82rem;font-weight:600}
-    .today-chip .chip-num{color:var(--accent);font-weight:800}.today-chip .chip-x{cursor:pointer;color:var(--muted);border:0;background:0;padding:0;font-size:1rem;line-height:1}
+    .today-chip .chip-num{color:var(--accent);font-weight:800}.chip-link{color:var(--accent);font-weight:800;text-decoration:none}.chip-link:hover{text-decoration:underline}.chip-nb{color:var(--accent);font-size:.72rem;font-weight:700;text-decoration:none;padding:2px 7px;border:1px solid var(--accent);border-radius:6px}.chip-nb:hover{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}.today-chip .chip-x{cursor:pointer;color:var(--muted);border:0;background:0;padding:0;font-size:1rem;line-height:1}
     .today-chip .chip-x:hover{color:var(--red)}
     .today-empty{color:var(--muted);font-size:.85rem}
     .add-today-btn{padding:5px 11px;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:.78rem;font-weight:600}.add-today-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -364,9 +364,16 @@
           if (!ep) return '';
           const p = getProgress(ep);
           const s = statusOf(p);
+          const vid = videoIds[n - 1] || '';
+          const link = ep.href
+            ? `<a href="${ep.href}" class="chip-link">Ep ${n}</a>`
+            : vid ? `<a href="https://www.youtube.com/watch?v=${vid}" target="_blank" rel="noopener" class="chip-link">Ep ${n}</a>`
+            : `<span class="chip-num">Ep ${n}</span>`;
+          const nbLink = ep.href ? `<a href="${ep.href}" class="chip-nb" title="Open notebook">notebook</a>` : '';
           return `<span class="today-chip">
-            <span class="chip-num">Ep ${n}</span>
+            ${link}
             ${ep.title}
+            ${nbLink}
             ${statusPill(s)}
             <button class="chip-x" type="button" data-unpick="${n}" title="Remove">&times;</button>
           </span>`;
