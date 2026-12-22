@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="At-a-glance dashboard of all 57 episodes: what's done, what needs revision, and what's untouched.">
+  <title>Dashboard · Engineering Notes</title>
+  <style>
+    :root{--page:#f6f7fb;--surface:#fff;--ink:#18202c;--muted:#586275;--line:#dce1ea;--accent:#4338ca;--green:#16a34a;--green-soft:#dcfce7;--orange:#d97706;--orange-soft:#fef3c7;--red:#dc2626;--red-soft:#fee2e2;--blue:#2563eb;--blue-soft:#dbeafe;color-scheme:light}
+    @media(prefers-color-scheme:dark){:root{--page:#10141b;--surface:#18202b;--ink:#e6eaf0;--muted:#a7b1c1;--line:#2d3849;--accent:#a79fff;--green:#4ade80;--green-soft:#14532d;--orange:#fbbf24;--orange-soft:#451a03;--red:#f87171;--red-soft:#450a0a;--blue:#60a5fa;--blue-soft:#1e3a5f;color-scheme:dark}}
+    *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}a{color:var(--accent)}
+    .wrap{max-width:1200px;margin:0 auto;padding:32px 20px 80px}
+    .top-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+    .top-bar h1{margin:0;font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.03em}
+    .top-bar h1 em{color:var(--accent);font-style:normal}
+    .back{color:var(--muted);text-decoration:none;font-size:.88rem;font-weight:600}.back:hover{color:var(--accent)}
+
+    /* Stats row */
+    .stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:32px}
+    .stat{flex:1 1 140px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+    .stat-val{font-size:1.6rem;font-weight:800;line-height:1.2}
+    .stat-label{font-size:.78rem;color:var(--muted);margin-top:2px}
+    .stat-green .stat-val{color:var(--green)}.stat-orange .stat-val{color:var(--orange)}.stat-blue .stat-val{color:var(--blue)}.stat-red .stat-val{color:var(--red)}
+
+    /* Today picks */
+    .today-section{margin-bottom:36px;padding:18px 20px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 6%,var(--surface)),var(--surface))}
+    .today-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .today-header h2{margin:0;font-size:1.1rem}
+    .today-header h2 span{color:var(--muted);font-weight:400;font-size:.85rem;margin-left:6px}
+    .today-actions{display:flex;gap:8px;align-items:center}
+    .today-actions input[type="date"]{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:.85rem}
+    .today-picks{display:flex;flex-wrap:wrap;gap:8px}
+    .today-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.82rem;font-weight:600}
+    .today-chip .chip-num{color:var(--accent);font-weight:800}.today-chip .chip-x{cursor:pointer;color:var(--muted);border:0;background:0;padding:0;font-size:1rem;line-height:1}
+    .today-chip .chip-x:hover{color:var(--red)}
+    .today-empty{color:var(--muted);font-size:.85rem}
+    .add-today-btn{padding:5px 11px;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:.78rem;font-weight:600}.add-today-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+    /* Section header */
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:32px 0 12px}
+    .section-head h2{margin:0;font-size:1.2rem}
+    .section-head h2 .count{color:var(--muted);font-weight:400;font-size:.9rem;margin-left:6px}
+    .section-head:first-of-type{margin-top:0}
+
+    /* Table */
+    .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+    table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.85rem}
+    th{position:sticky;top:0;z-index:1;padding:10px 12px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));border-bottom:2px solid var(--line);text-align:left;font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+    td{padding:9px 12px;border-bottom:1px solid var(--line)}
+    tr:last-child td{border-bottom:0}
+    tr:hover td{background:color-mix(in srgb,var(--accent) 3%,var(--surface))}
+    .col-num{width:40px;text-align:center;color:var(--accent);font-weight:800}
+    .col-title{min-width:220px;max-width:400px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+    .col-title a{color:inherit;text-decoration:none}.col-title a:hover{color:var(--accent);text-decoration:underline}
+    .col-dur{color:var(--muted);width:70px}
+    .col-subject{width:140px}
+    .subject-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent)}
+
+    /* Check cells */
+    .col-check{width:40px;text-align:center}
+    .cell-done{color:var(--green);font-weight:800}
+    .cell-pending{color:var(--line);font-size:1.1rem}
+    .cell-na{color:var(--line)}
+
+    /* Status */
+    .col-status{width:90px}
+    .status-pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:700}
+    .sp-boss{background:var(--green-soft);color:var(--green)}
+    .sp-done{background:color-mix(in srgb,var(--green) 10%,var(--surface));color:var(--green)}
+    .sp-progress{background:var(--orange-soft);color:var(--orange)}
+    .sp-todo{background:color-mix(in srgb,var(--line) 40%,var(--surface));color:var(--muted)}
+
+    /* Tags */
+    .col-tags{width:110px}
+    .tag-pill{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.68rem;font-weight:700;margin-right:3px}
+    .tag-revise{background:var(--orange-soft);color:var(--orange)}
+    .tag-indepth{background:var(--blue-soft);color:var(--blue)}
+    .tag-star{color:#d48900}
+
+    /* Today column */
+    .col-today{width:50px;text-align:center}
+    .today-toggle{border:1px solid var(--line);border-radius:6px;width:28px;height:28px;background:var(--surface);color:var(--muted);font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
+    .today-toggle:hover{border-color:var(--accent);color:var(--accent)}
+    .today-toggle.is-picked{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font-weight:800}
+
+    /* Notebook link */
+    .nb-link{color:var(--accent);text-decoration:none;font-size:.78rem;font-weight:700}.nb-link:hover{text-decoration:underline}
+
+    @media(max-width:700px){.stats{flex-direction:column}.tbl-wrap{font-size:.8rem}th,td{padding:7px 8px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <a class="back" href="index.html">← Back to tracker</a>
+        <h1>Progress <em>Dashboard</em></h1>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="today-section">
+      <div class="today-header">
+        <h2>Today's picks <span id="today-date"></span></h2>
+        <div class="today-actions">
+          <input type="date" id="date-filter" title="Jump to a date">
+          <button class="add-today-btn" type="button" id="clear-today">Clear all</button>
+        </div>
+      </div>
+      <div class="today-picks" id="today-picks"></div>
+    </div>
+
+    <div id="watched-section"></div>
+    <div id="untouched-section"></div>
+  </div>
+
+  <script>
+  (() => {
+    const storageKey = 'engineering-notes:tech-j-new';
+    const starredKey = `${storageKey}:starred`;
+    const tagsKey = `${storageKey}:tags`;
+    const todayKey = `${storageKey}:today`;
+
+    const videoIds = [
+      'LBqE4YOvhyc','pdS8_smlsXA','NtmULLvsABc','iV8hy9DdKFM',
+      'QpWha2cLS1c','Tdq4fmDCJH8','cdNhXVb5j7o','d6hNDJrj1bw',
+      'ajNs-dylWIM','Qg73uiG9b6A','IhtjMWXwNCc','tmXD7Kzun54',
+      'RADpqk79IzQ','7yd5qO2TPr0','Lyg4ZcrjUBw','jfLpzL1VW7Q',
+      '-L9BcU6Xk2c','crVwHNW-fX8','0LaBK28_470','yfMWLZGEPwo',
+      'vgQVz5OdFws','541Zpv6sOKo','oXhy5dT-0Qs','YLLFHuStkW8',
+      'N0b8lRXtK_Y','JcAD9a22Rks','Y7X_ReDF3x8','Opb2q2WSyes',
+      'mW2OO6d6_BE','LVwpxEZ6uMQ','cazzzwdLAkQ','OfNtIOGDqzY',
+      'kzZ1TlGTWmY','b1Uj_2MPBwA','zj0-JIc5oPw','uUo7AV02vJM',
+      '0V-w2BywAM0','IsC0Ms2iFi8','-jHyDEXHr_U','xqfOH5EA8xo',
+      'Q75kCaNa35Y','zrtVQ1ev_0w','mJg9iQZJEpw','xTxscoajikw',
+      'kjETbH63Pco','b2HSqC0RGsM','fyAW0W526RM','cVRdeQFP5IM',
+      'ZPxJby0GeOQ','lrrdN_c0HQ4','k9sURAu0xT8','EZS19NLnsvc',
+      'JW6-TCU0iS4','ujF2gNsCfBE','2nBJPpERul4','VPtaTUSaBOM',
+      'FGN225TiXaE',
+    ];
+
+    const episodes = [
+      { n:1,  title:'Introduction to JAVA', dur:'59:07',  sub:'Foundations', href:'' },
+      { n:2,  title:'First Program · JVM, JDK & JRE', dur:'41:34',  sub:'Foundations', href:'' },
+      { n:3,  title:'Variables & Data Types', dur:'1:06:43', sub:'Foundations', href:'' },
+      { n:4,  title:'Negative & Floating Point Storage', dur:'57:55',  sub:'Foundations', href:'' },
+      { n:5,  title:'Type Conversions & Casting', dur:'36:43',  sub:'Foundations', href:'' },
+      { n:6,  title:'Operators (Arithmetic, Logical, Bitwise)', dur:'2:08:10', sub:'Foundations', href:'' },
+      { n:7,  title:'Conditional Statements', dur:'1:21:29', sub:'Foundations', href:'' },
+      { n:8,  title:'Loops & Jump Statements', dur:'1:25:07', sub:'Foundations', href:'' },
+      { n:9,  title:'Arrays & String Intro', dur:'1:47:01', sub:'Foundations', href:'' },
+      { n:10, title:'How Arrays Work (Heap, Random Access)', dur:'54:03',  sub:'Foundations', href:'' },
+      { n:11, title:'Functions, Recursion & Overloading', dur:'1:24:50', sub:'Foundations', href:'' },
+      { n:12, title:'OOP: Classes, Objects, new Keyword', dur:'1:05:11', sub:'OOP', href:'' },
+      { n:13, title:'Constructors, Chaining & this', dur:'58:02',  sub:'OOP', href:'../notes/java-oop/episode-13-constructors.html' },
+      { n:14, title:'Objects Deep Dive (Heap, Copy)', dur:'44:21',  sub:'OOP', href:'../notes/java-oop/episode-14-object-deep-dive.html' },
+      { n:15, title:'Static & Final', dur:'45:28',  sub:'OOP', href:'../notes/java-oop/episode-15-static-final.html' },
+      { n:16, title:'Encapsulation & Inheritance', dur:'1:38:02', sub:'OOP', href:'' },
+      { n:17, title:'Abstraction & Polymorphism', dur:'1:28:01', sub:'OOP', href:'' },
+      { n:18, title:'AutoBoxing, Abstract Classes & POJOs', dur:'1:12:01', sub:'OOP', href:'' },
+      { n:19, title:'Nested Classes', dur:'1:20:58', sub:'OOP', href:'' },
+      { n:20, title:'Java I/O (Scanner, BufferedReader)', dur:'1:11:13', sub:'OOP', href:'' },
+      { n:21, title:'Immutable Classes', dur:'35:04',  sub:'OOP', href:'' },
+      { n:22, title:'Object Class (equals, hashCode)', dur:'1:07:31', sub:'OOP', href:'' },
+      { n:23, title:'Java Enums', dur:'1:12:09', sub:'OOP', href:'' },
+      { n:24, title:'Interfaces Deep Dive', dur:'59:55',  sub:'OOP', href:'' },
+      { n:25, title:'Strings: Pool & Immutability', dur:'1:08:59', sub:'Collections', href:'' },
+      { n:26, title:'String Methods, Builder & Buffer', dur:'1:15:55', sub:'Collections', href:'' },
+      { n:27, title:'Generics & Bounded Types', dur:'1:05:08', sub:'Collections', href:'' },
+      { n:28, title:'Wildcards (?, extends, super)', dur:'1:22:24', sub:'Collections', href:'' },
+      { n:29, title:'Collection Framework Overview', dur:'1:15:58', sub:'Collections', href:'' },
+      { n:30, title:'Iterable & Iterator', dur:'1:16:01', sub:'Collections', href:'' },
+      { n:31, title:'Collection Interface Methods', dur:'29:15',  sub:'Collections', href:'' },
+      { n:32, title:'List: ArrayList, LinkedList, Stack', dur:'44:38',  sub:'Collections', href:'' },
+      { n:33, title:'Set & Map: HashMap, HashSet, TreeMap', dur:'1:37:28', sub:'Collections', href:'' },
+      { n:34, title:'Set & Map Methods, EnumMap', dur:'1:11:20', sub:'Collections', href:'' },
+      { n:35, title:'Queue & PriorityQueue (Heap)', dur:'1:17:25', sub:'Collections', href:'' },
+      { n:36, title:'Comparable & Collections Class', dur:'44:35',  sub:'Collections', href:'' },
+      { n:37, title:'Lambdas & Functional Interfaces', dur:'49:38',  sub:'Functional', href:'' },
+      { n:38, title:'Lambdas Deep Dive & Method Refs', dur:'1:55:09', sub:'Functional', href:'../notes/java-advanced/36-functional-programming.html' },
+      { n:39, title:'Streams: Creation & Architecture', dur:'1:03:20', sub:'Functional', href:'' },
+      { n:40, title:'Stream Methods (All Operations)', dur:'1:00:12', sub:'Functional', href:'' },
+      { n:41, title:'Optional (All Methods + Streams)', dur:'1:16:34', sub:'Functional', href:'' },
+      { n:42, title:'Parallel Streams & Primitives', dur:'42:35',  sub:'Functional', href:'' },
+      { n:43, title:'Exception Handling Basics', dur:'55:46',  sub:'Functional', href:'' },
+      { n:44, title:'Exception Hierarchy, throw/throws', dur:'1:05:23', sub:'Functional', href:'' },
+      { n:45, title:'Memory Management (Stack, Heap)', dur:'1:04:10', sub:'Functional', href:'' },
+      { n:46, title:'Heap & Garbage Collection', dur:'1:02:53', sub:'Functional', href:'' },
+      { n:47, title:'Intro to Multithreading', dur:'51:38',  sub:'Concurrency', href:'' },
+      { n:48, title:'Thread Creation & Lifecycle', dur:'1:01:00', sub:'Concurrency', href:'' },
+      { n:49, title:'Thread Methods (sleep, join, etc.)', dur:'39:05',  sub:'Concurrency', href:'' },
+      { n:50, title:'Race Conditions & Visibility', dur:'55:54',  sub:'Concurrency', href:'' },
+      { n:51, title:'Monitor Locks & synchronized', dur:'47:57',  sub:'Concurrency', href:'' },
+      { n:52, title:'wait(), notify(), notifyAll()', dur:'1:03:17', sub:'Concurrency', href:'' },
+      { n:53, title:'Locks: Reentrant, ReadWrite, Stamped', dur:'1:20:05', sub:'Concurrency', href:'' },
+      { n:54, title:'Atomic Variables & CAS', dur:'49:07',  sub:'Concurrency', href:'' },
+      { n:55, title:'CAS Retry & ABA Problem', dur:'31:29',  sub:'Concurrency', href:'' },
+      { n:56, title:'Executor Framework & ThreadPool', dur:'1:19:14', sub:'Concurrency', href:'' },
+      { n:57, title:'CompletableFuture & Virtual Threads', dur:'1:22:18', sub:'Concurrency', href:'' },
+    ];
+
+    function readJSON(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } }
+    function saveJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+
+    let state = readJSON(storageKey);
+    const starred = readJSON(starredKey);
+    const tags = readJSON(tagsKey);
+    let todayData = readJSON(todayKey);
+
+    function getProgress(ep) {
+      const id = `episode-${ep.n}`;
+      return { watched:false, notes:false, code:false, done:false, ...(state[id] || {}) };
+    }
+    function statusOf(p) {
+      if (p.watched && p.notes && p.code && p.done) return 'boss';
+      if (p.done) return 'done';
+      if (p.watched || p.notes || p.code) return 'progress';
+      return 'todo';
+    }
+
+    function todayISO() { return new Date().toISOString().slice(0,10); }
+    const dateInput = document.getElementById('date-filter');
+    let selectedDate = todayISO();
+    dateInput.value = selectedDate;
+
+    function getTodayPicks() {
+      return todayData[selectedDate] || [];
+    }
+    function setTodayPicks(arr) {
+      if (arr.length) todayData[selectedDate] = arr; else delete todayData[selectedDate];
+      saveJSON(todayKey, todayData);
+    }
+    function isPickedToday(epNum) { return getTodayPicks().includes(epNum); }
+    function toggleToday(epNum) {
+      let picks = getTodayPicks();
+      if (picks.includes(epNum)) picks = picks.filter(n => n !== epNum); else picks.push(epNum);
+      setTodayPicks(picks);
+      render();
+    }
+
+    function check(val) { return val ? '<span class="cell-done">&#10003;</span>' : '<span class="cell-pending">&#8211;</span>'; }
+
+    function statusPill(s) {
+      const cls = { boss:'sp-boss', done:'sp-done', progress:'sp-progress', todo:'sp-todo' }[s];
+      const label = { boss:'Boss', done:'Done', progress:'In progress', todo:'To do' }[s];
+      return `<span class="status-pill ${cls}">${label}</span>`;
+    }
+
+    function tagCells(epNum) {
+      const id = `episode-${epNum}`;
+      const t = tags[id] || [];
+      const s = starred[id];
+      let out = '';
+      if (s) out += '<span class="tag-star">&#9733;</span>';
+      if (t.includes('revise')) out += '<span class="tag-pill tag-revise">Revise</span>';
+      if (t.includes('indepth')) out += '<span class="tag-pill tag-indepth">In-depth</span>';
+      return out || '<span class="cell-na">—</span>';
+    }
+
+    function row(ep) {
+      const p = getProgress(ep);
+      const s = statusOf(p);
+      const id = `episode-${ep.n}`;
+      const picked = isPickedToday(ep.n);
+      const titleCell = ep.href
+        ? `<a href="${ep.href}">${ep.title}</a>`
+        : ep.title;
+      const nbCell = ep.href ? `<a class="nb-link" href="${ep.href}">notebook</a>` : '';
+      return `<tr>
+        <td class="col-today"><button class="today-toggle${picked ? ' is-picked' : ''}" type="button" data-pick="${ep.n}" title="${picked ? 'Remove from' : 'Add to'} today">${picked ? '&#10003;' : '+'}</button></td>
+        <td class="col-num">${ep.n}</td>
+        <td class="col-title">${titleCell}</td>
+        <td class="col-subject"><span class="subject-pill">${ep.sub}</span></td>
+        <td class="col-dur">${ep.dur}</td>
+        <td class="col-check">${check(p.watched)}</td>
+        <td class="col-check">${check(p.notes)}</td>
+        <td class="col-check">${check(p.code)}</td>
+        <td class="col-check">${check(p.done)}</td>
+        <td class="col-status">${statusPill(s)}</td>
+        <td class="col-tags">${tagCells(ep.n)}</td>
+        <td>${nbCell}</td>
+      </tr>`;
+    }
+
+    function tableHTML(eps, caption) {
+      if (!eps.length) return `<p style="color:var(--muted);padding:16px">No episodes in this section.</p>`;
+      return `<div class="tbl-wrap"><table>
+        <thead><tr>
+          <th title="Pick for today">Today</th>
+          <th>#</th><th>Chapter</th><th>Section</th><th>Duration</th>
+          <th title="Watched">W</th><th title="Notes revised">N</th><th title="Code revised">C</th><th title="Done">D</th>
+          <th>Status</th><th>Tags</th><th>Notebook</th>
+        </tr></thead>
+        <tbody>${eps.map(row).join('')}</tbody>
+      </table></div>`;
+    }
+
+    function render() {
+      const all = episodes;
+      const watched = all.filter(ep => { const p = getProgress(ep); return p.watched || p.notes || p.code || p.done; });
+      const untouched = all.filter(ep => { const p = getProgress(ep); return !p.watched && !p.notes && !p.code && !p.done; });
+
+      const bossCount = all.filter(ep => statusOf(getProgress(ep)) === 'boss').length;
+      const doneCount = all.filter(ep => { const s = statusOf(getProgress(ep)); return s === 'done' || s === 'boss'; }).length;
+      const progressCount = all.filter(ep => statusOf(getProgress(ep)) === 'progress').length;
+      const reviseCount = all.filter(ep => { const t = tags[`episode-${ep.n}`] || []; return t.includes('revise'); }).length;
+
+      document.getElementById('stats').innerHTML = `
+        <div class="stat stat-green"><div class="stat-val">${bossCount}</div><div class="stat-label">Boss (all 4 checked)</div></div>
+        <div class="stat stat-green"><div class="stat-val">${doneCount}</div><div class="stat-label">Done total</div></div>
+        <div class="stat stat-orange"><div class="stat-val">${progressCount}</div><div class="stat-label">In progress</div></div>
+        <div class="stat"><div class="stat-val">${untouched.length}</div><div class="stat-label">Never touched</div></div>
+        <div class="stat stat-red"><div class="stat-val">${reviseCount}</div><div class="stat-label">Needs revision</div></div>
+        <div class="stat stat-blue"><div class="stat-val">${watched.length}</div><div class="stat-label">Watched / started</div></div>
+      `;
+
+      // Today picks
+      const picks = getTodayPicks();
+      const todayEl = document.getElementById('today-picks');
+      const dateLabel = document.getElementById('today-date');
+      const d = new Date(selectedDate + 'T12:00:00');
+      dateLabel.textContent = d.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+
+      if (picks.length) {
+        todayEl.innerHTML = picks.map(n => {
+          const ep = episodes.find(e => e.n === n);
+          if (!ep) return '';
+          const p = getProgress(ep);
+          const s = statusOf(p);
+          return `<span class="today-chip">
+            <span class="chip-num">Ep ${n}</span>
+            ${ep.title}
+            ${statusPill(s)}
+            <button class="chip-x" type="button" data-unpick="${n}" title="Remove">&times;</button>
+          </span>`;
+        }).join('');
+      } else {
+        todayEl.innerHTML = `<span class="today-empty">No episodes picked for this date. Click <b>+</b> in the table to add.</span>`;
+      }
+
+      // Sections
+      document.getElementById('watched-section').innerHTML = `
+        <div class="section-head"><h2>Watched / In Progress <span class="count">(${watched.length})</span></h2></div>
+        ${tableHTML(watched)}`;
+
+      document.getElementById('untouched-section').innerHTML = `
+        <div class="section-head"><h2>Never Touched <span class="count">(${untouched.length})</span></h2></div>
+        ${tableHTML(untouched)}`;
+
+      // Bind today toggle buttons
+      document.querySelectorAll('[data-pick]').forEach(btn => {
+        btn.addEventListener('click', () => toggleToday(parseInt(btn.dataset.pick)));
+      });
+      document.querySelectorAll('[data-unpick]').forEach(btn => {
+        btn.addEventListener('click', () => toggleToday(parseInt(btn.dataset.unpick)));
+      });
+    }
+
+    dateInput.addEventListener('change', () => { selectedDate = dateInput.value || todayISO(); render(); });
+    document.getElementById('clear-today').addEventListener('click', () => { setTodayPicks([]); render(); });
+
+    render();
+  })();
+  </script>
+</body>
+</html>
