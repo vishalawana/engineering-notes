@@ -63,7 +63,7 @@
       detail: 'Episodes 12–24 · classes, objects, inheritance, interfaces, and core types',
       chapters: [
         episode(12, 'Object Oriented Programming in Java | Classes, Objects, new Keyword', 'Watched', '1:05:11', '266k', 'DONE'),
-        episode(13, 'Constructors in Java | Constructor Chaining, Overloading & this', 'Re-watch', '58:02', '93k', 'DONE'),
+        episode(13, 'Constructors in Java | Constructor Chaining, Overloading & this', 'Re-watch', '58:02', '93k', 'DONE', '', '', 'notes/java-oop/episode-13-constructors.html'),
         episode(14, 'Objects Deep Dive | Size, Call by Value vs Reference | Shallow vs Deep Copy', 'Watched', '44:21', '58k', 'DONE', 'Done', '', 'notes/java-oop/episode-14-object-deep-dive.html'),
         episode(15, 'Static & Final in Java | Static Methods, Blocks & String[] args', 'Watched', '45:28', '54k', 'DONE', 'Done'),
         episode(16, 'Encapsulation & Inheritance in Java | Java Packages & Super Keyword', 'Watched', '1:38:02', '89k', 'DONE'),

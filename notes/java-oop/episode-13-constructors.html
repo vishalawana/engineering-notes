@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 13 notes on Java constructors: default, parameterized, this keyword, constructor chaining, overloading, and heap memory.">
+  <meta name="theme-color" content="#10141e">
+  <meta property="og:title" content="Constructors · Chapter 13">
+  <meta property="og:description" content="Interactive notes on Java constructors, chaining, the this keyword, and object creation.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E13%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Constructors · Chapter 13</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;z-index:20;background:var(--surface);padding:8px 12px;border-radius:8px;color:var(--ink)}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}.hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}
+    .rule{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}.rule div,.card,.lab,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.wrong-right{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.wrong-right>div{padding:15px;border-radius:12px;border:1px solid transparent}.wrong{background:var(--orange-soft);border-color:transparent!important}.right{background:var(--mint-soft);border-color:transparent!important}.wrong b{color:var(--orange)}.right b{color:var(--mint)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}.comment{color:#94a8c2}
+    .memory-layout{display:grid;grid-template-columns:1fr 1.3fr;gap:14px;margin-top:18px}.memory-pane{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}.memory-pane h3{margin-bottom:12px}.memory-box{padding:13px;border:1px dashed var(--line);border-radius:10px;background:var(--bg);font:14px/1.5 ui-monospace,monospace}.memory-box strong{color:var(--violet)}.memory-arrow{margin:9px 0;color:var(--violet);font-weight:800}
+    .chain-visual{display:flex;flex-direction:column;gap:0;margin-top:18px}.chain-step{display:flex;align-items:stretch;gap:0}.chain-num{flex:0 0 42px;display:flex;align-items:center;justify-content:center;background:var(--violet);color:#fff;font-weight:800;font-size:15px;border-radius:10px 0 0 10px}.chain-body{flex:1;padding:14px 16px;border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;background:var(--surface)}.chain-body b{color:var(--violet)}.chain-body code{color:var(--mint);font-weight:650}.chain-connector{margin-left:19px;width:4px;height:16px;background:var(--violet);border-radius:2px}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);color:var(--ink)}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+    .sources{color:var(--muted);font-size:14px}footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.memory-layout{grid-template-columns:1fr}.chain-visual{font-size:15px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main id="content">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Object-Oriented Java · Chapter 13</p>
+      <h1><em>Constructors</em><br>in Java</h1>
+      <p class="lead">How objects get their initial state: default constructors, parameterized constructors, the <code>this</code> keyword, constructor chaining, overloading, and what happens in heap memory when you say <code>new</code>.</p>
+      <div class="pills"><span class="pill v">Constructors</span><span class="pill m">this keyword</span><span class="pill">Chaining</span><span class="pill">Overloading</span><span class="pill">Heap memory</span></div>
+      <div class="rule"><div class="hot"><b>5 rules of constructors</b><span>Same name as the class, no return type, called automatically, initialises the object, can be overloaded.</span></div><div><b>Default vs parameterized</b><span>Java provides a no-arg constructor only when you write none. The moment you write any constructor, the default disappears.</span></div><div><b>Chaining with <code>this()</code></b><span>One constructor can delegate to another using <code>this(...)</code>, but the call must be the first statement.</span></div></div>
+    </section>
+
+    <!-- ===== RULES ===== -->
+    <section id="rules" data-label="Rules">
+      <h2>The five rules of constructors</h2>
+      <p class="section-lead">A constructor is a special block of code that runs exactly once when <code>new</code> creates an object. It is not a method — it has no return type, not even <code>void</code>.</p>
+      <table>
+        <thead><tr><th>#</th><th>Rule</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Same name as the class</td><td>That's how the compiler distinguishes a constructor from a method.</td></tr>
+          <tr><td>2</td><td>No return type — not even <code>void</code></td><td>Adding <code>void</code> turns it into a regular method that happens to share the class name.</td></tr>
+          <tr><td>3</td><td>Called automatically during <code>new</code></td><td>You never call a constructor explicitly on an existing object — only via <code>new ClassName()</code>.</td></tr>
+          <tr><td>4</td><td>Used to initialise an object</td><td>Sets instance variables to meaningful starting values instead of relying on defaults.</td></tr>
+          <tr><td>5</td><td>Can be overloaded</td><td>Multiple constructors let you create objects in different ways (no args, some args, all args).</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn"><p><b>Trap:</b> If you write <code>void Student() { }</code>, Java treats it as a regular method named <code>Student</code>, not as a constructor. It compiles — and silently does nothing on <code>new</code>.</p></div>
+    </section>
+
+    <!-- ===== DEFAULT VALUES ===== -->
+    <section id="defaults" data-label="Defaults">
+      <h2>Instance variable defaults vs local variables</h2>
+      <p class="section-lead">Instance variables (fields) get default values automatically. Local variables inside methods do <b>not</b> — using them before assignment is a compile error.</p>
+      <div class="grid2">
+        <div class="card"><span class="tag m">Instance variables</span><h3>Auto-initialised</h3><p><code>int</code> → <code>0</code></p><p><code>double</code> → <code>0.0</code></p><p><code>boolean</code> → <code>false</code></p><p><code>String</code> / references → <code>null</code></p></div>
+        <div class="card"><span class="tag o">Local variables</span><h3>No default</h3><p>Must be explicitly assigned before use.</p><p><code>int x;</code><br><code>System.out.println(x);</code> ← <b>compile error</b></p></div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy="defaults-code">Copy</button><pre><code id="defaults-code" class="language-java">class Student {
+    String name;       // instance variable → default null
+    int age;           // instance variable → default 0
+    int rollNumber;    // instance variable → default 0
+    String college;    // instance variable → default null
+
+    void markAttendance() {
+        System.out.println("Attendance marked for " + name);
+    }
+}
+
+public class Demo {
+    public static void main(String[] args) {
+        Student s1 = new Student();
+        s1.name = "Aditya";
+        s1.age = 28;
+        s1.rollNumber = 101;
+        s1.college = "IIT Guwahati";
+
+        System.out.println(s1.name);       // Aditya
+        System.out.println(s1.age);        // 28
+        System.out.println(s1.rollNumber); // 101
+        System.out.println(s1.college);    // IIT Guwahati
+
+        // int x;
+        // System.out.println(x); // ← compile error: not initialised
+    }
+}</code></pre></div>
+    </section>
+
+    <!-- ===== DEFAULT CONSTRUCTOR ===== -->
+    <section id="default-constructor" data-label="Default">
+      <h2>Default constructor</h2>
+      <p class="section-lead">If you write <b>no constructor at all</b>, the compiler inserts an invisible no-arg constructor that does nothing. The moment you write any constructor, that free one disappears.</p>
+      <div class="wrong-right"><div class="wrong"><b>✗ Common mistake</b><p>You add a parameterized constructor and then try <code>new Student()</code> — compiler error because the default constructor is gone.</p></div><div class="right"><b>✓ Fix</b><p>Explicitly write a no-arg constructor alongside the parameterized one if you need both ways to create objects.</p></div></div>
+      <div class="code"><button class="copy" type="button" data-copy="default-code">Copy</button><pre><code id="default-code" class="language-java">class Student {
+    String name;
+    int age;
+    int rollNumber;
+    String college;
+
+    // No constructor written → compiler provides:
+    // Student() { }    ← invisible default constructor
+}
+
+// ✓ This works because the default constructor exists
+Student s1 = new Student();</code></pre></div>
+      <div class="callout"><p><b>Key insight:</b> A constructor is <b>mandatory</b> for object creation. If you don't write one, Java writes one for you. But the moment you write <i>any</i> constructor (even with parameters), the compiler-provided default vanishes.</p></div>
+    </section>
+
+    <!-- ===== PARAMETERIZED CONSTRUCTOR ===== -->
+    <section id="parameterized" data-label="Parameterized">
+      <h2>Parameterized constructor</h2>
+      <p class="section-lead">Pass values at creation time instead of assigning fields one by one after the object exists.</p>
+      <div class="code"><button class="copy" type="button" data-copy="param-code">Copy</button><pre><code id="param-code" class="language-java">class Student {
+    String name;
+    int age;
+    int rollNumber;
+    String college;
+
+    // Default (no-arg) constructor — must be explicit now
+    Student() {
+    }
+
+    // Parameterized constructor
+    Student(String n, int a, int rn, String c) {
+        name = n;
+        age = a;
+        rollNumber = rn;
+        college = c;
+    }
+
+    void markAttendance() {
+        System.out.println("Attendance marked for " + name);
+    }
+}
+
+public class Demo2 {
+    public static void main(String[] args) {
+        // Using parameterized constructor
+        Student s1 = new Student("Rohit", 28, 102, "IIT G");
+        System.out.println(s1.name);    // Rohit
+        System.out.println(s1.age);     // 28
+
+        // Using default constructor — works because we wrote it
+        Student s2 = new Student();
+        System.out.println(s2.name);    // null (default)
+    }
+}</code></pre></div>
+      <div class="callout warn"><p><b>Without the explicit <code>Student() { }</code> above:</b> <code>new Student()</code> on the last line would fail to compile, because defining <code>Student(String, int, int, String)</code> erased the compiler's free default.</p></div>
+    </section>
+
+    <!-- ===== THIS KEYWORD ===== -->
+    <section id="this-keyword" data-label="this">
+      <h2>The <code>this</code> keyword</h2>
+      <p class="section-lead"><code>this</code> is a reference to the <b>current object</b>. It solves the shadowing problem: when a constructor parameter has the same name as an instance variable.</p>
+      <div class="memory-layout"><div class="memory-pane"><h3>Without <code>this</code></h3><div class="memory-box"><strong>Problem: name shadows</strong><br><code>name = name;</code><br>→ assigns parameter to itself<br>→ field stays <code>null</code></div></div><div class="memory-pane"><h3>With <code>this</code></h3><div class="memory-box"><strong>Resolved:</strong><br><code>this.name = name;</code><br>→ <code>this.name</code> = instance field<br>→ <code>name</code> = parameter value</div></div></div>
+      <div class="code"><button class="copy" type="button" data-copy="this-code">Copy</button><pre><code id="this-code" class="language-java">class Student {
+    String name;
+    int age;
+    int rollNumber;
+    String college;
+
+    Student(String name, int age, int rollNumber, String college) {
+        this.name = name;           // this.name → instance field
+        this.age = age;             // name → constructor parameter
+        this.rollNumber = rollNumber;
+        this.college = college;
+    }
+}
+
+Student s1 = new Student("Aditya", 28, 101, "IIT G");
+System.out.println(s1.name); // Aditya  ✓</code></pre></div>
+      <div class="callout"><p><b>When to use <code>this</code>:</b> Always use <code>this</code> when parameter names match field names. It makes intent explicit and prevents the silent bug of self-assignment. Many teams enforce this as a coding standard.</p></div>
+    </section>
+
+    <!-- ===== CONSTRUCTOR CHAINING ===== -->
+    <section id="chaining" data-label="Chaining">
+      <h2>Constructor chaining</h2>
+      <p class="section-lead">One constructor calls another using <code>this(...)</code>. This avoids duplicating initialisation logic — the "real work" happens in one constructor, and the others delegate to it.</p>
+      <div class="callout warn"><p><b>Rule:</b> <code>this()</code> must be the <b>first statement</b> in the constructor. You cannot call <code>this()</code> after any other code. You also cannot call a constructor manually like <code>Student(— —);</code> — that's a compile error.</p></div>
+
+      <h3 style="margin-top:28px">How the chain executes</h3>
+      <p>When you call <code>new Student()</code>, the no-arg constructor delegates to the 1-param, which delegates to 2-param, and so on. The <b>most specific constructor runs first</b> (the one that actually assigns fields), then control returns back up the chain.</p>
+      <div class="chain-visual">
+        <div class="chain-step"><span class="chain-num">1</span><div class="chain-body"><code>new Student()</code> → calls <b><code>this("Unknown")</code></b></div></div>
+        <div class="chain-connector"></div>
+        <div class="chain-step"><span class="chain-num">2</span><div class="chain-body"><code>Student("Unknown")</code> → calls <b><code>this("Unknown", 0)</code></b></div></div>
+        <div class="chain-connector"></div>
+        <div class="chain-step"><span class="chain-num">3</span><div class="chain-body"><code>Student("Unknown", 0)</code> → calls <b><code>this("Unknown", 0, 0)</code></b></div></div>
+        <div class="chain-connector"></div>
+        <div class="chain-step"><span class="chain-num">4</span><div class="chain-body"><code>Student("Unknown", 0, 0)</code> → calls <b><code>this("Unknown", 0, 0, "Unknown")</code></b></div></div>
+        <div class="chain-connector"></div>
+        <div class="chain-step"><span class="chain-num">5</span><div class="chain-body"><code>Student("Unknown", 0, 0, "Unknown")</code> → <b>assigns all fields</b> (the real work)</div></div>
+      </div>
+
+      <div class="code"><button class="copy" type="button" data-copy="chain-code">Copy</button><pre><code id="chain-code" class="language-java">class Student {
+    String name;
+    int age;
+    int rollNumber;
+    String college;
+
+    Student() {
+        this("Unknown");                        // → 2-param? No: 1-param
+        System.out.println("I am in first constructor");
+    }
+
+    Student(String name) {
+        this(name, 0);                          // → 2-param
+        System.out.println("I am in second constructor");
+    }
+
+    Student(String name, int age) {
+        this(name, age, 0);                     // → 3-param
+        System.out.println("I am in third constructor");
+    }
+
+    Student(String name, int age, int rollNumber) {
+        this(name, age, rollNumber, "Unknown"); // → 4-param (all args)
+        System.out.println("I am in fourth constructor");
+    }
+
+    Student(String name, int age, int rollNumber, String college) {
+        this.name = name;                       // actual assignment
+        this.age = age;
+        this.rollNumber = rollNumber;
+        this.college = college;
+        System.out.println("I am in fifth constructor");
+    }
+}
+
+public class Demo3 {
+    public static void main(String[] args) {
+        Student s1 = new Student();
+        System.out.println(s1.name);    // Unknown
+        System.out.println(s1.age);     // 0
+        System.out.println(s1.college); // Unknown
+    }
+}</code></pre></div>
+
+      <h3 style="margin-top:28px">Output order</h3>
+      <p>The chain runs deepest-first, then prints return back up:</p>
+      <div class="code"><pre><code>I am in fifth constructor    ← runs first (assigns fields)
+I am in fourth constructor
+I am in third constructor
+I am in second constructor
+I am in first constructor    ← runs last (where new Student() entered)</code></pre></div>
+    </section>
+
+    <!-- ===== TRY IT: CHAIN SIMULATOR ===== -->
+    <section id="try-it" data-label="Try it">
+      <h2>Try it: constructor chain simulator</h2>
+      <p class="section-lead">Pick a constructor and watch the chain unfold step by step. Fields are assigned only in the 5th (all-args) constructor.</p>
+      <div class="demo-panel">
+        <h3>Call a constructor</h3>
+        <div class="demo-controls">
+          <button type="button" data-ctor="0">new Student()</button>
+          <button type="button" data-ctor="1">new Student("Rohit")</button>
+          <button type="button" data-ctor="2">new Student("Rohit", 28)</button>
+          <button type="button" data-ctor="3">new Student("Rohit", 28, 102)</button>
+          <button type="button" data-ctor="4">new Student("Rohit", 28, 102, "IIT G")</button>
+        </div>
+        <div class="demo-output" id="chain-output" aria-live="polite">Click a constructor above to see the chain.</div>
+      </div>
+    </section>
+
+    <!-- ===== CONSTRUCTOR OVERLOADING ===== -->
+    <section id="overloading" data-label="Overloading">
+      <h2>Constructor overloading</h2>
+      <p class="section-lead">Multiple constructors with <b>different parameter lists</b> in the same class. The compiler picks the right one based on the arguments you pass to <code>new</code>.</p>
+      <div class="grid2">
+        <div class="card"><span class="tag v">Overloading</span><h3>Different signatures</h3><p>Same constructor name (class name), different parameter types or counts. The compiler resolves which one to call at compile time.</p></div>
+        <div class="card"><span class="tag m">Chaining</span><h3>Delegation pattern</h3><p>Overloaded constructors often <b>chain</b> to a single "master" constructor using <code>this(...)</code>. This keeps field assignment in one place.</p></div>
+      </div>
+      <div class="callout"><p><b>Best practice:</b> Have one constructor that does the real work (usually the all-args one). All other constructors chain to it via <code>this(...)</code>, filling in sensible defaults for missing parameters.</p></div>
+    </section>
+
+    <!-- ===== HEAP MEMORY ===== -->
+    <section id="memory" data-label="Memory">
+      <h2>What happens in memory on <code>new</code></h2>
+      <p class="section-lead">Every <code>new</code> allocates space in the <b>heap</b>. The reference (pointer) to that space is stored on the <b>stack</b>. If the heap runs out of space, you get a <code>java.lang.OutOfMemoryError</code>.</p>
+      <div class="memory-layout"><div class="memory-pane"><h3>Stack</h3><div class="memory-box"><strong>main() frame</strong><br><br><code>s1</code> → ref 0xA1<br><code>s2</code> → ref 0xB2</div><p style="color:var(--muted);font-size:15px;margin-top:10px">Local variables and references live in the stack frame. When the method returns, the frame is destroyed.</p></div><div class="memory-pane"><h3>Heap</h3><div class="memory-box"><strong>0xA1 · Student</strong><br>name: "Rohit"<br>age: 28<br>rollNumber: 102<br>college: "IIT G"</div><div style="margin-top:10px" class="memory-box"><strong>0xB2 · Student</strong><br>name: null<br>age: 0<br>rollNumber: 0<br>college: null</div><p style="color:var(--muted);font-size:15px;margin-top:10px">Objects live in the heap until garbage collection reclaims unreachable ones.</p></div></div>
+      <div class="callout warn"><p><b>Runtime exception:</b> If the heap doesn't have enough space for a new object, the JVM throws <code>java.lang.OutOfMemoryError: Java heap space</code>. This is a runtime error — the compiler can't predict it.</p></div>
+    </section>
+
+    <!-- ===== FLASHCARDS ===== -->
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to cycle through all cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard — click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev" aria-label="Previous card">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next" aria-label="Next card">Next →</button></div>
+    </section>
+
+    <!-- ===== QUIZ ===== -->
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Test your understanding — no peeking at the code above.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p class="sources">Based on the Java Full Course, Episode 13 — Constructors in Java. Notes and examples are for revision, not redistribution.</p><p>Built for personal study. Dark mode adapts to your system preference.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    // ===== THEME =====
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('theme');
+    function setTheme(t) {
+      root.setAttribute('data-theme', t);
+      localStorage.setItem('theme-pref', t);
+      themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1);
+      themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+    }
+    const saved = localStorage.getItem('theme-pref');
+    if (saved) setTheme(saved);
+    else setTheme(matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    // ===== NAV =====
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => {
+      const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a);
+    });
+    const navLinks = nav.querySelectorAll('a');
+    const secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() {
+      let cur = secs[0];
+      secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; });
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id));
+    }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    // ===== COPY BUTTONS =====
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.dataset.copy);
+        if (!el) return;
+        navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); });
+      });
+    });
+
+    // ===== SYNTAX HIGHLIGHT =====
+    document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+
+    // ===== CHAIN SIMULATOR =====
+    const chainOutput = document.getElementById('chain-output');
+    const chainSteps = [
+      { label: 'Student()', delegates: 'this("Unknown")', prints: 'I am in first constructor' },
+      { label: 'Student("Rohit")', delegates: 'this("Rohit", 0)', prints: 'I am in second constructor' },
+      { label: 'Student("Rohit", 28)', delegates: 'this("Rohit", 28, 0)', prints: 'I am in third constructor' },
+      { label: 'Student("Rohit", 28, 102)', delegates: 'this("Rohit", 28, 102, "Unknown")', prints: 'I am in fourth constructor' },
+      { label: 'Student("Rohit", 28, 102, "IIT G")', delegates: null, prints: 'I am in fifth constructor' },
+    ];
+    const fields = [
+      { name: 'Unknown', age: 0, rollNumber: 0, college: 'Unknown' },
+      { name: 'Rohit', age: 0, rollNumber: 0, college: 'Unknown' },
+      { name: 'Rohit', age: 28, rollNumber: 0, college: 'Unknown' },
+      { name: 'Rohit', age: 28, rollNumber: 102, college: 'Unknown' },
+      { name: 'Rohit', age: 28, rollNumber: 102, college: 'IIT G' },
+    ];
+    document.querySelectorAll('[data-ctor]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-ctor]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const start = parseInt(btn.dataset.ctor);
+        let lines = [];
+        lines.push('▶ new ' + chainSteps[start].label);
+        lines.push('');
+        for (let i = start; i < 4; i++) {
+          lines.push(`  [${i+1}] ${chainSteps[i].label}`);
+          lines.push(`       └→ calls ${chainSteps[i].delegates}`);
+        }
+        lines.push(`  [5] ${chainSteps[4].label}`);
+        lines.push(`       └→ assigns fields`);
+        lines.push('');
+        lines.push('── Print order (deepest first) ──');
+        for (let i = 4; i >= start; i--) {
+          lines.push(chainSteps[i].prints);
+        }
+        const f = fields[start];
+        lines.push('');
+        lines.push(`── Final object state ──`);
+        lines.push(`name: "${f.name}"  age: ${f.age}  rollNumber: ${f.rollNumber}  college: "${f.college}"`);
+        chainOutput.textContent = lines.join('\n');
+      });
+    });
+
+    // ===== FLASHCARDS =====
+    const cards = [
+      ['What is a constructor?', 'A special block that runs when new creates an object. Same name as the class, no return type, called automatically.'],
+      ['What are the 5 rules of constructors?', '1) Same name as class  2) No return type  3) Auto-called on new  4) Initialises the object  5) Can be overloaded.'],
+      ['What is a default constructor?', 'A no-arg constructor the compiler provides for free — but only if you write zero constructors yourself.'],
+      ['What happens if you write any constructor?', 'The compiler-provided default constructor disappears. You must write an explicit no-arg constructor if you still need one.'],
+      ['What does the this keyword refer to?', 'The current object. Used to disambiguate when parameter names shadow instance variable names: this.name = name;'],
+      ['What is constructor chaining?', 'One constructor calling another using this(args). The this() call must be the FIRST statement in the constructor body.'],
+      ['What is constructor overloading?', 'Multiple constructors in the same class with different parameter lists. The compiler picks the right one based on the arguments.'],
+      ['What happens in memory on new Student()?', 'Space is allocated on the heap for the object. A reference to that space is stored on the stack. If the heap is full → OutOfMemoryError.'],
+      ['Can you call a constructor manually?', 'No. Constructors can only be invoked via the new keyword. Student(— —); on its own is a compile error.'],
+      ['What is the execution order in a chain?', 'Deepest constructor runs first (the one that actually assigns fields). Then control returns back up the chain.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard');
+    const fcFront = document.getElementById('fc-front');
+    const fcBack = document.getElementById('fc-back');
+    const fcPos = document.getElementById('fc-pos');
+    function showCard() { fcFront.textContent = cards[ci][0]; fcBack.textContent = cards[ci][1]; fcPos.textContent = `${ci+1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // ===== QUIZ =====
+    const quizData = [
+      { q: 'What happens if you add void before a constructor name?', opts: ['Compile error', 'It becomes a regular method', 'It still works as a constructor', 'Runtime error'], ans: 1, why: 'Adding void (or any return type) makes Java treat it as a regular method, not a constructor. It compiles but won\'t run on new.' },
+      { q: 'If Student has only Student(String name), what does new Student() do?', opts: ['Creates object with null name', 'Calls the parameterized constructor with ""', 'Compile error', 'Runtime error'], ans: 2, why: 'Defining any constructor removes the compiler-provided default. With no matching no-arg constructor, new Student() won\'t compile.' },
+      { q: 'What must be the first statement when using this() in a constructor?', opts: ['A field assignment', 'A super() call', 'The this() call itself', 'A print statement'], ans: 2, why: 'this() must be the very first statement in the constructor body. No code can come before it.' },
+      { q: 'In the chaining example, which constructor actually assigns fields?', opts: ['The no-arg constructor', 'The 2-param constructor', 'The 4-param (all-args) constructor', 'All of them'], ans: 2, why: 'Only the most specific constructor (all-args: name, age, rollNumber, college) does the actual this.name = name assignments. Others delegate.' },
+      { q: 'What does this.name = name; do in a constructor?', opts: ['Assigns the parameter to itself', 'Assigns the instance field to the parameter value', 'Creates a new local variable', 'Calls the name method'], ans: 1, why: 'this.name refers to the instance variable; name (without this) refers to the constructor parameter. It resolves the shadowing.' },
+      { q: 'What exception occurs when the heap runs out of space during new?', opts: ['StackOverflowError', 'NullPointerException', 'OutOfMemoryError', 'ClassNotFoundException'], ans: 2, why: 'new allocates on the heap. If there\'s not enough heap space, the JVM throws java.lang.OutOfMemoryError: Java heap space.' },
+      { q: 'When new Student() triggers a 5-step chain, which print runs first?', opts: ['Constructor 1 (no-arg)', 'Constructor 3 (2-param)', 'Constructor 5 (all-args)', 'They run simultaneously'], ans: 2, why: 'The chain delegates deeper before executing. The all-args constructor (5th) runs its body first, then control returns up the chain.' },
+      { q: 'Is it valid to call Student("Rohit") directly without new?', opts: ['Yes, it works fine', 'Only inside main()', 'No — constructors require the new keyword', 'Only with static constructors'], ans: 2, why: 'Constructors cannot be called like methods. They can only be invoked through the new keyword: new Student("Rohit").' },
+    ];
+    const quizContainer = document.getElementById('quiz-container');
+    const quizScore = document.getElementById('quiz-score');
+    const quizReset = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+
+    function renderQuiz() {
+      answered = 0; correct = 0; quizScore.textContent = ''; quizReset.style.display = 'none';
+      quizContainer.innerHTML = quizData.map((q, qi) => `
+        <div class="quiz-card" data-qi="${qi}">
+          <h3>Q${qi+1}. ${q.q}</h3>
+          <div class="options">${q.opts.map((o, oi) => `<button type="button" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}</div>
+        </div>`).join('');
+      quizContainer.querySelectorAll('.options button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.quiz-card');
+          if (card.classList.contains('answered')) return;
+          card.classList.add('answered');
+          const qi = parseInt(btn.dataset.qi), oi = parseInt(btn.dataset.oi);
+          const q = quizData[qi];
+          btn.classList.add(oi === q.ans ? 'right' : 'wrong');
+          if (oi !== q.ans) card.querySelectorAll('.options button')[q.ans].classList.add('right');
+          const why = document.createElement('p'); why.className = 'why'; why.textContent = q.why; card.querySelector('.options').after(why);
+          answered++; if (oi === q.ans) correct++;
+          if (answered === quizData.length) { quizScore.textContent = `${correct} / ${quizData.length} correct`; quizReset.style.display = ''; }
+        });
+      });
+    }
+    renderQuiz();
+    quizReset.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
