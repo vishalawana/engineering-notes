@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Interview Prep · Engineering Notes</title>
+  <title>Prep Hub · Engineering Notes</title>
   <link rel="stylesheet" href="../../assets/css/site.css">
   <style>
     .interview-page{max-width:1100px}
@@ -74,6 +74,12 @@
     .ip-empty{padding:56px 20px;text-align:center;border:1px dashed var(--line);border-radius:14px}
     .ip-empty h3{margin:0;color:var(--muted);font-size:1.1rem}
     .ip-empty p{margin:7px 0 0;color:var(--muted);font-size:.88rem}
+    .ip-qnum{display:inline-flex;align-items:center;justify-content:center;min-width:28px;padding:1px 7px;border-radius:6px;background:var(--accent);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.02em;margin-right:4px;vertical-align:middle}
+    .ip-src-banner{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1.5px solid var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));margin-bottom:10px}
+    .ip-src-banner strong{font-size:1rem;color:var(--ink)}
+    .ip-src-banner span{color:var(--muted);font-size:.85rem}
+    .ip-src-clear{margin-left:auto;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font:600 .78rem/1 inherit;cursor:pointer}
+    .ip-src-clear:hover{border-color:var(--accent);color:var(--accent)}
     @media(max-width:700px){
       .ip-hero{flex-direction:column;align-items:flex-start}
       .ip-stats{flex-direction:column}
@@ -88,8 +94,8 @@
   <header class="ip-hero">
     <div>
       <p class="eyebrow"><a class="back-link" href="../../trackers/index.html">← Tracker</a> · Interview Prep</p>
-      <h1>Java Interview<br><em>Prep Hub</em></h1>
-      <p class="summary">110+ Q&amp;A cards across 10 topics — JVM internals, OOP, Collections, Java 8+, Concurrency, Spring Boot, JPA, Microservices, DSA, and Programs. Click any card to reveal the full answer.</p>
+      <h1>Interview<br><em>Prep Hub</em></h1>
+      <p class="summary">265+ Q&amp;A cards across 10 topics — Fundamentals, OOP, Collections, Modern Features, Concurrency, Frameworks, Data Layer, Architecture, DSA, and Programs. Click any card to reveal the full answer.</p>
     </div>
     <a class="secondary-button" href="../../trackers/index.html" style="white-space:nowrap">Back to tracker →</a>
   </header>
@@ -1103,10 +1109,418 @@ code:'public static int secondLargest(int[] arr) {\n    int first = Integer.MIN_
 q:'Find duplicate elements in an array.',
 a:'',
 code:'// HashSet approach — O(n) time, O(n) space\npublic static List<Integer> findDuplicates(int[] arr) {\n    Set<Integer> seen = new HashSet<>();\n    List<Integer> dups = new ArrayList<>();\n    for (int n : arr) if (!seen.add(n)) dups.add(n);\n    return dups;\n}\n\n// In-place for arrays with values 1..n — O(1) extra space\npublic static List<Integer> findDuplicatesInPlace(int[] nums) {\n    List<Integer> res = new ArrayList<>();\n    for (int n : nums) {\n        int idx = Math.abs(n) - 1;\n        if (nums[idx] < 0) res.add(Math.abs(n));\n        else nums[idx] = -nums[idx];\n    }\n    return res;\n}'}
+,
+
+// ===== NEW: JAVA FUNDAMENTALS (from PDFs 2 & 6) =====
+{id:192,cat:'fundamentals',topic:'Annotations',diff:'intermediate',
+q:'What are annotations in Java? How does reflection work with them?',
+a:'<p><strong>Annotations</strong> are metadata markers that provide information to the compiler, runtime, or frameworks. They don\'t change program logic by themselves.</p><p><strong>Built-in annotations:</strong></p><ul><li><code>@Override</code> — compile-time check that method overrides parent</li><li><code>@Deprecated</code> — marks element as deprecated</li><li><code>@SuppressWarnings</code> — suppresses compiler warnings</li><li><code>@FunctionalInterface</code> — ensures exactly one abstract method</li></ul><p><strong>Custom annotations</strong> use <code>@interface</code>. <strong>Retention policies:</strong></p><ul><li><code>SOURCE</code> — discarded by compiler (e.g., @Override)</li><li><code>CLASS</code> — in .class file but not at runtime</li><li><code>RUNTIME</code> — available via reflection at runtime</li></ul><p><strong>Reflection</strong> allows inspecting classes, methods, fields at runtime. Frameworks like Spring use reflection to scan for annotations, create proxies, and inject dependencies.</p>',
+code:'@Retention(RetentionPolicy.RUNTIME)\n@Target(ElementType.METHOD)\npublic @interface LogExecution {\n    String value() default "";\n}\n\n// Reading annotation via reflection\nMethod m = MyClass.class.getMethod("doWork");\nif (m.isAnnotationPresent(LogExecution.class)) {\n    LogExecution ann = m.getAnnotation(LogExecution.class);\n    System.out.println(ann.value());\n}'},
+
+{id:193,cat:'fundamentals',topic:'Serialization',diff:'intermediate',
+q:'What is serialization in Java? What are the risks?',
+a:'<p><strong>Serialization</strong> converts an object into a byte stream (for storage or network transfer). <strong>Deserialization</strong> reconstructs the object from bytes.</p><p><strong>How:</strong> Implement <code>java.io.Serializable</code> (marker interface). Use ObjectOutputStream to write, ObjectInputStream to read.</p><p><strong>serialVersionUID:</strong> A version identifier. If not explicitly declared, JVM generates one based on class structure. If the class changes and UIDs don\'t match, deserialization throws <code>InvalidClassException</code>. Always declare it explicitly.</p><p><strong>Risks:</strong></p><ul><li>Security — deserialization of untrusted data can execute arbitrary code (gadget chains)</li><li>Fragility — class changes break compatibility</li><li><code>transient</code> fields are skipped (not serialized)</li><li>Static fields are not serialized (they belong to the class, not the instance)</li></ul><p><strong>Modern alternative:</strong> Use JSON (Jackson/Gson) instead of Java serialization for data exchange.</p>',
+code:'public class User implements Serializable {\n    private static final long serialVersionUID = 1L;\n    private String name;\n    private transient String password; // not serialized\n}'},
+
+{id:194,cat:'fundamentals',topic:'Data Types',diff:'basic',
+q:'What are Java data types? Primitives vs reference types?',
+a:'<table><tr><th>Primitive</th><th>Size</th><th>Default</th><th>Wrapper</th></tr><tr><td>byte</td><td>1 byte</td><td>0</td><td>Byte</td></tr><tr><td>short</td><td>2 bytes</td><td>0</td><td>Short</td></tr><tr><td>int</td><td>4 bytes</td><td>0</td><td>Integer</td></tr><tr><td>long</td><td>8 bytes</td><td>0L</td><td>Long</td></tr><tr><td>float</td><td>4 bytes</td><td>0.0f</td><td>Float</td></tr><tr><td>double</td><td>8 bytes</td><td>0.0d</td><td>Double</td></tr><tr><td>char</td><td>2 bytes</td><td>\\u0000</td><td>Character</td></tr><tr><td>boolean</td><td>~1 bit</td><td>false</td><td>Boolean</td></tr></table><p><strong>Primitives</strong> store values directly on the stack. <strong>Reference types</strong> (objects, arrays, Strings) store a reference (pointer) on the stack that points to the object on the heap.</p><p>Primitives cannot be null; wrapper classes can be null.</p>',
+code:null},
+
+{id:195,cat:'fundamentals',topic:'Keywords',diff:'basic',
+q:'What is the difference between final, finally, and finalize?',
+a:'<table><tr><th>Keyword</th><th>Purpose</th><th>Used with</th></tr><tr><td><strong>final</strong></td><td>Prevents modification: variable can\'t be reassigned, method can\'t be overridden, class can\'t be extended</td><td>Variables, methods, classes</td></tr><tr><td><strong>finally</strong></td><td>Block that always executes after try/catch, regardless of exception. Used for cleanup (closing resources).</td><td>try-catch blocks</td></tr><tr><td><strong>finalize()</strong></td><td>Method called by GC before reclaiming an object. <strong>Deprecated since Java 9</strong> — unreliable, can cause performance issues and memory leaks.</td><td>Object method (deprecated)</td></tr></table><p><strong>Modern cleanup:</strong> Use try-with-resources instead of finalize(). Use <code>Cleaner</code> (Java 9+) for rare native resource cleanup needs.</p>',
+code:null},
+
+// ===== NEW: OOP (from PDFs 3 & 6) =====
+{id:196,cat:'oops',topic:'Casting',diff:'intermediate',
+q:'What is upcasting and downcasting in Java?',
+a:'<p><strong>Upcasting</strong> (widening): casting a subclass reference to a superclass type. Always safe, implicit — you lose access to subclass-specific methods but gain polymorphism.</p><p><strong>Downcasting</strong> (narrowing): casting a superclass reference back to a subclass type. Must be explicit and can throw <code>ClassCastException</code> if the actual object is not that subclass.</p><p>Always check with <code>instanceof</code> before downcasting.</p>',
+code:'class Animal { void eat() {} }\nclass Dog extends Animal { void bark() {} }\n\n// Upcasting — implicit, always safe\nAnimal a = new Dog(); // Dog → Animal\na.eat();  // OK\n// a.bark(); // compile error — Animal has no bark()\n\n// Downcasting — explicit, can fail\nif (a instanceof Dog) {\n    Dog d = (Dog) a;  // safe — a is actually a Dog\n    d.bark();         // OK\n}\n\nAnimal a2 = new Animal();\n// Dog d2 = (Dog) a2; // ClassCastException at runtime!'},
+
+{id:197,cat:'oops',topic:'instanceof',diff:'basic',
+q:'What is the instanceof operator? When should you use it?',
+a:'<p><code>instanceof</code> checks if an object is an instance of a specific class or interface at runtime. Returns <code>true</code> or <code>false</code>. <code>null instanceof X</code> is always false.</p><p><strong>Use cases:</strong></p><ul><li>Before downcasting to avoid ClassCastException</li><li>Polymorphic dispatch when visitor pattern isn\'t practical</li></ul><p><strong>Java 16+ Pattern Matching:</strong> Combines instanceof check with variable declaration — eliminates the separate cast.</p>',
+code:'// Traditional\nif (shape instanceof Circle) {\n    Circle c = (Circle) shape;\n    System.out.println(c.getRadius());\n}\n\n// Java 16+ Pattern Matching — no cast needed\nif (shape instanceof Circle c) {\n    System.out.println(c.getRadius()); // c is already a Circle\n}\n\n// Java 21 — switch pattern matching\nString desc = switch (shape) {\n    case Circle c   -> "Circle r=" + c.getRadius();\n    case Square s   -> "Square s=" + s.getSide();\n    default         -> "Unknown";\n};'},
+
+// ===== NEW: COLLECTIONS (from PDF 2) =====
+{id:198,cat:'collections',topic:'Immutable',diff:'intermediate',
+q:'Immutable collections (List.of, List.copyOf) vs Collections.unmodifiableList — what is the difference?',
+a:'<table><tr><th></th><th>List.of() / List.copyOf()</th><th>Collections.unmodifiableList()</th></tr><tr><td>Added in</td><td>Java 9+</td><td>Java 2</td></tr><tr><td>Null elements</td><td>Not allowed (throws NPE)</td><td>Allowed</td></tr><tr><td>Backed by original?</td><td>No — independent copy</td><td>Yes — a view over the original list</td></tr><tr><td>Mutations via original</td><td>Impossible</td><td>Yes — changes to original are visible!</td></tr><tr><td>Structural modification</td><td>Throws UnsupportedOperationException</td><td>Throws UnsupportedOperationException</td></tr></table><p><strong>Key gotcha:</strong> unmodifiableList is NOT truly immutable — it\'s just unmodifiable via that reference. The backing list can still be mutated, and those changes leak through.</p>',
+code:'List<String> original = new ArrayList<>(List.of("a","b"));\n\n// Truly immutable — independent copy\nList<String> immutable = List.copyOf(original);\noriginal.add("c");\n// immutable is still ["a","b"]\n\n// Unmodifiable VIEW — still linked to original\nList<String> view = Collections.unmodifiableList(original);\n// view now shows ["a","b","c"] because original changed!'},
+
+// ===== NEW: JAVA 8+ (from PDF 2) =====
+{id:199,cat:'java8',topic:'Pattern Matching',diff:'intermediate',
+q:'What is pattern matching in Java? (instanceof Java 16, switch Java 21)',
+a:'<p><strong>Pattern matching</strong> eliminates boilerplate casts and switches by combining type checking with variable binding.</p><p><strong>instanceof pattern (Java 16):</strong> <code>if (obj instanceof String s)</code> — checks type AND binds the cast variable in one step.</p><p><strong>Switch pattern (Java 21):</strong> switch can match on types, null, and guarded patterns. Combined with sealed classes, the compiler ensures exhaustiveness.</p>',
+code:'// Before Java 16\nif (obj instanceof String) {\n    String s = (String) obj;\n    System.out.println(s.length());\n}\n\n// Java 16+ — pattern variable\nif (obj instanceof String s) {\n    System.out.println(s.length()); // s is already String\n}\n\n// Java 21 — switch patterns\nsealed interface Shape permits Circle, Rectangle {}\nrecord Circle(double r) implements Shape {}\nrecord Rectangle(double w, double h) implements Shape {}\n\ndouble area = switch (shape) {\n    case Circle c    -> Math.PI * c.r() * c.r();\n    case Rectangle r -> r.w() * r.h();\n    // exhaustive — no default needed with sealed types\n};'},
+
+// ===== NEW: CONCURRENCY (from PDF 2) =====
+{id:200,cat:'concurrency',topic:'Race Condition',diff:'intermediate',
+q:'What is a race condition? How do you detect and prevent them?',
+a:'<p>A <strong>race condition</strong> occurs when the correctness of a program depends on the relative timing of two or more threads accessing shared mutable state. The result is non-deterministic.</p><p><strong>Classic example:</strong> Two threads incrementing a shared counter. Read → compute → write interleave can lose updates.</p><p><strong>Detection:</strong></p><ul><li>Stress testing with many threads</li><li>Thread sanitizers (TSan for native code)</li><li>Static analysis tools (FindBugs, SpotBugs)</li><li>Code review for unprotected shared mutable state</li></ul><p><strong>Prevention:</strong></p><ul><li>Use <code>synchronized</code> or Lock around shared state</li><li>Use Atomic classes (AtomicInteger, AtomicReference)</li><li>Use concurrent collections (ConcurrentHashMap)</li><li>Make state immutable</li><li>Confine mutable state to a single thread (ThreadLocal)</li></ul>',
+code:'// Race condition\nint count = 0;\n// Thread A: count++; // read 0, write 1\n// Thread B: count++; // read 0, write 1 — lost update!\n\n// Fix 1: AtomicInteger\nAtomicInteger safeCount = new AtomicInteger(0);\nsafeCount.incrementAndGet(); // thread-safe CAS\n\n// Fix 2: synchronized\nsynchronized(lock) { count++; }'},
+
+{id:201,cat:'concurrency',topic:'Debugging',diff:'advanced',
+q:'How do you investigate high memory usage in a Java application?',
+a:'<p><strong>Step 1: Identify the problem</strong></p><ul><li>Monitor with JMX/Actuator: heap usage, GC frequency, GC pause times</li><li>Check if OOM errors are occurring</li></ul><p><strong>Step 2: Capture data</strong></p><ul><li><code>jmap -dump:format=b,file=heap.hprof &lt;pid&gt;</code> — take a heap dump</li><li><code>-XX:+HeapDumpOnOutOfMemoryError</code> — auto-dump on OOM</li><li>JVisualVM or JConsole for live monitoring</li></ul><p><strong>Step 3: Analyze</strong></p><ul><li>Open heap dump in Eclipse MAT (Memory Analyzer Tool)</li><li>Look for: Dominator Tree (largest objects), Leak Suspects report, Histogram (object counts by class)</li></ul><p><strong>Common causes:</strong></p><ul><li>Unbounded caches or collections</li><li>Leaked listeners/callbacks never deregistered</li><li>Large session state in web apps</li><li>ClassLoader leaks (many redeployments)</li><li>ThreadLocal not cleaned up in thread pools</li></ul>',
+code:null},
+
+{id:202,cat:'concurrency',topic:'Debugging',diff:'advanced',
+q:'How do you investigate high CPU usage in a Java application?',
+a:'<p><strong>Step 1:</strong> Identify the JVM process: <code>top</code> or <code>htop</code> → find PID with high CPU.</p><p><strong>Step 2:</strong> Find the hot thread: <code>top -Hp &lt;pid&gt;</code> (Linux) → find thread ID consuming CPU. Convert to hex.</p><p><strong>Step 3:</strong> Take a thread dump: <code>jstack &lt;pid&gt;</code> → search for the hex thread ID (nid=0x...).</p><p><strong>Step 4:</strong> Analyze what the thread is doing:</p><ul><li><strong>RUNNABLE in your code</strong> — infinite loop, expensive computation, busy-wait</li><li><strong>RUNNABLE in GC</strong> — GC thrashing (heap too small, too many allocations)</li><li><strong>Many BLOCKED threads</strong> — lock contention</li></ul><p><strong>Tools:</strong> async-profiler (CPU flame graphs), JFR (Java Flight Recorder), VisualVM, Arthas.</p><p><strong>Quick check:</strong> Take 3-5 thread dumps 2 seconds apart. If the same thread is at the same stack trace, that\'s your hotspot.</p>',
+code:null},
+
+{id:203,cat:'concurrency',topic:'Backpressure',diff:'advanced',
+q:'What is backpressure in async/reactive systems?',
+a:'<p><strong>Backpressure</strong> is a mechanism for a consumer to signal a producer to slow down when the consumer can\'t keep up with the rate of incoming data.</p><p><strong>Without backpressure:</strong> producer overwhelms consumer → buffers grow unbounded → OOM.</p><p><strong>Strategies:</strong></p><ul><li><strong>Buffering</strong> — bounded buffer, block producer when full (BlockingQueue)</li><li><strong>Dropping</strong> — discard new or old messages when buffer is full</li><li><strong>Reactive pull</strong> — consumer requests N items at a time (Reactive Streams: Subscription.request(n))</li><li><strong>Rate limiting</strong> — slow down the producer to match consumer speed</li></ul><p><strong>In Java:</strong> Reactive Streams spec (java.util.concurrent.Flow in Java 9+), Project Reactor (Flux/Mono), RxJava all implement backpressure natively. Kafka uses consumer polling as a natural backpressure mechanism.</p>',
+code:null},
+
+{id:204,cat:'concurrency',topic:'Performance',diff:'advanced',
+q:'What is false sharing in multi-threaded code?',
+a:'<p><strong>False sharing</strong> occurs when two threads modify independent variables that happen to reside on the same CPU cache line (typically 64 bytes). Each write invalidates the cache line for the other thread, causing excessive cache coherence traffic — even though the variables are logically independent.</p><p><strong>Symptoms:</strong> Performance degrades with more threads, despite no actual data sharing.</p><p><strong>Solution:</strong> Pad variables so they occupy separate cache lines. Java provides <code>@Contended</code> (since Java 8) to auto-pad fields — requires JVM flag <code>-XX:-RestrictContended</code>.</p>',
+code:'// False sharing — x and y on same cache line\nclass Shared {\n    volatile long x; // Thread A writes\n    volatile long y; // Thread B writes — invalidates A\'s cache\n}\n\n// Fix with @Contended padding\nimport jdk.internal.misc.Contended;\nclass Padded {\n    @Contended volatile long x;\n    @Contended volatile long y; // separate cache lines\n}'},
+
+{id:205,cat:'concurrency',topic:'Thread',diff:'basic',
+q:'What is the difference between a process and a thread?',
+a:'<table><tr><th></th><th>Process</th><th>Thread</th></tr><tr><td>Memory</td><td>Own address space (isolated)</td><td>Shared memory within the process</td></tr><tr><td>Creation cost</td><td>Expensive</td><td>Lightweight</td></tr><tr><td>Communication</td><td>IPC (pipes, sockets, shared memory)</td><td>Direct — shared heap, objects</td></tr><tr><td>Crash impact</td><td>One process crash doesn\'t affect others</td><td>One thread crash can bring down the process</td></tr><tr><td>Context switch</td><td>Expensive (full address space swap)</td><td>Cheaper (shared address space)</td></tr></table><p>A Java application runs as a single process. The JVM creates multiple threads: main thread, GC threads, JIT compiler thread, finalizer thread, plus your application threads.</p>',
+code:null},
+
+{id:206,cat:'concurrency',topic:'Thread Basics',diff:'basic',
+q:'What is the difference between start() and run() in Thread?',
+a:'<p><strong>start()</strong> creates a new OS thread and invokes <code>run()</code> on that new thread. This is the correct way to launch a thread.</p><p><strong>run()</strong> is just a normal method call — it executes on the <em>current</em> thread. No new thread is created.</p>',
+code:'Thread t = new Thread(() -> System.out.println(Thread.currentThread().getName()));\n\nt.run();   // prints "main" — runs on caller\'s thread!\nt.start(); // prints "Thread-0" — runs on a NEW thread\n\n// start() can only be called once per Thread object\n// Calling start() again throws IllegalThreadStateException'},
+
+// ===== NEW: SPRING BOOT (from PDF 2) =====
+{id:207,cat:'spring',topic:'Circular Dependency',diff:'intermediate',
+q:'What is a circular dependency in Spring? How do you fix it?',
+a:'<p>A circular dependency occurs when Bean A depends on Bean B, and Bean B depends on Bean A — Spring can\'t determine which to create first.</p><p><strong>Spring Boot 2.6+</strong> throws an error at startup by default.</p><p><strong>Fixes (best to worst):</strong></p><ol><li><strong>Redesign</strong> — extract shared logic into a third bean. This is the best fix.</li><li><strong>Use an interface</strong> — depend on an abstraction, inject lazily</li><li><strong>@Lazy on one dependency</strong> — creates a proxy that resolves the bean later</li><li><strong>Setter injection</strong> instead of constructor injection — allows partial initialization</li><li><strong>@PostConstruct</strong> — wire the dependency manually after construction</li></ol><p>Circular dependencies are almost always a design smell — they indicate high coupling.</p>',
+code:'// Quick fix with @Lazy\n@Service\npublic class ServiceA {\n    private final ServiceB serviceB;\n    public ServiceA(@Lazy ServiceB serviceB) {\n        this.serviceB = serviceB;\n    }\n}\n\n// Better fix: extract shared logic\n@Service\npublic class SharedLogic { /* common code */ }\n// ServiceA and ServiceB both depend on SharedLogic instead of each other'},
+
+{id:208,cat:'spring',topic:'Config',diff:'basic',
+q:'What is the difference between @Value and @ConfigurationProperties?',
+a:'<table><tr><th></th><th>@Value</th><th>@ConfigurationProperties</th></tr><tr><td>Granularity</td><td>Single property at a time</td><td>Binds a whole prefix group to a class</td></tr><tr><td>Type safety</td><td>Weak — raw strings, manual type conversion</td><td>Strong — typed fields, IDE autocomplete</td></tr><tr><td>Validation</td><td>Manual</td><td>@Validated with JSR-303 annotations</td></tr><tr><td>SpEL support</td><td>Yes (<code>#{}</code>)</td><td>No</td></tr><tr><td>Relaxed binding</td><td>No</td><td>Yes (kebab-case, camelCase, UPPER_CASE all match)</td></tr></table><p><strong>Rule of thumb:</strong> Use @Value for simple, isolated properties. Use @ConfigurationProperties for structured groups of related settings.</p>',
+code:'// @Value — simple, one at a time\n@Value("${app.timeout:30}")\nprivate int timeout;\n\n// @ConfigurationProperties — structured, type-safe\n@ConfigurationProperties(prefix = "app.mail")\n@Validated\npublic class MailProperties {\n    @NotBlank private String host;\n    private int port = 587;\n    @DurationUnit(ChronoUnit.SECONDS)\n    private Duration timeout = Duration.ofSeconds(5);\n    // getters + setters\n}'},
+
+{id:209,cat:'spring',topic:'Security',diff:'intermediate',
+q:'What is the difference between authentication and authorization in Spring Security?',
+a:'<table><tr><th></th><th>Authentication</th><th>Authorization</th></tr><tr><td>Question</td><td>"Who are you?"</td><td>"Are you allowed to do this?"</td></tr><tr><td>When</td><td>First — verify identity</td><td>Second — after identity is known</td></tr><tr><td>How</td><td>Username/password, JWT, OAuth2, SAML</td><td>Roles, permissions, @PreAuthorize</td></tr><tr><td>Spring class</td><td>AuthenticationManager, UserDetailsService</td><td>AccessDecisionManager, SecurityFilterChain</td></tr><tr><td>Failure</td><td>401 Unauthorized</td><td>403 Forbidden</td></tr></table><p><strong>Spring Security filter chain:</strong> Request → Authentication filter (validate credentials, build SecurityContext) → Authorization filter (check roles/permissions) → Controller.</p>',
+code:'@Configuration\n@EnableMethodSecurity\npublic class SecurityConfig {\n    @Bean\n    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        return http\n            .authorizeHttpRequests(auth -> auth\n                .requestMatchers("/public/**").permitAll()      // no auth needed\n                .requestMatchers("/admin/**").hasRole("ADMIN")  // authorization\n                .anyRequest().authenticated())                  // authentication\n            .httpBasic(Customizer.withDefaults())\n            .build();\n    }\n}'},
+
+{id:210,cat:'spring',topic:'Security',diff:'intermediate',
+q:'What is CSRF? How does Spring Security handle it?',
+a:'<p><strong>CSRF (Cross-Site Request Forgery):</strong> An attack where a malicious site tricks a user\'s browser into making a request to your app using the user\'s existing session cookies — without their knowledge.</p><p><strong>Example:</strong> User is logged into bank.com. Malicious page has <code>&lt;img src="bank.com/transfer?to=attacker&amount=1000"&gt;</code> — browser sends the bank\'s session cookie automatically.</p><p><strong>Spring Security protection:</strong></p><ul><li>Generates a unique CSRF token per session</li><li>Requires the token in every state-changing request (POST, PUT, DELETE)</li><li>Token is embedded in forms as a hidden field or sent as a header (X-XSRF-TOKEN)</li></ul><p><strong>When to disable:</strong> For stateless REST APIs using JWT (no cookies = no CSRF risk). Keep enabled for session-based web apps.</p>',
+code:'// Disable CSRF for stateless REST API\nhttp.csrf(csrf -> csrf.disable());\n\n// For SPAs: use cookie-based token\nhttp.csrf(csrf -> csrf\n    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()));'},
+
+{id:211,cat:'spring',topic:'Shutdown',diff:'intermediate',
+q:'How does graceful shutdown work in Spring Boot?',
+a:'<p>Graceful shutdown lets the server finish processing in-flight requests before stopping, instead of abruptly killing connections.</p><p><strong>Enable in Spring Boot 2.3+:</strong></p><ul><li><code>server.shutdown=graceful</code> in application.properties</li><li><code>spring.lifecycle.timeout-per-shutdown-phase=30s</code> — max wait time</li></ul><p><strong>What happens on shutdown signal (SIGTERM):</strong></p><ol><li>Server stops accepting NEW requests (returns 503)</li><li>Waits for in-flight requests to complete (up to timeout)</li><li>Spring fires ContextClosedEvent</li><li><code>@PreDestroy</code> methods run</li><li>Thread pools shut down</li><li>Connections close</li></ol><p><strong>Kubernetes:</strong> Send SIGTERM, K8s waits <code>terminationGracePeriodSeconds</code>, then sends SIGKILL. Set the Spring timeout shorter than K8s timeout.</p>',
+code:null},
+
+// ===== NEW: JPA (from PDF 2) =====
+{id:212,cat:'jpa',topic:'Dirty Checking',diff:'intermediate',
+q:'What is JPA dirty checking? How do automatic updates work?',
+a:'<p><strong>Dirty checking</strong> is JPA\'s automatic change detection. When an entity is <strong>managed</strong> (attached to the persistence context), JPA takes a snapshot of its state. At flush time (transaction commit), JPA compares the current state with the snapshot and automatically generates UPDATE SQL for any changed fields.</p><p><strong>You don\'t need to call save() explicitly</strong> for managed entities — just modify the fields within a @Transactional method and JPA handles the rest.</p><p><strong>Performance impact:</strong> Every managed entity is compared field-by-field. With many entities, this can be slow. Mitigate with:</p><ul><li>Load only needed entities</li><li>Use DTO projections for read-only queries</li><li>Use <code>@ReadOnly</code> transactions to skip dirty checking</li></ul>',
+code:'@Transactional\npublic void updateUserName(Long id, String newName) {\n    User user = entityManager.find(User.class, id); // managed entity\n    user.setName(newName); // dirty checking detects change\n    // No explicit save/update needed!\n    // JPA auto-generates: UPDATE users SET name=? WHERE id=?\n}'},
+
+{id:213,cat:'jpa',topic:'Isolation',diff:'advanced',
+q:'What are the SQL transaction isolation levels?',
+a:'<table><tr><th>Level</th><th>Dirty Read</th><th>Non-Repeatable Read</th><th>Phantom Read</th></tr><tr><td><strong>READ_UNCOMMITTED</strong></td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td><strong>READ_COMMITTED</strong></td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td><strong>REPEATABLE_READ</strong></td><td>No</td><td>No</td><td>Yes</td></tr><tr><td><strong>SERIALIZABLE</strong></td><td>No</td><td>No</td><td>No</td></tr></table><p><strong>Definitions:</strong></p><ul><li><strong>Dirty read</strong> — reading uncommitted data from another transaction</li><li><strong>Non-repeatable read</strong> — same query returns different data because another transaction committed an update</li><li><strong>Phantom read</strong> — same query returns extra/fewer rows because another transaction inserted/deleted rows</li></ul><p><strong>Defaults:</strong> PostgreSQL = READ_COMMITTED, MySQL InnoDB = REPEATABLE_READ. Higher isolation = more locking = less concurrency.</p>',
+code:'@Transactional(isolation = Isolation.REPEATABLE_READ)\npublic void transferMoney(Long from, Long to, BigDecimal amount) {\n    // Both reads see a consistent snapshot\n    Account sender = repo.findById(from).orElseThrow();\n    Account receiver = repo.findById(to).orElseThrow();\n    sender.debit(amount);\n    receiver.credit(amount);\n}'},
+
+{id:214,cat:'jpa',topic:'Connection Pool',diff:'advanced',
+q:'What causes connection pool exhaustion? How do you debug it?',
+a:'<p><strong>Connection pool exhaustion</strong> happens when all connections in the pool are in use and new requests block waiting. Eventually, <code>connectionTimeout</code> expires → <code>SQLTransientConnectionException</code>.</p><p><strong>Causes:</strong></p><ul><li>Slow queries hold connections too long</li><li>Missing <code>@Transactional</code> → connection borrowed but never returned properly</li><li>N+1 queries inside a transaction</li><li>Long-running tasks mixed with DB operations</li><li>Pool too small for the workload</li><li>Connection leaks — connection borrowed but not returned (missing close/try-with-resources)</li></ul><p><strong>Debugging:</strong></p><ul><li>HikariCP: set <code>leakDetectionThreshold=10000</code> (ms) — logs stack trace of connections held too long</li><li>Monitor <code>hikaricp.connections.active</code> metric</li><li>Check slow query log</li><li>Thread dump when stuck — look for threads waiting on HikariPool.getConnection()</li></ul>',
+code:'# application.properties\nspring.datasource.hikari.maximum-pool-size=20\nspring.datasource.hikari.connection-timeout=30000\nspring.datasource.hikari.leak-detection-threshold=10000'},
+
+// ===== NEW: MICROSERVICES (from PDF 2) =====
+{id:215,cat:'microservices',topic:'Observability',diff:'intermediate',
+q:'What are the three pillars of observability?',
+a:'<p>Observability is the ability to understand a system\'s internal state from its external outputs.</p><p><strong>Three pillars:</strong></p><ul><li><strong>Metrics</strong> — numeric measurements over time: request rate, error rate, latency (p50/p95/p99), CPU, memory. Tools: Prometheus, Micrometer, CloudWatch. Good for dashboards and alerts.</li><li><strong>Logs</strong> — structured event records. Include correlation/trace IDs for cross-service linking. Tools: ELK Stack (Elasticsearch + Logstash + Kibana), Loki, Splunk. Good for debugging specific events.</li><li><strong>Traces</strong> — end-to-end path of a request across services with timing for each span. Tools: OpenTelemetry, Jaeger, Zipkin. Good for understanding latency and dependency chains.</li></ul><p><strong>Golden signals (Google SRE):</strong> Latency, Traffic, Errors, Saturation.</p>',
+code:null},
+
+{id:216,cat:'microservices',topic:'Idempotency',diff:'intermediate',
+q:'What is API idempotency? How do you implement it?',
+a:'<p>An operation is <strong>idempotent</strong> if calling it multiple times produces the same result as calling it once. Critical for safe retries in distributed systems.</p><table><tr><th>Method</th><th>Idempotent?</th></tr><tr><td>GET, HEAD, OPTIONS</td><td>Yes (by definition)</td></tr><tr><td>PUT, DELETE</td><td>Yes (same state after repeated calls)</td></tr><tr><td>POST</td><td>No (creates new resource each time)</td></tr></table><p><strong>Making POST idempotent:</strong></p><ol><li>Client sends a unique <strong>Idempotency-Key</strong> header with each request</li><li>Server checks if key was already processed (lookup in DB/cache)</li><li>If yes → return cached response without re-executing</li><li>If no → process, store result keyed by Idempotency-Key, return response</li></ol><p>Stripe, PayPal, and most payment APIs use this pattern.</p>',
+code:'@PostMapping("/payments")\npublic ResponseEntity<Payment> createPayment(\n        @RequestHeader("Idempotency-Key") String key,\n        @RequestBody PaymentRequest req) {\n    return idempotencyService.executeIdempotent(key, () -> {\n        Payment p = paymentService.process(req);\n        return ResponseEntity.status(HttpStatus.CREATED).body(p);\n    });\n}'},
+
+{id:217,cat:'microservices',topic:'Reliability',diff:'advanced',
+q:'Why can naive retries make outages worse (retry storms)?',
+a:'<p>When a downstream service is overloaded, retries amplify the load:</p><ul><li>Service returns errors because it\'s overloaded</li><li>All callers retry simultaneously</li><li>Load doubles or triples on the struggling service</li><li>Service collapses completely → cascading failure</li></ul><p><strong>Prevention:</strong></p><ul><li><strong>Exponential backoff</strong> — wait 1s, 2s, 4s, 8s between retries</li><li><strong>Jitter</strong> — add random delay so callers don\'t retry in sync</li><li><strong>Max retries</strong> — cap at 2-3 attempts</li><li><strong>Circuit breaker</strong> — stop retrying after threshold failures</li><li><strong>Only retry idempotent operations</strong></li><li><strong>Only retry on transient errors</strong> (503, timeout) — never on 400, 401, 404</li></ul>',
+code:'// Resilience4j retry with backoff + jitter\nRetryConfig config = RetryConfig.custom()\n    .maxAttempts(3)\n    .waitDuration(Duration.ofMillis(500))\n    .intervalFunction(IntervalFunction.ofExponentialRandomBackoff(\n        500, 2.0, 0.5)) // base, multiplier, randomization factor\n    .retryOnResult(r -> ((Response)r).status() == 503)\n    .build();'},
+
+{id:218,cat:'microservices',topic:'Messaging',diff:'intermediate',
+q:'How does Kafka guarantee message ordering?',
+a:'<p><strong>Kafka guarantees order only within a single partition.</strong> Messages with the same key always go to the same partition (key → hash → partition), so they are consumed in order.</p><p><strong>What breaks ordering:</strong></p><ul><li>Multiple partitions with no key — round-robin assignment, no order guarantee</li><li>Consumer group rebalance — temporarily, a partition may be reassigned</li><li>Producer retries with <code>max.in.flight.requests.per.connection > 1</code> and no idempotent producer → out-of-order on retry</li></ul><p><strong>Best practices for ordering:</strong></p><ul><li>Use a meaningful key (e.g., orderId, userId) to co-locate related events</li><li>Enable idempotent producer (<code>enable.idempotence=true</code>)</li><li>Keep <code>max.in.flight.requests.per.connection=5</code> (safe with idempotence)</li><li>Accept that strict global ordering requires a single partition (limits throughput)</li></ul>',
+code:null},
+
+{id:219,cat:'microservices',topic:'Consistency',diff:'intermediate',
+q:'What is eventual consistency? What strategies handle it?',
+a:'<p><strong>Eventual consistency:</strong> After a write, different nodes/services may temporarily return stale data, but given enough time (and no new writes), all copies will converge to the same value.</p><p><strong>Contrast with strong consistency:</strong> Every read sees the latest write. Requires coordination (locks, consensus), slower.</p><p><strong>Strategies for handling eventual consistency:</strong></p><ul><li><strong>Read-your-writes</strong> — after a write, route subsequent reads to the same node or wait for replication</li><li><strong>Compensation</strong> — if data turns out wrong, apply corrective action (saga compensating transactions)</li><li><strong>Idempotent consumers</strong> — safely handle duplicate events</li><li><strong>Versioning / timestamps</strong> — resolve conflicts with last-write-wins or vector clocks</li><li><strong>UI optimistic updates</strong> — show the expected state immediately, correct if wrong</li></ul>',
+code:null},
+
+{id:220,cat:'microservices',topic:'Caching',diff:'advanced',
+q:'What is cache stampede (thundering herd)? How do you prevent it?',
+a:'<p><strong>Cache stampede:</strong> A popular cache entry expires. Hundreds of concurrent requests all miss the cache simultaneously and all hit the database to rebuild the same entry. The database gets overwhelmed.</p><p><strong>Prevention strategies:</strong></p><ul><li><strong>Locking</strong> — only one request rebuilds the cache; others wait for it. Use a distributed lock (Redis SETNX).</li><li><strong>Probabilistic early expiration</strong> — randomly refresh the cache slightly before expiry, so not all requests expire at once</li><li><strong>Background refresh</strong> — a background thread refreshes cache before expiry; requests always hit cache</li><li><strong>Cache-aside with stale-while-revalidate</strong> — serve stale data while refreshing in the background</li><li><strong>No expiry + explicit invalidation</strong> — only invalidate when data actually changes</li></ul>',
+code:null},
+
+{id:221,cat:'microservices',topic:'Rate Limiting',diff:'intermediate',
+q:'What is rate limiting? What algorithms are used?',
+a:'<p>Rate limiting controls how many requests a client can make in a time window. Protects services from abuse, ensures fair usage, prevents cascading failures.</p><table><tr><th>Algorithm</th><th>How it works</th><th>Pros/Cons</th></tr><tr><td><strong>Fixed Window</strong></td><td>Counter per time window (e.g., 100 req/min)</td><td>Simple; boundary burst problem (200 req at window boundary)</td></tr><tr><td><strong>Sliding Window Log</strong></td><td>Store timestamps of each request; count within last N seconds</td><td>Accurate; high memory</td></tr><tr><td><strong>Sliding Window Counter</strong></td><td>Weighted combo of current + previous window</td><td>Good balance of accuracy and memory</td></tr><tr><td><strong>Token Bucket</strong></td><td>Bucket fills at fixed rate; each request consumes a token</td><td>Allows bursts up to bucket size; smooth average rate</td></tr><tr><td><strong>Leaky Bucket</strong></td><td>Requests enter a queue; processed at fixed rate</td><td>Smooth output; no bursts allowed</td></tr></table><p><strong>Implementation:</strong> API Gateway level (Kong, AWS API Gateway) or in-app with Redis (atomic INCR + EXPIRE).</p>',
+code:null},
+
+{id:222,cat:'microservices',topic:'System Design',diff:'advanced',
+q:'Design an order processing service — key considerations.',
+a:'<p><strong>Requirements:</strong> Accept orders, validate inventory, process payment, fulfill order, send notifications.</p><p><strong>Key architectural decisions:</strong></p><ul><li><strong>Saga pattern</strong> for distributed transaction: Create Order → Reserve Inventory → Process Payment → Ship. Each step has a compensating action.</li><li><strong>Idempotency</strong> — use an idempotency key to prevent duplicate orders on retry</li><li><strong>Event-driven</strong> — publish OrderCreated, PaymentProcessed, OrderShipped events via Kafka</li><li><strong>Outbox pattern</strong> — ensure DB write + event publish are atomic</li><li><strong>CQRS</strong> — separate write model (normalized, transactional) from read model (denormalized for fast queries)</li></ul><p><strong>Failure handling:</strong></p><ul><li>Payment fails → compensate by releasing inventory reservation</li><li>Inventory unavailable → reject order, notify customer</li><li>Circuit breaker on payment gateway</li><li>Dead letter queue for failed events</li></ul><p><strong>Scalability:</strong> Partition by orderId in Kafka for ordering guarantees. Stateless services behind a load balancer.</p>',
+code:null},
+
+{id:223,cat:'microservices',topic:'System Design',diff:'advanced',
+q:'Design a notification service — key architecture decisions.',
+a:'<p><strong>Requirements:</strong> Send notifications via email, SMS, push. Handle high volume. User preferences. Retry failures.</p><p><strong>Architecture:</strong></p><ul><li><strong>Event-driven:</strong> Services publish events (OrderShipped, PasswordReset); notification service subscribes via Kafka</li><li><strong>Template engine:</strong> Parameterized templates per notification type and channel</li><li><strong>User preferences store:</strong> Channels enabled, quiet hours, frequency caps</li><li><strong>Channel adapters:</strong> Pluggable senders for Email (SES/SendGrid), SMS (Twilio), Push (FCM/APNS)</li><li><strong>Priority queue:</strong> OTP/security notifications get higher priority than marketing</li></ul><p><strong>Reliability:</strong></p><ul><li>Retry with backoff per channel (email retry ≠ SMS retry)</li><li>Dead letter queue for permanently failed notifications</li><li>Idempotent delivery — dedup by (userId + eventId + channel)</li><li>Rate limiting per user to prevent spam</li></ul><p><strong>Observability:</strong> Track delivery rate, bounce rate, open rate per channel.</p>',
+code:null},
+
+{id:224,cat:'microservices',topic:'Debugging',diff:'intermediate',
+q:'How do you investigate a slow API endpoint?',
+a:'<p><strong>Systematic approach (outside-in):</strong></p><ol><li><strong>Reproduce & measure:</strong> What is the actual latency? Is it always slow or intermittent? What percentile (p50 vs p99)?</li><li><strong>Check distributed traces:</strong> Where is time spent? Network? Downstream service? Database?</li><li><strong>Database queries:</strong> Enable slow query log. Run EXPLAIN ANALYZE. Look for missing indexes, full table scans, N+1 queries.</li><li><strong>Application profiling:</strong> CPU flame graph (async-profiler). Check for lock contention, excessive GC, inefficient algorithms.</li><li><strong>External dependencies:</strong> Is the downstream service slow? Check its metrics. Circuit breaker tripping?</li><li><strong>Resource saturation:</strong> CPU, memory, disk I/O, network, connection pool, thread pool — any at capacity?</li></ol><p><strong>Quick wins:</strong> Add caching, fix N+1 queries, add missing DB indexes, increase connection pool, enable response compression.</p>',
+code:null},
+
+{id:225,cat:'microservices',topic:'SRE',diff:'intermediate',
+q:'What are SLOs, SLIs, and error budgets?',
+a:'<ul><li><strong>SLI (Service Level Indicator):</strong> A metric that measures service quality — e.g., "99.2% of requests completed in &lt;200ms." Specific, measurable.</li><li><strong>SLO (Service Level Objective):</strong> The target value for an SLI — e.g., "99.9% availability per month." Internal goal, informs engineering decisions.</li><li><strong>SLA (Service Level Agreement):</strong> A contract with customers. SLO with consequences (refunds, credits). Set looser than SLO.</li><li><strong>Error Budget:</strong> The allowed amount of failure. If SLO is 99.9%, error budget is 0.1% = ~43 minutes of downtime per month.</li></ul><p><strong>How teams use error budgets:</strong></p><ul><li>Budget remaining → ship features faster, take risks</li><li>Budget exhausted → freeze deployments, focus on reliability</li><li>Provides an objective framework for the velocity-vs-stability tradeoff</li></ul>',
+code:null},
+
+{id:226,cat:'microservices',topic:'Security',diff:'intermediate',
+q:'How should secrets be managed in microservices?',
+a:'<p><strong>Never</strong> put secrets in source code, Git, or Docker images.</p><p><strong>Approaches (least to most secure):</strong></p><ul><li><strong>Environment variables</strong> — simple, but visible in process listings and logs. OK for dev/staging.</li><li><strong>Encrypted config files</strong> — e.g., Spring Cloud Config with encryption. Secret at rest is encrypted; decrypted at runtime.</li><li><strong>Secret management tools</strong> — HashiCorp Vault, AWS Secrets Manager, GCP Secret Manager. Centralized, audited, rotatable. Applications authenticate and fetch secrets dynamically.</li><li><strong>Kubernetes Secrets</strong> — base64-encoded (not encrypted by default!). Mount as env vars or files. Enable encryption at rest in etcd.</li></ul><p><strong>Best practices:</strong></p><ul><li>Rotate secrets regularly</li><li>Use short-lived tokens over long-lived passwords</li><li>Audit secret access</li><li>Principle of least privilege — each service gets only the secrets it needs</li></ul>',
+code:null},
+
+// ===== NEW: TESTING (from PDF 2) =====
+{id:227,cat:'spring',topic:'Testing',diff:'intermediate',
+q:'Unit vs Integration vs Contract testing — when to use each?',
+a:'<table><tr><th>Type</th><th>Scope</th><th>Speed</th><th>Dependencies</th></tr><tr><td><strong>Unit</strong></td><td>Single class/method</td><td>Milliseconds</td><td>All mocked</td></tr><tr><td><strong>Integration</strong></td><td>Multiple components together</td><td>Seconds</td><td>Real DB, real Spring context</td></tr><tr><td><strong>Contract</strong></td><td>API boundary between services</td><td>Fast</td><td>Stubs generated from contracts</td></tr></table><p><strong>Unit tests:</strong> Test business logic in isolation. Fast, many of them. Use Mockito for dependencies.</p><p><strong>Integration tests:</strong> Test that components work together. Use @SpringBootTest, Testcontainers for real DBs. Fewer, slower.</p><p><strong>Contract tests (Pact, Spring Cloud Contract):</strong> Consumer defines expected API shape. Provider verifies it. Prevents breaking changes without full end-to-end tests.</p><p><strong>Test pyramid:</strong> Many unit tests (base) → fewer integration tests (middle) → fewest E2E tests (top).</p>',
+code:null},
+
+{id:228,cat:'spring',topic:'Testing',diff:'intermediate',
+q:'Mocking best practices — when to mock and what not to mock.',
+a:'<p><strong>When to mock:</strong></p><ul><li>External services (APIs, email, payment gateways) — slow, unreliable, side effects</li><li>Database in unit tests — use real DB in integration tests</li><li>Time-dependent behavior (Clock, Instant.now())</li><li>Nondeterministic or hard-to-trigger scenarios (network errors)</li></ul><p><strong>What NOT to mock:</strong></p><ul><li><strong>The class under test</strong> — you\'re testing it, not mocking it</li><li><strong>Value objects / DTOs</strong> — just use real instances</li><li><strong>Simple data transformations</strong> — test with real data</li><li><strong>Third-party libraries</strong> — mock the boundary (your wrapper), not the library itself</li></ul><p><strong>Mockito anti-patterns:</strong></p><ul><li>Mocking everything → tests pass but code is broken (verify behavior, not implementation)</li><li>Too many mocks → test is brittle and mirrors the implementation</li><li>Verifying method calls instead of outcomes</li></ul>',
+code:null},
+
+// ===== NEW: DSA — ARRAYS (from PDF 4) =====
+{id:229,cat:'dsa',topic:'Arrays',diff:'basic',
+q:'Move Zeroes — move all zeroes to end while maintaining order of non-zero elements.',
+a:'<p><strong>Approach:</strong> Two-pointer. Write pointer tracks the next non-zero position. Fill remaining with zeroes.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public void moveZeroes(int[] nums) {\n    int insertPos = 0;\n    for (int num : nums) {\n        if (num != 0) nums[insertPos++] = num;\n    }\n    while (insertPos < nums.length) nums[insertPos++] = 0;\n}'},
+
+{id:230,cat:'dsa',topic:'Arrays',diff:'intermediate',
+q:'Find the Duplicate Number — array of n+1 integers in range [1,n], find the duplicate without modifying array.',
+a:'<p><strong>Approach (Floyd\'s Cycle Detection):</strong> Treat the array as a linked list where nums[i] points to index nums[i]. A duplicate means two indices point to the same value — forming a cycle. Find the cycle entrance.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public int findDuplicate(int[] nums) {\n    int slow = nums[0], fast = nums[0];\n    do {\n        slow = nums[slow];\n        fast = nums[nums[fast]];\n    } while (slow != fast);\n    slow = nums[0];\n    while (slow != fast) {\n        slow = nums[slow];\n        fast = nums[fast];\n    }\n    return slow;\n}'},
+
+{id:231,cat:'dsa',topic:'Arrays',diff:'intermediate',
+q:'Merge Two Sorted Arrays in-place (nums1 has extra space).',
+a:'<p><strong>Approach:</strong> Fill from the back. Two pointers starting at end of each valid section. Place the larger element at the end of nums1.</p><p><strong>Time:</strong> O(m+n) | <strong>Space:</strong> O(1)</p>',
+code:'public void merge(int[] nums1, int m, int[] nums2, int n) {\n    int i = m - 1, j = n - 1, k = m + n - 1;\n    while (j >= 0) {\n        if (i >= 0 && nums1[i] > nums2[j]) nums1[k--] = nums1[i--];\n        else nums1[k--] = nums2[j--];\n    }\n}'},
+
+{id:232,cat:'dsa',topic:'Arrays',diff:'intermediate',
+q:'Merge Intervals — merge all overlapping intervals.',
+a:'<p><strong>Approach:</strong> Sort by start time. Iterate and merge if current overlaps with previous.</p><p><strong>Time:</strong> O(n log n) | <strong>Space:</strong> O(n)</p>',
+code:'public int[][] merge(int[][] intervals) {\n    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);\n    List<int[]> res = new ArrayList<>();\n    for (int[] interval : intervals) {\n        if (res.isEmpty() || res.get(res.size()-1)[1] < interval[0]) {\n            res.add(interval);\n        } else {\n            res.get(res.size()-1)[1] = Math.max(res.get(res.size()-1)[1], interval[1]);\n        }\n    }\n    return res.toArray(new int[0][]);\n}'},
+
+{id:233,cat:'dsa',topic:'Arrays',diff:'intermediate',
+q:'Sort Colors (Dutch National Flag) — sort array of 0s, 1s, 2s in one pass.',
+a:'<p><strong>Approach:</strong> Three pointers (low, mid, high). Partition into three regions: [0..low-1]=0, [low..mid-1]=1, [high+1..n-1]=2.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public void sortColors(int[] nums) {\n    int low = 0, mid = 0, high = nums.length - 1;\n    while (mid <= high) {\n        if (nums[mid] == 0) {\n            swap(nums, low++, mid++);\n        } else if (nums[mid] == 1) {\n            mid++;\n        } else {\n            swap(nums, mid, high--);\n        }\n    }\n}\nprivate void swap(int[] a, int i, int j) {\n    int t = a[i]; a[i] = a[j]; a[j] = t;\n}'},
+
+// ===== NEW: DSA — STRINGS (from PDF 4) =====
+{id:234,cat:'dsa',topic:'Strings',diff:'basic',
+q:'Longest Common Prefix among an array of strings.',
+a:'<p><strong>Approach:</strong> Vertical scanning — compare characters column by column across all strings.</p><p><strong>Time:</strong> O(S) where S = sum of all chars | <strong>Space:</strong> O(1)</p>',
+code:'public String longestCommonPrefix(String[] strs) {\n    if (strs.length == 0) return "";\n    String prefix = strs[0];\n    for (int i = 1; i < strs.length; i++) {\n        while (!strs[i].startsWith(prefix)) {\n            prefix = prefix.substring(0, prefix.length() - 1);\n            if (prefix.isEmpty()) return "";\n        }\n    }\n    return prefix;\n}'},
+
+{id:235,cat:'dsa',topic:'Strings',diff:'intermediate',
+q:'String Compression — compress "aabcccccaaa" to "a2b1c5a3". Return original if compressed is longer.',
+a:'<p><strong>Approach:</strong> Two pointers. Count consecutive same characters, write char + count.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1) extra (in-place for char array)</p>',
+code:'public int compress(char[] chars) {\n    int write = 0, read = 0;\n    while (read < chars.length) {\n        char cur = chars[read];\n        int count = 0;\n        while (read < chars.length && chars[read] == cur) {\n            read++; count++;\n        }\n        chars[write++] = cur;\n        if (count > 1) {\n            for (char c : String.valueOf(count).toCharArray())\n                chars[write++] = c;\n        }\n    }\n    return write;\n}'},
+
+{id:236,cat:'dsa',topic:'Strings',diff:'intermediate',
+q:'Find All Anagrams in a String — find all start indices of p\'s anagrams in s.',
+a:'<p><strong>Approach:</strong> Sliding window of size |p| with frequency array comparison.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1) (26-size arrays)</p>',
+code:'public List<Integer> findAnagrams(String s, String p) {\n    List<Integer> res = new ArrayList<>();\n    if (s.length() < p.length()) return res;\n    int[] need = new int[26], window = new int[26];\n    for (char c : p.toCharArray()) need[c - \'a\']++;\n    int k = p.length();\n    for (int i = 0; i < s.length(); i++) {\n        window[s.charAt(i) - \'a\']++;\n        if (i >= k) window[s.charAt(i - k) - \'a\']--;\n        if (i >= k - 1 && Arrays.equals(need, window)) res.add(i - k + 1);\n    }\n    return res;\n}'},
+
+{id:237,cat:'dsa',topic:'Strings',diff:'basic',
+q:'Isomorphic Strings — check if two strings have a consistent character mapping.',
+a:'<p><strong>Approach:</strong> Two HashMaps for a bidirectional mapping. s→t and t→s must both be consistent.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1) (bounded by charset)</p>',
+code:'public boolean isIsomorphic(String s, String t) {\n    Map<Character, Character> mapST = new HashMap<>();\n    Map<Character, Character> mapTS = new HashMap<>();\n    for (int i = 0; i < s.length(); i++) {\n        char a = s.charAt(i), b = t.charAt(i);\n        if (mapST.containsKey(a) && mapST.get(a) != b) return false;\n        if (mapTS.containsKey(b) && mapTS.get(b) != a) return false;\n        mapST.put(a, b);\n        mapTS.put(b, a);\n    }\n    return true;\n}'},
+
+// ===== NEW: DSA — LINKED LIST (from PDF 4) =====
+{id:238,cat:'dsa',topic:'Linked List',diff:'basic',
+q:'Find the Middle of a Linked List.',
+a:'<p><strong>Approach:</strong> Slow & fast pointer. Slow moves 1 step, fast moves 2 steps. When fast reaches end, slow is at middle.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public ListNode middleNode(ListNode head) {\n    ListNode slow = head, fast = head;\n    while (fast != null && fast.next != null) {\n        slow = slow.next;\n        fast = fast.next.next;\n    }\n    return slow;\n}'},
+
+{id:239,cat:'dsa',topic:'Linked List',diff:'intermediate',
+q:'Palindrome Linked List — check if a linked list is a palindrome in O(1) space.',
+a:'<p><strong>Approach:</strong> Find middle, reverse second half, compare both halves.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public boolean isPalindrome(ListNode head) {\n    ListNode slow = head, fast = head;\n    while (fast != null && fast.next != null) {\n        slow = slow.next; fast = fast.next.next;\n    }\n    ListNode prev = null;\n    while (slow != null) {\n        ListNode next = slow.next;\n        slow.next = prev; prev = slow; slow = next;\n    }\n    ListNode left = head, right = prev;\n    while (right != null) {\n        if (left.val != right.val) return false;\n        left = left.next; right = right.next;\n    }\n    return true;\n}'},
+
+{id:240,cat:'dsa',topic:'Linked List',diff:'intermediate',
+q:'Add Two Numbers — numbers represented as linked lists in reverse order.',
+a:'<p><strong>Approach:</strong> Simulate digit-by-digit addition with carry.</p><p><strong>Time:</strong> O(max(m,n)) | <strong>Space:</strong> O(max(m,n))</p>',
+code:'public ListNode addTwoNumbers(ListNode l1, ListNode l2) {\n    ListNode dummy = new ListNode(0), cur = dummy;\n    int carry = 0;\n    while (l1 != null || l2 != null || carry != 0) {\n        int sum = carry;\n        if (l1 != null) { sum += l1.val; l1 = l1.next; }\n        if (l2 != null) { sum += l2.val; l2 = l2.next; }\n        carry = sum / 10;\n        cur.next = new ListNode(sum % 10);\n        cur = cur.next;\n    }\n    return dummy.next;\n}'},
+
+{id:241,cat:'dsa',topic:'Linked List',diff:'intermediate',
+q:'Copy List with Random Pointer — deep copy a linked list where each node has an extra random pointer.',
+a:'<p><strong>Approach:</strong> HashMap mapping original node → cloned node. Two passes: clone nodes, then wire next and random pointers.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'public Node copyRandomList(Node head) {\n    if (head == null) return null;\n    Map<Node, Node> map = new HashMap<>();\n    Node cur = head;\n    while (cur != null) {\n        map.put(cur, new Node(cur.val));\n        cur = cur.next;\n    }\n    cur = head;\n    while (cur != null) {\n        map.get(cur).next = map.get(cur.next);\n        map.get(cur).random = map.get(cur.random);\n        cur = cur.next;\n    }\n    return map.get(head);\n}'},
+
+{id:242,cat:'dsa',topic:'Linked List',diff:'intermediate',
+q:'Intersection of Two Linked Lists — find the node where two lists merge.',
+a:'<p><strong>Approach:</strong> Two pointers. When a pointer reaches end, redirect to the other list\'s head. They meet at the intersection (or both reach null).</p><p><strong>Time:</strong> O(m+n) | <strong>Space:</strong> O(1)</p>',
+code:'public ListNode getIntersectionNode(ListNode headA, ListNode headB) {\n    ListNode a = headA, b = headB;\n    while (a != b) {\n        a = (a == null) ? headB : a.next;\n        b = (b == null) ? headA : b.next;\n    }\n    return a;\n}'},
+
+// ===== NEW: DSA — STACK & QUEUE (from PDF 4) =====
+{id:243,cat:'dsa',topic:'Stack',diff:'advanced',
+q:'Largest Rectangle in Histogram.',
+a:'<p><strong>Approach:</strong> Monotonic increasing stack of bar indices. When a shorter bar is found, pop and calculate area.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'public int largestRectangleArea(int[] heights) {\n    Deque<Integer> stack = new ArrayDeque<>();\n    int best = 0, n = heights.length;\n    for (int i = 0; i <= n; i++) {\n        int h = (i == n) ? 0 : heights[i];\n        while (!stack.isEmpty() && heights[stack.peek()] >= h) {\n            int height = heights[stack.pop()];\n            int width = stack.isEmpty() ? i : i - stack.peek() - 1;\n            best = Math.max(best, height * width);\n        }\n        stack.push(i);\n    }\n    return best;\n}'},
+
+{id:244,cat:'dsa',topic:'Stack',diff:'intermediate',
+q:'Implement Queue using Stacks.',
+a:'<p><strong>Approach:</strong> Two stacks: input (for push) and output (for pop/peek). Transfer from input to output only when output is empty.</p><p><strong>Time:</strong> Amortized O(1) per operation | <strong>Space:</strong> O(n)</p>',
+code:'class MyQueue {\n    private final Deque<Integer> in = new ArrayDeque<>();\n    private final Deque<Integer> out = new ArrayDeque<>();\n\n    public void push(int x) { in.push(x); }\n\n    public int pop() { peek(); return out.pop(); }\n\n    public int peek() {\n        if (out.isEmpty())\n            while (!in.isEmpty()) out.push(in.pop());\n        return out.peek();\n    }\n\n    public boolean empty() { return in.isEmpty() && out.isEmpty(); }\n}'},
+
+{id:245,cat:'dsa',topic:'Stack',diff:'advanced',
+q:'Sliding Window Maximum — max element in every window of size k.',
+a:'<p><strong>Approach:</strong> Monotonic decreasing deque storing indices. Front is always the max. Remove from front if outside window; remove from back if smaller than current.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(k)</p>',
+code:'public int[] maxSlidingWindow(int[] nums, int k) {\n    Deque<Integer> deque = new ArrayDeque<>();\n    int n = nums.length;\n    int[] res = new int[n - k + 1];\n    for (int i = 0; i < n; i++) {\n        while (!deque.isEmpty() && deque.peekFirst() <= i - k) deque.pollFirst();\n        while (!deque.isEmpty() && nums[deque.peekLast()] < nums[i]) deque.pollLast();\n        deque.offerLast(i);\n        if (i >= k - 1) res[i - k + 1] = nums[deque.peekFirst()];\n    }\n    return res;\n}'},
+
+{id:246,cat:'dsa',topic:'Stack',diff:'intermediate',
+q:'Decode String — "3[a2[c]]" → "accaccacc".',
+a:'<p><strong>Approach:</strong> Stack. Push counts and strings on \'[\'. Pop and repeat on \']\'.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'public String decodeString(String s) {\n    Deque<Integer> counts = new ArrayDeque<>();\n    Deque<StringBuilder> parts = new ArrayDeque<>();\n    StringBuilder cur = new StringBuilder();\n    int num = 0;\n    for (char c : s.toCharArray()) {\n        if (Character.isDigit(c)) {\n            num = num * 10 + (c - \'0\');\n        } else if (c == \'[\') {\n            counts.push(num); parts.push(cur);\n            cur = new StringBuilder(); num = 0;\n        } else if (c == \']\') {\n            StringBuilder prev = parts.pop();\n            int repeat = counts.pop();\n            for (int i = 0; i < repeat; i++) prev.append(cur);\n            cur = prev;\n        } else {\n            cur.append(c);\n        }\n    }\n    return cur.toString();\n}'},
+
+{id:247,cat:'dsa',topic:'Stack',diff:'intermediate',
+q:'Evaluate Reverse Polish Notation (postfix expression).',
+a:'<p><strong>Approach:</strong> Stack. Push operands. On operator, pop two, compute, push result.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'public int evalRPN(String[] tokens) {\n    Deque<Integer> stack = new ArrayDeque<>();\n    for (String token : tokens) {\n        switch (token) {\n            case "+": stack.push(stack.pop() + stack.pop()); break;\n            case "*": stack.push(stack.pop() * stack.pop()); break;\n            case "-": { int b=stack.pop(), a=stack.pop(); stack.push(a-b); break; }\n            case "/": { int b=stack.pop(), a=stack.pop(); stack.push(a/b); break; }\n            default: stack.push(Integer.parseInt(token));\n        }\n    }\n    return stack.pop();\n}'},
+
+{id:248,cat:'dsa',topic:'Stack',diff:'intermediate',
+q:'Daily Temperatures — for each day, find how many days until a warmer temperature.',
+a:'<p><strong>Approach:</strong> Monotonic decreasing stack of indices. When a warmer day is found, pop and compute distance.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'public int[] dailyTemperatures(int[] temperatures) {\n    int n = temperatures.length;\n    int[] res = new int[n];\n    Deque<Integer> stack = new ArrayDeque<>();\n    for (int i = 0; i < n; i++) {\n        while (!stack.isEmpty() && temperatures[stack.peek()] < temperatures[i]) {\n            int idx = stack.pop();\n            res[idx] = i - idx;\n        }\n        stack.push(i);\n    }\n    return res;\n}'},
+
+{id:249,cat:'dsa',topic:'Stack',diff:'intermediate',
+q:'Next Greater Element — for each element, find the first greater element to the right.',
+a:'<p><strong>Approach:</strong> Monotonic decreasing stack. Traverse right to left.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'public int[] nextGreaterElements(int[] nums) {\n    int n = nums.length;\n    int[] res = new int[n];\n    Arrays.fill(res, -1);\n    Deque<Integer> stack = new ArrayDeque<>();\n    for (int i = 0; i < n; i++) {\n        while (!stack.isEmpty() && nums[stack.peek()] < nums[i]) {\n            res[stack.pop()] = nums[i];\n        }\n        stack.push(i);\n    }\n    return res;\n}'},
+
+// ===== NEW: DSA — TREES (from PDF 4) =====
+{id:250,cat:'dsa',topic:'Trees',diff:'intermediate',
+q:'Binary Tree Inorder Traversal (iterative with explicit stack).',
+a:'<p><strong>Approach:</strong> Push all left children to stack. Pop, process, move to right child.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(h)</p>',
+code:'public List<Integer> inorderTraversal(TreeNode root) {\n    List<Integer> res = new ArrayList<>();\n    Deque<TreeNode> stack = new ArrayDeque<>();\n    TreeNode cur = root;\n    while (cur != null || !stack.isEmpty()) {\n        while (cur != null) { stack.push(cur); cur = cur.left; }\n        cur = stack.pop();\n        res.add(cur.val);\n        cur = cur.right;\n    }\n    return res;\n}'},
+
+{id:251,cat:'dsa',topic:'Trees',diff:'intermediate',
+q:'Zigzag Level Order Traversal — BFS alternating left-right and right-left.',
+a:'<p><strong>Approach:</strong> BFS with a flag to toggle insertion order per level. Use LinkedList to addFirst or addLast.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'public List<List<Integer>> zigzagLevelOrder(TreeNode root) {\n    List<List<Integer>> res = new ArrayList<>();\n    if (root == null) return res;\n    Queue<TreeNode> queue = new LinkedList<>();\n    queue.add(root);\n    boolean leftToRight = true;\n    while (!queue.isEmpty()) {\n        int size = queue.size();\n        LinkedList<Integer> level = new LinkedList<>();\n        for (int i = 0; i < size; i++) {\n            TreeNode node = queue.poll();\n            if (leftToRight) level.addLast(node.val);\n            else level.addFirst(node.val);\n            if (node.left != null) queue.add(node.left);\n            if (node.right != null) queue.add(node.right);\n        }\n        res.add(level);\n        leftToRight = !leftToRight;\n    }\n    return res;\n}'},
+
+{id:252,cat:'dsa',topic:'Trees',diff:'intermediate',
+q:'Minimum Depth of Binary Tree — shortest path from root to any leaf.',
+a:'<p><strong>Approach:</strong> BFS finds the shallowest leaf first (more efficient than DFS for this problem).</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'public int minDepth(TreeNode root) {\n    if (root == null) return 0;\n    Queue<TreeNode> queue = new LinkedList<>();\n    queue.add(root);\n    int depth = 1;\n    while (!queue.isEmpty()) {\n        int size = queue.size();\n        for (int i = 0; i < size; i++) {\n            TreeNode node = queue.poll();\n            if (node.left == null && node.right == null) return depth;\n            if (node.left != null) queue.add(node.left);\n            if (node.right != null) queue.add(node.right);\n        }\n        depth++;\n    }\n    return depth;\n}'},
+
+{id:253,cat:'dsa',topic:'Trees',diff:'intermediate',
+q:'Diameter of Binary Tree — longest path between any two nodes.',
+a:'<p><strong>Approach:</strong> DFS computing height. At each node, diameter through that node = leftHeight + rightHeight. Track global max.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(h)</p>',
+code:'private int diameter = 0;\npublic int diameterOfBinaryTree(TreeNode root) {\n    height(root);\n    return diameter;\n}\nprivate int height(TreeNode node) {\n    if (node == null) return 0;\n    int left = height(node.left);\n    int right = height(node.right);\n    diameter = Math.max(diameter, left + right);\n    return 1 + Math.max(left, right);\n}'},
+
+{id:254,cat:'dsa',topic:'Trees',diff:'intermediate',
+q:'Check if Binary Tree is Balanced — height difference of subtrees ≤ 1 everywhere.',
+a:'<p><strong>Approach:</strong> DFS returns height normally, or -1 to signal imbalance (early exit).</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(h)</p>',
+code:'public boolean isBalanced(TreeNode root) {\n    return checkHeight(root) != -1;\n}\nprivate int checkHeight(TreeNode node) {\n    if (node == null) return 0;\n    int left = checkHeight(node.left);\n    if (left == -1) return -1;\n    int right = checkHeight(node.right);\n    if (right == -1) return -1;\n    if (Math.abs(left - right) > 1) return -1;\n    return 1 + Math.max(left, right);\n}'},
+
+{id:255,cat:'dsa',topic:'Trees',diff:'basic',
+q:'Symmetric Tree — check if a binary tree is a mirror of itself.',
+a:'<p><strong>Approach:</strong> DFS comparing left subtree with mirror of right subtree.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(h)</p>',
+code:'public boolean isSymmetric(TreeNode root) {\n    return root == null || isMirror(root.left, root.right);\n}\nprivate boolean isMirror(TreeNode a, TreeNode b) {\n    if (a == null && b == null) return true;\n    if (a == null || b == null) return false;\n    return a.val == b.val\n        && isMirror(a.left, b.right)\n        && isMirror(a.right, b.left);\n}'},
+
+{id:256,cat:'dsa',topic:'Trees',diff:'basic',
+q:'Path Sum — check if root-to-leaf path exists with given target sum.',
+a:'<p><strong>Approach:</strong> DFS subtracting node value. At a leaf, check if remaining target is 0.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(h)</p>',
+code:'public boolean hasPathSum(TreeNode root, int targetSum) {\n    if (root == null) return false;\n    if (root.left == null && root.right == null) return targetSum == root.val;\n    return hasPathSum(root.left, targetSum - root.val)\n        || hasPathSum(root.right, targetSum - root.val);\n}'},
+
+{id:257,cat:'dsa',topic:'Trees',diff:'advanced',
+q:'Construct Binary Tree from Inorder and Preorder Traversal.',
+a:'<p><strong>Approach:</strong> Preorder gives the root. Find root in inorder to split left/right subtrees. Use a HashMap for O(1) inorder lookups.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'private int preIndex = 0;\nprivate Map<Integer, Integer> inorderIndex = new HashMap<>();\n\npublic TreeNode buildTree(int[] preorder, int[] inorder) {\n    for (int i = 0; i < inorder.length; i++) inorderIndex.put(inorder[i], i);\n    return build(preorder, 0, inorder.length - 1);\n}\nprivate TreeNode build(int[] preorder, int inStart, int inEnd) {\n    if (inStart > inEnd) return null;\n    int rootVal = preorder[preIndex++];\n    TreeNode root = new TreeNode(rootVal);\n    int mid = inorderIndex.get(rootVal);\n    root.left = build(preorder, inStart, mid - 1);\n    root.right = build(preorder, mid + 1, inEnd);\n    return root;\n}'},
+
+{id:258,cat:'dsa',topic:'Trees',diff:'advanced',
+q:'Serialize and Deserialize Binary Tree.',
+a:'<p><strong>Approach:</strong> BFS level-order. Use "#" for nulls. Comma-separated string.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'public String serialize(TreeNode root) {\n    StringBuilder sb = new StringBuilder();\n    Queue<TreeNode> queue = new LinkedList<>();\n    queue.add(root);\n    while (!queue.isEmpty()) {\n        TreeNode node = queue.poll();\n        if (node == null) { sb.append("#,"); continue; }\n        sb.append(node.val).append(",");\n        queue.add(node.left); queue.add(node.right);\n    }\n    return sb.toString();\n}\npublic TreeNode deserialize(String data) {\n    String[] vals = data.split(",");\n    if (vals[0].equals("#")) return null;\n    TreeNode root = new TreeNode(Integer.parseInt(vals[0]));\n    Queue<TreeNode> queue = new LinkedList<>();\n    queue.add(root);\n    int i = 1;\n    while (!queue.isEmpty()) {\n        TreeNode node = queue.poll();\n        if (!vals[i].equals("#")) {\n            node.left = new TreeNode(Integer.parseInt(vals[i]));\n            queue.add(node.left);\n        }\n        i++;\n        if (!vals[i].equals("#")) {\n            node.right = new TreeNode(Integer.parseInt(vals[i]));\n            queue.add(node.right);\n        }\n        i++;\n    }\n    return root;\n}'},
+
+// ===== NEW: DSA — GRAPHS (from PDF 4) =====
+{id:259,cat:'dsa',topic:'Graphs',diff:'intermediate',
+q:'Clone Graph — deep copy a graph given a node.',
+a:'<p><strong>Approach:</strong> DFS with HashMap mapping original → clone. Recursively clone neighbors.</p><p><strong>Time:</strong> O(V+E) | <strong>Space:</strong> O(V)</p>',
+code:'public Node cloneGraph(Node node) {\n    if (node == null) return null;\n    Map<Node, Node> visited = new HashMap<>();\n    return dfs(node, visited);\n}\nprivate Node dfs(Node node, Map<Node, Node> visited) {\n    if (visited.containsKey(node)) return visited.get(node);\n    Node clone = new Node(node.val);\n    visited.put(node, clone);\n    for (Node neighbor : node.neighbors) {\n        clone.neighbors.add(dfs(neighbor, visited));\n    }\n    return clone;\n}'},
+
+{id:260,cat:'dsa',topic:'Graphs',diff:'advanced',
+q:'Dijkstra\'s Shortest Path Algorithm.',
+a:'<p><strong>Approach:</strong> Greedy BFS with a min-heap (PriorityQueue). Process the node with smallest distance first. Relax edges to update neighbors.</p><p><strong>Time:</strong> O((V+E) log V) | <strong>Space:</strong> O(V+E)</p>',
+code:'public int[] dijkstra(int n, List<int[]>[] adj, int src) {\n    int[] dist = new int[n];\n    Arrays.fill(dist, Integer.MAX_VALUE);\n    dist[src] = 0;\n    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[1] - b[1]);\n    pq.offer(new int[]{src, 0});\n    while (!pq.isEmpty()) {\n        int[] cur = pq.poll();\n        int node = cur[0], d = cur[1];\n        if (d > dist[node]) continue;\n        for (int[] edge : adj[node]) {\n            int next = edge[0], weight = edge[1];\n            if (dist[node] + weight < dist[next]) {\n                dist[next] = dist[node] + weight;\n                pq.offer(new int[]{next, dist[next]});\n            }\n        }\n    }\n    return dist;\n}'},
+
+{id:261,cat:'dsa',topic:'Graphs',diff:'intermediate',
+q:'Detect Cycle in an Undirected Graph.',
+a:'<p><strong>Approach:</strong> DFS tracking parent. If a visited neighbor is not the parent, there\'s a cycle.</p><p><strong>Time:</strong> O(V+E) | <strong>Space:</strong> O(V)</p>',
+code:'public boolean hasCycle(int n, List<Integer>[] adj) {\n    boolean[] visited = new boolean[n];\n    for (int i = 0; i < n; i++) {\n        if (!visited[i] && dfs(i, -1, adj, visited)) return true;\n    }\n    return false;\n}\nprivate boolean dfs(int node, int parent, List<Integer>[] adj, boolean[] visited) {\n    visited[node] = true;\n    for (int next : adj[node]) {\n        if (!visited[next]) {\n            if (dfs(next, node, adj, visited)) return true;\n        } else if (next != parent) {\n            return true;\n        }\n    }\n    return false;\n}'},
+
+// ===== NEW: DSA — DYNAMIC PROGRAMMING (from PDF 4) =====
+{id:262,cat:'dsa',topic:'DP',diff:'advanced',
+q:'0/1 Knapsack Problem — maximize value within weight capacity.',
+a:'<p><strong>Approach:</strong> 1D DP. For each item, iterate capacity in reverse. dp[w] = max value achievable with capacity w.</p><p><strong>Time:</strong> O(n × capacity) | <strong>Space:</strong> O(capacity)</p>',
+code:'public int knapsack(int[] weights, int[] values, int capacity) {\n    int n = weights.length;\n    int[] dp = new int[capacity + 1];\n    for (int i = 0; i < n; i++) {\n        for (int w = capacity; w >= weights[i]; w--) {\n            dp[w] = Math.max(dp[w], dp[w - weights[i]] + values[i]);\n        }\n    }\n    return dp[capacity];\n}'},
+
+// ===== NEW: DSA — BINARY SEARCH (from PDF 4) =====
+{id:263,cat:'dsa',topic:'Binary Search',diff:'intermediate',
+q:'Find First and Last Position of Element in Sorted Array.',
+a:'<p><strong>Approach:</strong> Two binary searches — one for leftmost bound, one for rightmost.</p><p><strong>Time:</strong> O(log n) | <strong>Space:</strong> O(1)</p>',
+code:'public int[] searchRange(int[] nums, int target) {\n    return new int[]{findBound(nums, target, true), findBound(nums, target, false)};\n}\nprivate int findBound(int[] nums, int target, boolean first) {\n    int lo = 0, hi = nums.length - 1, result = -1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (nums[mid] == target) {\n            result = mid;\n            if (first) hi = mid - 1; else lo = mid + 1;\n        } else if (nums[mid] < target) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return result;\n}'},
+
+{id:264,cat:'dsa',topic:'Binary Search',diff:'intermediate',
+q:'Find Peak Element — element greater than its neighbors.',
+a:'<p><strong>Approach:</strong> Binary search. If mid > mid+1, peak is on the left (or at mid). Otherwise, peak is on the right.</p><p><strong>Time:</strong> O(log n) | <strong>Space:</strong> O(1)</p>',
+code:'public int findPeakElement(int[] nums) {\n    int lo = 0, hi = nums.length - 1;\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (nums[mid] > nums[mid + 1]) hi = mid;\n        else lo = mid + 1;\n    }\n    return lo;\n}'},
+
+{id:265,cat:'dsa',topic:'Binary Search',diff:'intermediate',
+q:'Koko Eating Bananas — binary search on answer to find minimum eating speed.',
+a:'<p><strong>Approach:</strong> Binary search on speed k (1 to max pile). For each k, check if Koko can finish within h hours.</p><p><strong>Time:</strong> O(n log maxPile) | <strong>Space:</strong> O(1)</p>',
+code:'public int minEatingSpeed(int[] piles, int h) {\n    int lo = 1, hi = Arrays.stream(piles).max().getAsInt();\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (hoursNeeded(piles, mid) <= h) hi = mid;\n        else lo = mid + 1;\n    }\n    return lo;\n}\nprivate long hoursNeeded(int[] piles, int speed) {\n    long hours = 0;\n    for (int p : piles) hours += (p + speed - 1) / speed;\n    return hours;\n}'},
+
+// ===== NEW: DSA — SORTING/INTERVALS (from PDF 4) =====
+{id:266,cat:'dsa',topic:'Sorting',diff:'intermediate',
+q:'Meeting Rooms II — minimum number of meeting rooms required.',
+a:'<p><strong>Approach:</strong> Sort by start time. Use a min-heap of end times. If earliest ending meeting ends before current starts, reuse that room (poll). Otherwise, allocate a new room (offer).</p><p><strong>Time:</strong> O(n log n) | <strong>Space:</strong> O(n)</p>',
+code:'public int minMeetingRooms(int[][] intervals) {\n    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);\n    PriorityQueue<Integer> endTimes = new PriorityQueue<>();\n    for (int[] interval : intervals) {\n        if (!endTimes.isEmpty() && endTimes.peek() <= interval[0]) {\n            endTimes.poll();\n        }\n        endTimes.offer(interval[1]);\n    }\n    return endTimes.size();\n}'}
 ];
 
 // ===== STATE =====
-let activeCat='all', activeDiff='all', searchTerm='';
+let activeCat='all', activeDiff='all', searchTerm='', activeSrc='all';
+
+// ===== SOURCE MAP =====
+const srcLabels={top50:'Java Top 50 Questions',oops50:'50 OOP Questions','9to5':'9to5 Hustlers — 150 Q&A',dsa70:'70 DSA Java Solutions',prog18:'Java Programs Part 1'};
+function getSource(q){
+  if(q.src) return q.src;
+  const id=q.id;
+  if((id>=1&&id<=10)||(id>=22&&id<=47)||(id>=194&&id<=195)) return 'top50';
+  if((id>=11&&id<=21)||(id>=91&&id<=110)||(id>=196&&id<=197)) return 'oops50';
+  if((id>=48&&id<=66)||(id>=111&&id<=158)||(id>=192&&id<=193)||(id>=198&&id<=228)) return '9to5';
+  if((id>=67&&id<=79)||(id>=159&&id<=184)||(id>=229&&id<=266)) return 'dsa70';
+  if((id>=80&&id<=90)||(id>=185&&id<=191)) return 'prog18';
+  return 'other';
+}
+{const _p=new URLSearchParams(location.search);const _s=_p.get('src');if(_s&&srcLabels[_s])activeSrc=_s;}
 
 // ===== HELPERS =====
 const catLabels={fundamentals:'Fundamentals',oops:'OOP',collections:'Collections',java8:'Java 8+',concurrency:'Concurrency',spring:'Spring Boot',jpa:'JPA & SQL',microservices:'Microservices',dsa:'DSA',programs:'Programs'};
@@ -1116,6 +1530,7 @@ const diffLabels={basic:'Basic',intermediate:'Intermediate',advanced:'Advanced'}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
 function matches(q){
+  if(activeSrc!=='all' && getSource(q)!==activeSrc) return false;
   if(activeCat!=='all' && q.cat!==activeCat) return false;
   if(activeDiff!=='all' && q.diff!==activeDiff) return false;
   if(searchTerm){const hay=`${q.q} ${q.topic} ${catLabels[q.cat]||''}`.toLowerCase(); if(!hay.includes(searchTerm)) return false;}
@@ -1128,7 +1543,8 @@ function renderCode(code){
   return `<div class="ip-code-block"><div class="ip-code-label">Java <button class="copy-btn" onclick="doCopy('${id}',this)">Copy</button></div><pre id="${id}"><code>${esc(code.trim())}</code></pre></div>`;
 }
 
-function renderCard(q){
+function renderCard(q,idx){
+  const numTag = activeSrc!=='all' ? `<span class="ip-qnum">Q${idx+1}</span> ` : '';
   return `<article class="ip-card" data-id="${q.id}">
     <div class="ip-card-header" role="button" tabindex="0" aria-expanded="false">
       <div class="ip-card-left">
@@ -1137,7 +1553,7 @@ function renderCard(q){
           <span class="ip-badge badge-${q.diff}">${diffLabels[q.diff]||q.diff}</span>
           ${q.topic?`<span class="ip-badge badge-topic">${q.topic}</span>`:''}
         </div>
-        <h3 class="ip-card-q">${q.q}</h3>
+        <h3 class="ip-card-q">${numTag}${q.q}</h3>
       </div>
       <span class="ip-toggle" aria-hidden="true">+</span>
     </div>
@@ -1148,18 +1564,26 @@ function renderCard(q){
 function render(){
   const visible=Q.filter(matches);
   const container=document.getElementById('ip-cards');
-  container.innerHTML=visible.length
-    ? visible.map(renderCard).join('')
-    : '<div class="ip-empty"><h3>No matches</h3><p>Try a different filter or search term.</p></div>';
+  let banner='';
+  if(activeSrc!=='all'){
+    const srcTotal=Q.filter(q=>getSource(q)===activeSrc).length;
+    banner=`<div class="ip-src-banner"><strong>${srcLabels[activeSrc]||activeSrc}</strong><span>${srcTotal} questions</span><button class="ip-src-clear" onclick="clearSrc()">× Show all</button></div>`;
+  }
+  container.innerHTML=banner+(visible.length
+    ? visible.map((q,i)=>renderCard(q,i)).join('')
+    : '<div class="ip-empty"><h3>No matches</h3><p>Try a different filter or search term.</p></div>');
 
   container.querySelectorAll('.ip-card-header').forEach(h=>{
     h.addEventListener('click',()=>toggle(h.closest('.ip-card')));
     h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(h.closest('.ip-card'));}});
   });
 
-  document.getElementById('ip-results-info').textContent=`Showing ${visible.length} of ${Q.length} questions`;
+  document.getElementById('ip-results-info').textContent=activeSrc!=='all'
+    ? `Showing ${visible.length} of ${Q.filter(q=>getSource(q)===activeSrc).length} from ${srcLabels[activeSrc]||activeSrc}`
+    : `Showing ${visible.length} of ${Q.length} questions`;
   updateCounts();
 }
+window.clearSrc=function(){activeSrc='all';history.replaceState(null,'',location.pathname+location.hash);render();};
 
 function toggle(card){
   const open=card.classList.toggle('is-open');
