@@ -370,10 +370,14 @@
             : vid ? `<a href="https://www.youtube.com/watch?v=${vid}" target="_blank" rel="noopener" class="chip-link">Ep ${n}</a>`
             : `<span class="chip-num">Ep ${n}</span>`;
           const nbLink = ep.href ? `<a href="${ep.href}" class="chip-nb" title="Open notebook">notebook</a>` : '';
+          const epTags = tags[`episode-${n}`] || [];
+          const chipTags = (epTags.includes('revise') ? '<span class="tag-pill tag-revise">Revise</span>' : '')
+            + (epTags.includes('indepth') ? '<span class="tag-pill tag-indepth">In-depth</span>' : '');
           return `<span class="today-chip">
             ${link}
             ${ep.title}
             ${nbLink}
+            ${chipTags}
             ${statusPill(s)}
             <button class="chip-x" type="button" data-unpick="${n}" title="Remove">&times;</button>
           </span>`;
