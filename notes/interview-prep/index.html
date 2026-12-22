@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interview Prep · Engineering Notes</title>
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <style>
+    .interview-page{max-width:1100px}
+    .ip-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap}
+    .ip-hero h1{margin:0;font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.04em}
+    .ip-hero h1 em{color:var(--accent);font-style:normal}
+    .ip-stats{display:flex;margin-top:36px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+    .ip-stat{flex:1;padding:14px 20px;text-align:center;border-right:1px solid var(--line)}
+    .ip-stat:last-child{border-right:0}
+    .ip-stat-num{display:block;font-size:1.8rem;font-weight:800;letter-spacing:-.04em;color:var(--accent)}
+    .ip-stat-label{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+    .ip-controls{margin-top:32px}
+    .ip-cats{display:flex;flex-wrap:wrap;gap:7px}
+    .ip-cat-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;transition:all 130ms}
+    .ip-cat-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .ip-cat-btn.is-active{border-color:var(--accent);color:#fff;background:var(--accent)}
+    .ip-cat-btn.is-active .cat-count{background:color-mix(in srgb,#000 20%,var(--accent))}
+    .cat-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--line);color:var(--muted);font-size:.7rem;font-weight:800}
+    .ip-search-row{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .ip-search{flex:1;min-width:200px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);background:var(--surface);font:inherit;font-size:.9rem}
+    .ip-search:focus{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:2px;border-color:var(--accent)}
+    .diff-btn{padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
+    .diff-btn:hover,.diff-btn.is-active{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+    .ip-results-info{margin-top:10px;color:var(--muted);font-size:.82rem}
+    .ip-cards{margin-top:14px;display:flex;flex-direction:column;gap:7px}
+    .ip-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;transition:border-color 130ms}
+    .ip-card.is-open{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+    .ip-card-header{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;cursor:pointer;user-select:none}
+    .ip-card-header:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:-2px;border-radius:12px}
+    .ip-card-left{flex:1;min-width:0}
+    .ip-card-badges{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+    .ip-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+    .badge-fundamentals{background:color-mix(in srgb,#4338ca 12%,var(--surface));color:#4338ca}
+    .badge-oops{background:color-mix(in srgb,#059669 12%,var(--surface));color:#059669}
+    .badge-collections{background:color-mix(in srgb,#d97706 12%,var(--surface));color:#d97706}
+    .badge-java8{background:color-mix(in srgb,#7c3aed 12%,var(--surface));color:#7c3aed}
+    .badge-concurrency{background:color-mix(in srgb,#dc2626 12%,var(--surface));color:#dc2626}
+    .badge-spring{background:color-mix(in srgb,#16a34a 12%,var(--surface));color:#16a34a}
+    .badge-jpa{background:color-mix(in srgb,#b45309 12%,var(--surface));color:#b45309}
+    .badge-microservices{background:color-mix(in srgb,#475569 15%,var(--surface));color:#475569}
+    .badge-dsa{background:color-mix(in srgb,#0d9488 12%,var(--surface));color:#0d9488}
+    .badge-programs{background:color-mix(in srgb,#e11d48 12%,var(--surface));color:#e11d48}
+    .badge-basic{background:color-mix(in srgb,#16a34a 10%,var(--surface));color:#16a34a}
+    .badge-intermediate{background:color-mix(in srgb,#d97706 10%,var(--surface));color:#d97706}
+    .badge-advanced{background:color-mix(in srgb,#dc2626 10%,var(--surface));color:#dc2626}
+    .badge-topic{background:color-mix(in srgb,var(--line) 60%,var(--surface));color:var(--muted)}
+    .ip-card-q{margin:0;font-size:.97rem;font-weight:700;line-height:1.4}
+    .ip-toggle{flex:0 0 24px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--line);color:var(--muted);font-size:1rem;font-weight:700;transition:transform 200ms,background 130ms;margin-top:1px;line-height:1}
+    .ip-card.is-open .ip-toggle{transform:rotate(45deg);background:var(--accent);color:#fff}
+    .ip-card-body{display:none;padding:0 16px 16px;border-top:1px solid var(--line);padding-top:13px}
+    .ip-card.is-open .ip-card-body{display:block}
+    .ip-card-body p{margin:0 0 9px;color:var(--muted);font-size:.9rem;line-height:1.65}
+    .ip-card-body p:last-child{margin-bottom:0}
+    .ip-card-body ul,.ip-card-body ol{margin:5px 0 9px;padding-left:20px;color:var(--muted);font-size:.9rem;line-height:1.65}
+    .ip-card-body li{margin-bottom:4px}
+    .ip-card-body strong{color:var(--ink)}
+    .ip-card-body table{width:100%;border-collapse:collapse;margin:9px 0;font-size:.82rem}
+    .ip-card-body th,.ip-card-body td{padding:6px 9px;border:1px solid var(--line);text-align:left;vertical-align:top}
+    .ip-card-body th{background:color-mix(in srgb,var(--line) 50%,var(--surface));color:var(--ink);font-weight:700}
+    .ip-card-body td{color:var(--muted)}
+    .ip-code-block{margin:12px 0 0;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,var(--surface));border:1px solid var(--line);overflow:hidden}
+    .ip-code-label{display:flex;justify-content:space-between;align-items:center;padding:5px 11px;background:color-mix(in srgb,var(--line) 55%,var(--surface));color:var(--muted);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .ip-code-block pre{margin:0;padding:12px 14px;overflow-x:auto}
+    .ip-code-block code{font:400 .79rem/1.6 "Fira Code","JetBrains Mono",ui-monospace,monospace;color:var(--ink)}
+    .copy-btn{padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--muted);font:600 .68rem/1 inherit;cursor:pointer;letter-spacing:.03em}
+    .copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .copy-btn.copied{border-color:#16a34a;color:#16a34a}
+    .ip-empty{padding:56px 20px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+    .ip-empty h3{margin:0;color:var(--muted);font-size:1.1rem}
+    .ip-empty p{margin:7px 0 0;color:var(--muted);font-size:.88rem}
+    @media(max-width:700px){
+      .ip-hero{flex-direction:column;align-items:flex-start}
+      .ip-stats{flex-direction:column}
+      .ip-stat{border-right:0;border-bottom:1px solid var(--line)}
+      .ip-stat:last-child{border-bottom:0}
+    }
+  </style>
+</head>
+<body>
+<main class="page interview-page">
+
+  <header class="ip-hero">
+    <div>
+      <p class="eyebrow"><a class="back-link" href="../../trackers/index.html">← Tracker</a> · Interview Prep</p>
+      <h1>Java Interview<br><em>Prep Hub</em></h1>
+      <p class="summary">110+ Q&amp;A cards across 10 topics — JVM internals, OOP, Collections, Java 8+, Concurrency, Spring Boot, JPA, Microservices, DSA, and Programs. Click any card to reveal the full answer.</p>
+    </div>
+    <a class="secondary-button" href="../../trackers/index.html" style="white-space:nowrap">Back to tracker →</a>
+  </header>
+
+  <div class="ip-stats">
+    <div class="ip-stat"><span class="ip-stat-num" id="stat-total">0</span><span class="ip-stat-label">Total Questions</span></div>
+    <div class="ip-stat"><span class="ip-stat-num" id="stat-basic">0</span><span class="ip-stat-label">Basic</span></div>
+    <div class="ip-stat"><span class="ip-stat-num" id="stat-inter">0</span><span class="ip-stat-label">Intermediate</span></div>
+    <div class="ip-stat"><span class="ip-stat-num" id="stat-adv">0</span><span class="ip-stat-label">Advanced</span></div>
+  </div>
+
+  <div class="ip-controls">
+    <div class="ip-cats" role="group" aria-label="Filter by topic">
+      <button class="ip-cat-btn is-active" type="button" data-cat="all">All <span class="cat-count" id="cnt-all">0</span></button>
+      <button class="ip-cat-btn" type="button" data-cat="fundamentals">Java Fundamentals <span class="cat-count" id="cnt-fundamentals">0</span></button>
+      <button class="ip-cat-btn" type="button" data-cat="oops">OOP <span class="cat-count" id="cnt-oops">0</span></button>
+      <button class="ip-cat-btn" type="button" data-cat="collections">Collections <span class="cat-count" id="cnt-collections">0</span></button>
+      <button class="ip-cat-btn" type="button" data-cat="java8">Java 8+ <span class="cat-count" id="cnt-java8">0</span></button>
+      <button class="ip-cat-btn" type="button" data-cat="concurrency">Concurrency <span class="cat-count" id="cnt-concurrency">0</span></button>
+      <button class="ip-cat-btn" type="button" data-cat="spring">Spring Boot <span class="cat-count" id="cnt-spring">0</span></button>
+      <button class="ip-cat-btn" type="button" data-cat="jpa">JPA &amp; SQL <span class="cat-count" id="cnt-jpa">0</span></button>
+      <button class="ip-cat-btn" type="button" data-cat="microservices">Microservices <span class="cat-count" id="cnt-microservices">0</span></button>
+      <button class="ip-cat-btn" type="button" data-cat="dsa">DSA <span class="cat-count" id="cnt-dsa">0</span></button>
+      <button class="ip-cat-btn" type="button" data-cat="programs">Programs <span class="cat-count" id="cnt-programs">0</span></button>
+    </div>
+    <div class="ip-search-row">
+      <input class="ip-search" type="search" id="ip-search" placeholder="Search questions, keywords, topics…" aria-label="Search questions">
+      <button class="diff-btn is-active" type="button" data-diff="all">All levels</button>
+      <button class="diff-btn" type="button" data-diff="basic">Basic</button>
+      <button class="diff-btn" type="button" data-diff="intermediate">Intermediate</button>
+      <button class="diff-btn" type="button" data-diff="advanced">Advanced</button>
+    </div>
+    <p class="ip-results-info" id="ip-results-info"></p>
+  </div>
+
+  <div id="ip-cards" class="ip-cards"></div>
+
+</main>
+<script>
+const Q=[
+// ===== JAVA FUNDAMENTALS =====
+{id:1,cat:'fundamentals',topic:'JVM',diff:'basic',
+q:'What is the difference between JVM, JDK, and JRE?',
+a:'<table><tr><th>Component</th><th>Contains</th><th>Used For</th></tr><tr><td><strong>JDK</strong></td><td>JRE + Compiler (javac) + Tools (jdb, javadoc)</td><td>Developing Java apps</td></tr><tr><td><strong>JRE</strong></td><td>JVM + Core Libraries</td><td>Running Java apps</td></tr><tr><td><strong>JVM</strong></td><td>Class Loader + Memory Areas + Execution Engine</td><td>Executing bytecode</td></tr></table><p><strong>Key:</strong> JDK ⊃ JRE ⊃ JVM. Write Once, Run Anywhere works because JVM abstracts the underlying OS.</p>',
+code:null},
+
+{id:2,cat:'fundamentals',topic:'JVM Architecture',diff:'intermediate',
+q:'Explain JVM architecture and the runtime data areas (Heap, Stack, Metaspace, Code Cache).',
+a:'<p>The JVM has 5 key runtime data areas:</p><ul><li><strong>Heap</strong> — Stores all objects. Shared across threads. Subject to GC. Divided into Young Gen (Eden + Survivor) and Old Gen.</li><li><strong>Stack</strong> — Per-thread. Stores method frames, local variables, operand stack. StackOverflowError on deep recursion.</li><li><strong>Metaspace</strong> — Stores class metadata. Replaced PermGen in Java 8. Grows dynamically from native memory.</li><li><strong>Code Cache</strong> — Stores JIT-compiled native code. Finite size — if full, JIT stops compiling.</li><li><strong>PC Register</strong> — Per-thread register tracking the address of the current instruction.</li></ul><p><strong>Common miss:</strong> Metaspace OutOfMemoryError occurs when too many classes are loaded (e.g., class-generation frameworks).</p>',
+code:null},
+
+{id:3,cat:'fundamentals',topic:'Compilation',diff:'basic',
+q:'What happens when you compile and run a Java program?',
+a:'<ol><li><strong>Compile:</strong> <code>javac Hello.java</code> → javac converts source code to <strong>bytecode</strong> (.class files) — platform-independent instructions for the JVM.</li><li><strong>Class Loading:</strong> ClassLoader loads .class file into memory, verifies bytecode, and prepares static fields.</li><li><strong>Linking:</strong> Verifies bytecode integrity, allocates memory for statics, resolves symbolic references.</li><li><strong>JIT Compilation:</strong> At runtime, the JVM interprets bytecode initially. Hot paths get JIT-compiled to native machine code for performance.</li><li><strong>Execution:</strong> The main() method is called on the main thread.</li></ol>',
+code:null},
+
+{id:4,cat:'fundamentals',topic:'JMM',diff:'intermediate',
+q:'What is the Java Memory Model (JMM)? What are happens-before relationships?',
+a:'<p>The JMM defines the rules for how threads interact via shared memory — specifically, which writes in one thread are <em>visible</em> to reads in another.</p><p><strong>Happens-before (HB):</strong> If action A happens-before action B, then A\'s effects are guaranteed visible to B.</p><p>Key HB rules:</p><ul><li>Program order: each action in a thread HB the next action in that thread</li><li>Monitor lock: unlock HB subsequent lock on the same monitor</li><li>Volatile write HB subsequent volatile read of the same field</li><li>Thread start: <code>Thread.start()</code> HB any action in the started thread</li><li>Thread join: all actions in a thread HB <code>Thread.join()</code> returning</li></ul><p>Without HB guarantees, the JVM can reorder instructions for performance, causing bugs that only appear in concurrent code.</p>',
+code:null},
+
+{id:5,cat:'fundamentals',topic:'JMM',diff:'intermediate',
+q:'What does volatile guarantee — and what does it NOT guarantee?',
+a:'<p><strong>volatile guarantees:</strong></p><ul><li><strong>Visibility</strong> — writes to a volatile variable are immediately visible to all threads</li><li><strong>Ordering</strong> — prevents instruction reordering around the volatile access (memory fence)</li></ul><p><strong>volatile does NOT guarantee:</strong></p><ul><li><strong>Atomicity</strong> — <code>count++</code> is a read-modify-write; volatile doesn\'t make it atomic</li><li><strong>Mutual exclusion</strong> — multiple threads can still race</li></ul><p>Use volatile for a flag that is written by one thread and read by others. Use <code>AtomicInteger</code> or <code>synchronized</code> when you need atomicity.</p>',
+code:null},
+
+{id:6,cat:'fundamentals',topic:'GC',diff:'advanced',
+q:'How does Garbage Collection work? What are the main GC algorithms in modern Java?',
+a:'<p><strong>GC identifies unreachable objects</strong> (no references from GC roots: local vars, static fields, JNI refs) and reclaims their memory.</p><p><strong>Generational hypothesis:</strong> Most objects die young → heap is split into Young Gen (short-lived) and Old Gen (long-lived).</p><table><tr><th>GC</th><th>Java version</th><th>Characteristic</th></tr><tr><td>Serial GC</td><td>All</td><td>Single thread, stop-the-world. For small heaps.</td></tr><tr><td>Parallel GC</td><td>Default Java 8</td><td>Multi-threaded, throughput-focused.</td></tr><tr><td>G1 GC</td><td>Default Java 9+</td><td>Region-based, balanced throughput + latency.</td></tr><tr><td>ZGC</td><td>Java 15+ GA</td><td>Sub-millisecond pauses, scalable to TB heaps.</td></tr><tr><td>Shenandoah</td><td>Java 15+</td><td>Ultra-low pause, concurrent compaction.</td></tr></table><p><strong>Key flags:</strong> <code>-Xms</code>, <code>-Xmx</code>, <code>-XX:+UseG1GC</code>, <code>-XX:MaxGCPauseMillis</code></p>',
+code:null},
+
+{id:7,cat:'fundamentals',topic:'Memory',diff:'intermediate',
+q:'What is Metaspace? How is it different from PermGen?',
+a:'<table><tr><th></th><th>PermGen (before Java 8)</th><th>Metaspace (Java 8+)</th></tr><tr><td>Location</td><td>JVM heap</td><td>Native memory (outside heap)</td></tr><tr><td>Default size</td><td>Fixed (64–256 MB)</td><td>Unlimited (bounded by OS memory)</td></tr><tr><td>OOM cause</td><td>Too many classes / string interns</td><td>Class leaks (ClassLoader not GC\'d)</td></tr><tr><td>Tuning flag</td><td>-XX:MaxPermSize</td><td>-XX:MaxMetaspaceSize</td></tr></table><p>Metaspace removes the common <em>OutOfMemoryError: PermGen space</em> from Java 7, but you can still get <em>OutOfMemoryError: Metaspace</em> in frameworks that dynamically generate many classes (e.g., Hibernate proxies, CGLIB).</p>',
+code:null},
+
+{id:8,cat:'fundamentals',topic:'Memory',diff:'basic',
+q:'What is the difference between Stack and Heap memory?',
+a:'<table><tr><th></th><th>Stack</th><th>Heap</th></tr><tr><td>Stores</td><td>Method frames, local primitives, references</td><td>All objects, instance variables</td></tr><tr><td>Scope</td><td>Per-thread, auto-managed</td><td>Shared across all threads</td></tr><tr><td>Lifetime</td><td>Until method returns</td><td>Until GC collects</td></tr><tr><td>Size</td><td>Small (default 512KB–1MB)</td><td>Large (-Xmx sets the max)</td></tr><tr><td>Error</td><td>StackOverflowError</td><td>OutOfMemoryError</td></tr></table><p>When you do <code>new Foo()</code>, the object lives on the heap; the reference variable lives on the stack.</p>',
+code:null},
+
+{id:9,cat:'fundamentals',topic:'Basics',diff:'basic',
+q:'Is Java pass-by-value or pass-by-reference?',
+a:'<p><strong>Always pass-by-value</strong> — but the value passed for objects is a <em>copy of the reference</em> (memory address).</p><p>For <strong>primitives</strong>: the actual value is copied. Changing it inside the method has no effect outside.</p><p>For <strong>objects</strong>: the reference (address) is copied. You can mutate the object\'s fields through that copy, and changes are visible outside. But reassigning the parameter (<code>obj = new Foo()</code>) doesn\'t affect the caller\'s reference.</p>',
+code:'public static void main(String[] args) {\n    int x = 5;\n    modify(x);         // x is still 5\n\n    StringBuilder sb = new StringBuilder("hello");\n    append(sb);        // sb is now "hello world"\n    reassign(sb);      // sb is still "hello world"\n}\nstatic void modify(int n)  { n = 99; }\nstatic void append(StringBuilder s) { s.append(" world"); }\nstatic void reassign(StringBuilder s) { s = new StringBuilder("new"); }'},
+
+{id:10,cat:'fundamentals',topic:'JVM',diff:'intermediate',
+q:'What is class loading? Explain the class loader hierarchy.',
+a:'<p>Class loading has 3 phases: <strong>Loading</strong> (read bytecode), <strong>Linking</strong> (verify + prepare + resolve), <strong>Initialization</strong> (run static blocks).</p><p><strong>Class Loader Hierarchy (parent delegation):</strong></p><ul><li><strong>Bootstrap ClassLoader</strong> — Loads core Java classes (java.lang, java.util) from rt.jar / JDK modules</li><li><strong>Extension / Platform ClassLoader</strong> — Loads JDK extension classes</li><li><strong>Application ClassLoader</strong> — Loads your app\'s classpath classes</li></ul><p><strong>Parent delegation:</strong> When a class is requested, the ClassLoader delegates to its parent first. Only loads itself if the parent can\'t find it. This prevents your code from overriding <code>java.lang.String</code>.</p>',
+code:null},
+
+// ===== OOP CONCEPTS =====
+{id:11,cat:'oops',topic:'Pillars',diff:'basic',
+q:'What are the 4 pillars of OOP? Give a one-line definition for each.',
+a:'<table><tr><th>Pillar</th><th>Definition</th><th>Java Mechanism</th></tr><tr><td><strong>Encapsulation</strong></td><td>Bind data and methods together; hide internal state</td><td>private fields + getters/setters</td></tr><tr><td><strong>Abstraction</strong></td><td>Expose only essential behaviour; hide implementation</td><td>abstract class / interface</td></tr><tr><td><strong>Inheritance</strong></td><td>Acquire properties and behaviour from a parent class</td><td>extends / implements</td></tr><tr><td><strong>Polymorphism</strong></td><td>One interface, many implementations</td><td>Overriding (runtime) / Overloading (compile-time)</td></tr></table>',
+code:null},
+
+{id:12,cat:'oops',topic:'Encapsulation',diff:'basic',
+q:'What is encapsulation and why is it important?',
+a:'<p>Encapsulation is the bundling of data (fields) and the methods that operate on that data into a single unit (class), while <strong>restricting direct access</strong> to the internal state.</p><p><strong>How to achieve:</strong></p><ul><li>Declare fields <code>private</code></li><li>Provide <code>public</code> getters/setters with validation logic</li></ul><p><strong>Benefits:</strong></p><ul><li>Control over what can be changed and how</li><li>Easier to validate inputs (e.g., reject negative age)</li><li>Internal representation can change without breaking callers</li><li>Makes classes easier to test and maintain</li></ul>',
+code:'public class BankAccount {\n    private double balance;\n\n    public double getBalance() { return balance; }\n\n    public void deposit(double amount) {\n        if (amount <= 0) throw new IllegalArgumentException("Amount must be positive");\n        balance += amount;\n    }\n}'},
+
+{id:13,cat:'oops',topic:'Abstraction',diff:'basic',
+q:'What is the difference between abstraction and encapsulation?',
+a:'<table><tr><th></th><th>Abstraction</th><th>Encapsulation</th></tr><tr><td>Goal</td><td>Hide <em>what</em> implementation details exist</td><td>Hide <em>how</em> data is stored internally</td></tr><tr><td>Focus</td><td>Design / interface level</td><td>Implementation level</td></tr><tr><td>Mechanism</td><td>Abstract classes, interfaces</td><td>private fields, getters/setters</td></tr><tr><td>Example</td><td>List interface hides ArrayList vs LinkedList</td><td>ArrayList hides its internal array</td></tr></table><p>Think of a car: Abstraction = the steering wheel (you don\'t need to know how it works). Encapsulation = the hood (internals are hidden and protected).</p>',
+code:null},
+
+{id:14,cat:'oops',topic:'Inheritance',diff:'basic',
+q:'Why doesn\'t Java support multiple inheritance through classes? What is the diamond problem?',
+a:'<p><strong>Diamond Problem:</strong> If class C inherits from both A and B, and both A and B override a method from their common parent, which version does C inherit?</p><p>Java avoids this ambiguity by allowing a class to <strong>extend only one class</strong>. However, Java supports:</p><ul><li><strong>Multiple interface implementation</strong> — a class can implement many interfaces</li><li><strong>Default methods</strong> (Java 8+) — if two interfaces provide conflicting default methods, the implementing class <em>must</em> override to resolve the conflict</li></ul>',
+code:'interface A { default String greet() { return "Hello from A"; } }\ninterface B { default String greet() { return "Hello from B"; } }\n\nclass C implements A, B {\n    @Override\n    public String greet() { return A.super.greet(); } // must resolve\n}'},
+
+{id:15,cat:'oops',topic:'Polymorphism',diff:'basic',
+q:'What is the difference between method overloading and method overriding?',
+a:'<table><tr><th></th><th>Overloading</th><th>Overriding</th></tr><tr><td>Also called</td><td>Compile-time polymorphism</td><td>Runtime polymorphism</td></tr><tr><td>Occurs in</td><td>Same class</td><td>Subclass</td></tr><tr><td>Method name</td><td>Same</td><td>Same</td></tr><tr><td>Parameters</td><td>Must differ (type/count/order)</td><td>Must be identical</td></tr><tr><td>Return type</td><td>Can differ</td><td>Same (or covariant subtype)</td></tr><tr><td>Access modifier</td><td>Can be anything</td><td>Can\'t be more restrictive</td></tr><tr><td>static/private</td><td>Can overload</td><td>Cannot override (method hiding)</td></tr></table>',
+code:null},
+
+{id:16,cat:'oops',topic:'Polymorphism',diff:'intermediate',
+q:'Can static methods be overridden? What is method hiding?',
+a:'<p><strong>No, static methods cannot be overridden</strong> — they belong to the class, not the instance. If a subclass defines a static method with the same signature, that is called <strong>method hiding</strong>.</p><p>With method hiding, which version runs depends on the <em>reference type</em> (compile-time), not the <em>object type</em> (runtime).</p><p>Similarly, private methods can\'t be overridden because they\'re not visible to subclasses.</p>',
+code:'class Animal {\n    public static void speak() { System.out.println("Animal speaks"); }\n}\nclass Dog extends Animal {\n    public static void speak() { System.out.println("Dog barks"); }\n}\npublic class Test {\n    public static void main(String[] args) {\n        Animal a = new Dog();\n        a.speak(); // "Animal speaks" — method hiding, NOT polymorphism\n    }\n}'},
+
+{id:17,cat:'oops',topic:'Abstract vs Interface',diff:'intermediate',
+q:'Abstract class vs Interface — when do you use each?',
+a:'<table><tr><th></th><th>Abstract Class</th><th>Interface</th></tr><tr><td>Instantiation</td><td>No</td><td>No</td></tr><tr><td>Methods</td><td>Abstract + concrete</td><td>Abstract + default + static (Java 8+)</td></tr><tr><td>Fields</td><td>Any (instance vars)</td><td>public static final constants only</td></tr><tr><td>Constructor</td><td>Yes</td><td>No</td></tr><tr><td>Inheritance</td><td>Single (extends)</td><td>Multiple (implements)</td></tr><tr><td>Use when</td><td>Partial implementation; "is-a" with shared state</td><td>Capability contract; unrelated classes; multiple contracts</td></tr></table><p><strong>Rule of thumb:</strong> Prefer interfaces for type definitions. Use abstract classes when you have shared code or state to pass down.</p>',
+code:null},
+
+{id:18,cat:'oops',topic:'Immutability',diff:'intermediate',
+q:'How do you create an immutable class in Java?',
+a:'<p>An immutable class: once created, its state never changes. <code>String</code>, <code>Integer</code>, <code>LocalDate</code> are examples.</p><p><strong>Rules:</strong></p><ol><li>Declare the class <code>final</code> (prevents subclassing)</li><li>All fields <code>private final</code></li><li>No setters</li><li>Initialize all fields via constructor</li><li>For mutable field types (arrays, collections): make defensive copies in the constructor and in getters</li></ol>',
+code:'public final class ImmutablePoint {\n    private final int x;\n    private final int y;\n    private final int[] coords;\n\n    public ImmutablePoint(int x, int y, int[] coords) {\n        this.x = x;\n        this.y = y;\n        this.coords = coords.clone(); // defensive copy\n    }\n\n    public int getX() { return x; }\n    public int[] getCoords() { return coords.clone(); } // defensive copy in getter\n}'},
+
+{id:19,cat:'oops',topic:'Design',diff:'intermediate',
+q:'What is composition vs inheritance? Which is preferred?',
+a:'<p><strong>Inheritance</strong> ("is-a"): subclass extends parent; reuses code but creates tight coupling. Changes to parent break subclasses.</p><p><strong>Composition</strong> ("has-a"): class holds a reference to another object; delegates to it. Loose coupling, more flexible.</p><p><strong>Prefer composition over inheritance</strong> (Effective Java Item 18) except when a genuine "is-a" relationship exists and the parent is designed for extension.</p>',
+code:'// Inheritance (tighter coupling)\nclass Stack extends ArrayList<Object> { ... } // exposes all ArrayList methods!\n\n// Composition (better)\nclass Stack {\n    private final Deque<Object> store = new ArrayDeque<>();\n    public void push(Object o) { store.push(o); }\n    public Object pop()        { return store.pop(); }\n}'},
+
+{id:20,cat:'oops',topic:'Design',diff:'intermediate',
+q:'What is dynamic method dispatch?',
+a:'<p>Dynamic method dispatch is the mechanism by which a call to an overridden method is resolved at <strong>runtime</strong> based on the actual type of the object (not the reference type). It is the foundation of runtime polymorphism.</p>',
+code:'class Shape {\n    void draw() { System.out.println("Drawing Shape"); }\n}\nclass Circle extends Shape {\n    @Override void draw() { System.out.println("Drawing Circle"); }\n}\npublic class Test {\n    public static void main(String[] args) {\n        Shape s = new Circle(); // reference type = Shape\n        s.draw();               // prints "Drawing Circle" — runtime dispatch\n    }\n}'},
+
+{id:21,cat:'oops',topic:'Design',diff:'basic',
+q:'What is tight coupling vs loose coupling? How do you reduce coupling?',
+a:'<p><strong>Tight coupling:</strong> classes directly depend on concrete implementations — a change in one forces changes in others. Hard to test, hard to extend.</p><p><strong>Loose coupling:</strong> classes depend on abstractions (interfaces). Easy to swap implementations.</p><p><strong>How to reduce coupling:</strong></p><ul><li>Program to interfaces, not implementations</li><li>Use Dependency Injection (pass dependencies in; don\'t create them inside)</li><li>Apply SOLID principles, especially Dependency Inversion</li></ul>',
+code:null},
+
+// ===== COLLECTIONS =====
+{id:22,cat:'collections',topic:'ArrayList',diff:'intermediate',
+q:'How does ArrayList work internally?',
+a:'<p>ArrayList is backed by a <strong>dynamic array</strong> (Object[]).</p><ul><li><strong>Default capacity:</strong> 10</li><li><strong>Growth:</strong> When full, creates a new array at <code>newCapacity = oldCapacity * 1.5</code> and copies all elements (O(n) copy, amortized O(1) add)</li><li><strong>Random access:</strong> O(1) — direct index into the array</li><li><strong>Insert/delete at middle:</strong> O(n) — must shift elements</li><li><strong>Memory:</strong> Can waste up to 50% if capacity >> size</li></ul><p>Use <code>new ArrayList<>(expectedSize)</code> to avoid repeated resizing when you know the size upfront.</p>',
+code:null},
+
+{id:23,cat:'collections',topic:'HashMap',diff:'intermediate',
+q:'How does HashMap work internally? What happens on collision?',
+a:'<p>HashMap uses an array of <strong>buckets</strong> (Node[]). The index for a key is determined by <code>index = (n-1) & hash(key)</code>.</p><p><strong>Collision resolution:</strong></p><ul><li>Java 8+ uses a <strong>linked list</strong> within a bucket when size ≤ 8 entries</li><li>Converts to a <strong>Red-Black Tree</strong> when bucket size > 8 (and total capacity ≥ 64) → O(log n) lookup instead of O(n)</li></ul><p><strong>Key metrics:</strong></p><ul><li><strong>Default capacity:</strong> 16</li><li><strong>Load factor:</strong> 0.75 — when 75% full, resize to 2× and rehash</li><li><strong>Time complexity:</strong> O(1) average get/put; O(log n) worst case (tree bucket)</li></ul><p>Keys must correctly implement <code>hashCode()</code> and <code>equals()</code>.</p>',
+code:null},
+
+{id:24,cat:'collections',topic:'ConcurrentHashMap',diff:'intermediate',
+q:'ConcurrentHashMap vs Hashtable — what is the difference?',
+a:'<table><tr><th></th><th>Hashtable</th><th>ConcurrentHashMap</th></tr><tr><td>Null keys/values</td><td>Not allowed</td><td>Not allowed</td></tr><tr><td>Locking</td><td>Whole-table lock (synchronized methods)</td><td>Bucket-level lock (Java 8: CAS + synchronized)</td></tr><tr><td>Performance</td><td>Poor under concurrent access</td><td>High concurrency; reads rarely block</td></tr><tr><td>Iterator</td><td>Fail-fast</td><td>Weakly consistent (no CME)</td></tr><tr><td>Legacy</td><td>Yes (extends Dictionary)</td><td>No</td></tr></table><p>Always prefer ConcurrentHashMap over Hashtable for thread-safe maps.</p>',
+code:null},
+
+{id:25,cat:'collections',topic:'Map Comparison',diff:'basic',
+q:'HashMap vs LinkedHashMap vs TreeMap — when to use each?',
+a:'<table><tr><th>Map</th><th>Ordering</th><th>Null key</th><th>Time Complexity</th><th>Use when</th></tr><tr><td><strong>HashMap</strong></td><td>None (random)</td><td>1 null key</td><td>O(1) avg</td><td>Fast lookup, ordering doesn\'t matter</td></tr><tr><td><strong>LinkedHashMap</strong></td><td>Insertion order (or access order)</td><td>1 null key</td><td>O(1) avg</td><td>Need insertion-order iteration (e.g., LRU cache)</td></tr><tr><td><strong>TreeMap</strong></td><td>Sorted (natural or Comparator)</td><td>No</td><td>O(log n)</td><td>Range queries, sorted key iteration</td></tr></table>',
+code:null},
+
+{id:26,cat:'collections',topic:'Set Comparison',diff:'basic',
+q:'HashSet vs LinkedHashSet vs TreeSet — differences?',
+a:'<table><tr><th>Set</th><th>Ordering</th><th>Null?</th><th>Performance</th></tr><tr><td><strong>HashSet</strong></td><td>No order</td><td>1 null</td><td>O(1) avg add/contains</td></tr><tr><td><strong>LinkedHashSet</strong></td><td>Insertion order</td><td>1 null</td><td>O(1) avg, slightly slower than HashSet</td></tr><tr><td><strong>TreeSet</strong></td><td>Sorted (natural/Comparator)</td><td>No</td><td>O(log n) add/contains</td></tr></table><p>All three disallow duplicate elements. HashSet is the default; LinkedHashSet when iteration order matters; TreeSet for sorted membership checks.</p>',
+code:null},
+
+{id:27,cat:'collections',topic:'Comparator',diff:'intermediate',
+q:'What is the difference between Comparable and Comparator?',
+a:'<table><tr><th></th><th>Comparable</th><th>Comparator</th></tr><tr><td>Package</td><td>java.lang</td><td>java.util</td></tr><tr><td>Method</td><td>compareTo(T o)</td><td>compare(T o1, T o2)</td></tr><tr><td>Class modified</td><td>The class itself</td><td>Separate class / lambda</td></tr><tr><td>Sort type</td><td>Natural ordering (single)</td><td>Custom ordering (multiple)</td></tr><tr><td>Use when</td><td>Class has a natural order (Integer, String)</td><td>Need multiple orderings, or can\'t modify the class</td></tr></table>',
+code:'// Comparable: class defines its own ordering\nclass Person implements Comparable<Person> {\n    public int compareTo(Person o) { return this.age - o.age; }\n}\n\n// Comparator: external, multiple orderings\nList<Person> people = ...;\npeople.sort(Comparator.comparing(Person::getName).thenComparing(Person::getAge));'},
+
+{id:28,cat:'collections',topic:'Iterators',diff:'intermediate',
+q:'What is fail-fast vs weakly consistent iterator?',
+a:'<p><strong>Fail-fast</strong> (ArrayList, HashMap, etc.): Throws <code>ConcurrentModificationException</code> immediately if the collection is structurally modified while iterating. Uses a <code>modCount</code> counter to detect changes. Not guaranteed to throw — it\'s best-effort.</p><p><strong>Weakly consistent</strong> (ConcurrentHashMap, CopyOnWriteArrayList, etc.): Does not throw ConcurrentModificationException. Reflects some subset of changes made after the iterator was created. Safe to iterate while other threads modify the collection.</p>',
+code:null},
+
+{id:29,cat:'collections',topic:'Generics',diff:'intermediate',
+q:'What is type erasure in Java generics?',
+a:'<p>At compile time, generic type information is used for type checking. At <strong>runtime, generic types are erased</strong> — <code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code> are both just <code>List</code> at runtime.</p><p><strong>Consequences:</strong></p><ul><li>Can\'t do <code>new T()</code> or <code>instanceof List&lt;String&gt;</code></li><li>Can\'t create generic arrays (<code>new T[10]</code>)</li><li>Method overloading by generic type alone is impossible</li></ul><p>Type erasure was chosen for backwards compatibility with Java 1.4 code that didn\'t use generics.</p>',
+code:null},
+
+{id:30,cat:'collections',topic:'Generics',diff:'advanced',
+q:'What is PECS? (Producer Extends, Consumer Super)',
+a:'<p>PECS is a guideline for using bounded wildcards:</p><ul><li><strong>Producer Extends:</strong> If you are reading (producing values) from a generic collection, use <code>&lt;? extends T&gt;</code></li><li><strong>Consumer Super:</strong> If you are writing (consuming values) into a generic collection, use <code>&lt;? super T&gt;</code></li></ul>',
+code:'// Producer: reading numbers from a list — use extends\npublic double sum(List<? extends Number> list) {\n    return list.stream().mapToDouble(Number::doubleValue).sum();\n}\n\n// Consumer: writing integers into a list — use super\npublic void addNumbers(List<? super Integer> list) {\n    list.add(1); list.add(2);\n}\n// Can pass List<Integer>, List<Number>, or List<Object>'},
+
+{id:31,cat:'collections',topic:'Thread-safe',diff:'intermediate',
+q:'What is CopyOnWriteArrayList? When would you use it?',
+a:'<p><strong>CopyOnWriteArrayList</strong> creates a fresh copy of the underlying array on every write (add, remove, set). Reads require no locking.</p><p><strong>Pros:</strong></p><ul><li>Perfectly thread-safe for concurrent reads</li><li>No ConcurrentModificationException — iterators work on a snapshot</li></ul><p><strong>Cons:</strong></p><ul><li>Write operations are expensive — O(n) copy each time</li><li>High memory usage</li></ul><p><strong>Use when:</strong> reads vastly outnumber writes (e.g., event listener lists, read-mostly configuration).</p>',
+code:null},
+
+// ===== JAVA 8+ =====
+{id:32,cat:'java8',topic:'Functional',diff:'basic',
+q:'What is a functional interface? Name the key built-in ones.',
+a:'<p>A functional interface has <strong>exactly one abstract method</strong>. It can have multiple default or static methods. The <code>@FunctionalInterface</code> annotation is optional but recommended.</p><table><tr><th>Interface</th><th>Method</th><th>Use</th></tr><tr><td>Predicate&lt;T&gt;</td><td>boolean test(T)</td><td>Filtering</td></tr><tr><td>Function&lt;T,R&gt;</td><td>R apply(T)</td><td>Transforming</td></tr><tr><td>Consumer&lt;T&gt;</td><td>void accept(T)</td><td>Side effects</td></tr><tr><td>Supplier&lt;T&gt;</td><td>T get()</td><td>Lazy supply</td></tr><tr><td>BiFunction&lt;T,U,R&gt;</td><td>R apply(T,U)</td><td>Two-arg transform</td></tr><tr><td>UnaryOperator&lt;T&gt;</td><td>T apply(T)</td><td>Same-type transform</td></tr></table>',
+code:null},
+
+{id:33,cat:'java8',topic:'Streams',diff:'basic',
+q:'What is the difference between intermediate and terminal stream operations?',
+a:'<p><strong>Intermediate operations</strong> return a new Stream — they are <em>lazy</em> (not executed until a terminal operation is called):</p><ul><li>filter, map, flatMap, peek, distinct, sorted, limit, skip</li></ul><p><strong>Terminal operations</strong> produce a result or side effect and trigger evaluation of the pipeline:</p><ul><li>collect, forEach, count, reduce, findFirst, findAny, anyMatch, allMatch, toList</li></ul><p><strong>Laziness benefit:</strong> <code>stream.filter(...).findFirst()</code> stops processing after the first match — doesn\'t evaluate the whole list.</p>',
+code:'List<String> names = List.of("Alice","Bob","Charlie","David");\nOptional<String> first = names.stream()\n    .filter(s -> s.length() > 4)   // intermediate — lazy\n    .map(String::toUpperCase)       // intermediate — lazy\n    .findFirst();                   // terminal — triggers evaluation\n// prints "CHARLIE"'},
+
+{id:34,cat:'java8',topic:'Streams',diff:'intermediate',
+q:'What is the difference between map() and flatMap() in streams?',
+a:'<p><strong>map()</strong> applies a 1-to-1 transformation to each element.</p><p><strong>flatMap()</strong> applies a 1-to-many transformation and flattens the resulting streams into one.</p>',
+code:'// map: each element maps to exactly one result\nList<String> words = List.of("hello", "world");\nList<Integer> lengths = words.stream()\n    .map(String::length) // [5, 5]\n    .collect(Collectors.toList());\n\n// flatMap: each element maps to a Stream, all flattened\nList<List<Integer>> nested = List.of(List.of(1,2), List.of(3,4));\nList<Integer> flat = nested.stream()\n    .flatMap(Collection::stream) // [1, 2, 3, 4]\n    .collect(Collectors.toList());'},
+
+{id:35,cat:'java8',topic:'Streams',diff:'intermediate',
+q:'What are the pitfalls of parallel streams?',
+a:'<ul><li><strong>Shared mutable state</strong> — if any operation modifies shared state, results are unpredictable</li><li><strong>Order</strong> — operations like <code>forEach</code> don\'t guarantee order; use <code>forEachOrdered</code> if needed</li><li><strong>Thread pool</strong> — parallel streams use the common ForkJoinPool; CPU-bound tasks on many parallel streams compete with each other</li><li><strong>Blocking I/O</strong> — using parallel streams for I/O can exhaust the common pool, starving other tasks</li><li><strong>Small data</strong> — overhead of splitting + merging can exceed the benefit for small lists</li></ul><p>Only use parallel streams for CPU-intensive operations on large datasets with no shared mutable state.</p>',
+code:null},
+
+{id:36,cat:'java8',topic:'Async',diff:'advanced',
+q:'CompletableFuture: what is the difference between thenApply, thenCompose, and thenCombine?',
+a:'<table><tr><th>Method</th><th>Use for</th><th>Signature</th></tr><tr><td>thenApply</td><td>Synchronous transformation of result</td><td>Function&lt;T,U&gt;</td></tr><tr><td>thenCompose</td><td>Chain another async call (flatMap)</td><td>Function&lt;T, CompletableFuture&lt;U&gt;&gt;</td></tr><tr><td>thenCombine</td><td>Combine two independent futures when both complete</td><td>(T, U) → V</td></tr></table>',
+code:'CompletableFuture<String> future = CompletableFuture.supplyAsync(() -> "user-id")\n    .thenApply(id -> id.toUpperCase())         // sync transform\n    .thenCompose(id -> fetchUser(id))           // chain async call (avoid nested CF)\n    .thenCombine(fetchRoles(), (user, roles)    // combine two independents\n        -> user + " has " + roles);\n\nfuture.thenAccept(System.out::println);'},
+
+{id:37,cat:'java8',topic:'Optional',diff:'intermediate',
+q:'What is Optional? How should it be used (and misused)?',
+a:'<p><strong>Optional&lt;T&gt;</strong> is a container that may or may not hold a non-null value. It makes the absence of a value explicit in an API, eliminating NPE surprises.</p><p><strong>Correct use:</strong></p><ul><li>As a return type for methods that may return no value: <code>Optional&lt;User&gt; findById(long id)</code></li><li>Chain operations: <code>opt.map(...).filter(...).orElse(...)</code></li></ul><p><strong>Misuse (don\'t do this):</strong></p><ul><li>As a field type — use null for fields, it\'s cheaper</li><li>As a method parameter — forces callers to wrap values unnecessarily</li><li>Calling <code>get()</code> without checking <code>isPresent()</code> — defeats the purpose</li><li>Using <code>Optional.of(x)</code> where x can be null — use <code>Optional.ofNullable(x)</code></li></ul>',
+code:null},
+
+{id:38,cat:'java8',topic:'Modern Java',diff:'intermediate',
+q:'What are records, sealed classes, and virtual threads? (Java 14–21)',
+a:'<p><strong>Records (Java 16):</strong> Concise immutable data carriers. Auto-generates constructor, getters, equals, hashCode, toString.</p><pre style="background:transparent;padding:0;font-size:.8rem">record Point(int x, int y) {}</pre><p><strong>Sealed Classes (Java 17):</strong> Restricts which classes can extend/implement a type. Enables exhaustive pattern matching.</p><pre style="background:transparent;padding:0;font-size:.8rem">sealed interface Shape permits Circle, Rectangle, Triangle {}</pre><p><strong>Virtual Threads (Java 21):</strong> Lightweight threads managed by the JVM, not the OS. Can create millions of them. Designed for I/O-bound workloads. Enables thread-per-request servers at scale without reactive programming complexity.</p>',
+code:null},
+
+// ===== CONCURRENCY =====
+{id:39,cat:'concurrency',topic:'Thread Basics',diff:'basic',
+q:'Thread vs Runnable vs Callable — what is the difference?',
+a:'<table><tr><th></th><th>Thread</th><th>Runnable</th><th>Callable&lt;V&gt;</th></tr><tr><td>How</td><td>Extend Thread</td><td>Implement Runnable</td><td>Implement Callable</td></tr><tr><td>Method</td><td>run()</td><td>run()</td><td>call()</td></tr><tr><td>Return value</td><td>None</td><td>None (void)</td><td>Yes (generic type V)</td></tr><tr><td>Throws</td><td>No checked exceptions</td><td>No checked exceptions</td><td>Checked exceptions allowed</td></tr><tr><td>Use with</td><td>Direct</td><td>ExecutorService</td><td>ExecutorService → Future&lt;V&gt;</td></tr></table><p>Prefer Runnable/Callable over extending Thread — it keeps your class free to extend something else and separates the task from the thread mechanism.</p>',
+code:null},
+
+{id:40,cat:'concurrency',topic:'Synchronization',diff:'intermediate',
+q:'What does the synchronized keyword guarantee?',
+a:'<p><strong>synchronized</strong> provides two guarantees:</p><ol><li><strong>Mutual exclusion (atomicity):</strong> Only one thread can execute a synchronized block/method at a time for the same monitor (lock object)</li><li><strong>Visibility:</strong> When a thread exits a synchronized block, all writes are flushed to main memory. When a thread enters, it reads fresh values.</li></ol><p><strong>synchronized on instance method</strong> → locks on <code>this</code></p><p><strong>synchronized on static method</strong> → locks on the Class object</p><p><strong>synchronized on block</strong> → locks on the specified object (preferred — finer granularity)</p>',
+code:null},
+
+{id:41,cat:'concurrency',topic:'Locks',diff:'intermediate',
+q:'What is the difference between Lock and synchronized?',
+a:'<table><tr><th></th><th>synchronized</th><th>Lock (ReentrantLock)</th></tr><tr><td>Acquisition</td><td>Implicit (enter block)</td><td>Explicit: lock.lock()</td></tr><tr><td>Release</td><td>Implicit (exit block)</td><td>Explicit: lock.unlock() (finally!)</td></tr><tr><td>Trylock</td><td>No</td><td>Yes: tryLock(), tryLock(timeout)</td></tr><tr><td>Interruptible</td><td>No</td><td>Yes: lockInterruptibly()</td></tr><tr><td>Fairness</td><td>No guarantee</td><td>Optional: new ReentrantLock(true)</td></tr><tr><td>Condition vars</td><td>wait/notify</td><td>newCondition() — multiple per lock</td></tr></table>',
+code:null},
+
+{id:42,cat:'concurrency',topic:'Thread Methods',diff:'intermediate',
+q:'What is the difference between wait() and sleep()?',
+a:'<table><tr><th></th><th>wait()</th><th>sleep()</th></tr><tr><td>Class</td><td>Object</td><td>Thread</td></tr><tr><td>Releases lock?</td><td>Yes — releases the monitor</td><td>No — holds the lock</td></tr><tr><td>Call from</td><td>Must be inside synchronized block</td><td>Anywhere</td></tr><tr><td>Wakeup</td><td>notify() / notifyAll() / timeout</td><td>After specified time</td></tr><tr><td>Use for</td><td>Inter-thread communication (producer-consumer)</td><td>Pausing execution for a time</td></tr></table>',
+code:null},
+
+{id:43,cat:'concurrency',topic:'ThreadLocal',diff:'intermediate',
+q:'What is ThreadLocal and when should you use it?',
+a:'<p><code>ThreadLocal&lt;T&gt;</code> provides a separate copy of a variable for each thread. Each thread sees its own isolated value.</p><p><strong>Use cases:</strong></p><ul><li>Per-thread SimpleDateFormat (not thread-safe)</li><li>Database connections or transactions per request</li><li>Request-scoped context in a web framework (user ID, trace ID)</li></ul><p><strong>Warning:</strong> Always call <code>remove()</code> in a finally block when using ThreadLocal in thread pools. Worker threads are reused, so stale values from a previous request can leak into the next one.</p>',
+code:null},
+
+{id:44,cat:'concurrency',topic:'ExecutorService',diff:'intermediate',
+q:'What are the different types of thread pools in ExecutorService?',
+a:'<table><tr><th>Factory</th><th>Thread pool type</th><th>Use when</th></tr><tr><td>newFixedThreadPool(n)</td><td>Fixed-size pool</td><td>Bounded concurrency; CPU-intensive tasks</td></tr><tr><td>newCachedThreadPool()</td><td>Unbounded, reuses idle threads</td><td>Short-lived async tasks; variable load</td></tr><tr><td>newSingleThreadExecutor()</td><td>Single worker thread</td><td>Sequential task queue</td></tr><tr><td>newScheduledThreadPool(n)</td><td>Fixed pool + scheduling</td><td>Recurring/delayed tasks</td></tr><tr><td>newVirtualThreadPerTaskExecutor()</td><td>Virtual threads (Java 21)</td><td>High-concurrency I/O workloads</td></tr></table>',
+code:null},
+
+{id:45,cat:'concurrency',topic:'Patterns',diff:'intermediate',
+q:'What is the difference between CountDownLatch and CyclicBarrier?',
+a:'<table><tr><th></th><th>CountDownLatch</th><th>CyclicBarrier</th></tr><tr><td>Reusable?</td><td>No — single use</td><td>Yes — resets after each barrier trip</td></tr><tr><td>Direction</td><td>N threads signal 1 (or more) waiting</td><td>N threads wait for each other</td></tr><tr><td>Use case</td><td>Wait for N events to complete (startup, downloads)</td><td>Phased computations; parallel simulation steps</td></tr><tr><td>Method</td><td>countDown() / await()</td><td>await() on all parties</td></tr></table>',
+code:null},
+
+{id:46,cat:'concurrency',topic:'Problems',diff:'intermediate',
+q:'What is deadlock, livelock, and starvation?',
+a:'<ul><li><strong>Deadlock:</strong> Two or more threads each hold a lock and wait for a lock the other holds — both blocked forever. Prevention: always acquire locks in the same order.</li><li><strong>Livelock:</strong> Threads keep responding to each other and changing state, but no progress is made. Like two people stepping aside simultaneously in a corridor — both keep mirroring the other.</li><li><strong>Starvation:</strong> A thread never gets CPU time because other (higher-priority or more frequent) threads always get the lock first. Can occur with unfair locks or priority scheduling.</li></ul>',
+code:null},
+
+{id:47,cat:'concurrency',topic:'Atomic',diff:'intermediate',
+q:'How do Atomic classes work (AtomicInteger, AtomicReference)?',
+a:'<p>Atomic classes use <strong>Compare-And-Swap (CAS)</strong> hardware instructions — a CPU-level operation that atomically checks if a memory location still holds an expected value, and updates it only if it does. If not, it retries (spin loop).</p><p>This is lock-free — no synchronized block, no blocking. Faster than locks under low contention.</p>',
+code:'AtomicInteger counter = new AtomicInteger(0);\n\n// Thread-safe increment without synchronized\ncounter.incrementAndGet(); // CAS: read 0, write 1\n\n// CAS manually\nint oldVal = counter.get();\nboolean success = counter.compareAndSet(oldVal, oldVal + 10);\n// success=false if another thread changed it first; retry if needed'},
+
+// ===== SPRING BOOT =====
+{id:48,cat:'spring',topic:'Core',diff:'basic',
+q:'What is IoC and Dependency Injection? What are the injection types?',
+a:'<p><strong>Inversion of Control (IoC):</strong> The framework creates and manages objects (beans) instead of your code doing it with <code>new</code>.</p><p><strong>Dependency Injection:</strong> Dependencies are provided to a class from outside, not created inside it.</p><table><tr><th>Type</th><th>How</th><th>Recommended?</th></tr><tr><td>Constructor injection</td><td>@Autowired on constructor (implicit in Spring 4.3+)</td><td>Yes — makes dependencies explicit, enables immutability, easier testing</td></tr><tr><td>Setter injection</td><td>@Autowired on setter method</td><td>For optional dependencies</td></tr><tr><td>Field injection</td><td>@Autowired on field</td><td>No — hides dependencies, hard to test without Spring</td></tr></table>',
+code:null},
+
+{id:49,cat:'spring',topic:'Bean',diff:'intermediate',
+q:'What are Spring bean scopes?',
+a:'<table><tr><th>Scope</th><th>One instance per</th><th>Default?</th></tr><tr><td>singleton</td><td>ApplicationContext</td><td>Yes</td></tr><tr><td>prototype</td><td>Each injection/request</td><td>No</td></tr><tr><td>request</td><td>HTTP request</td><td>No (web only)</td></tr><tr><td>session</td><td>HTTP session</td><td>No (web only)</td></tr><tr><td>application</td><td>ServletContext</td><td>No (web only)</td></tr></table><p><strong>Watch out:</strong> Injecting a prototype bean into a singleton bean — the singleton holds a stale prototype instance. Use ObjectFactory or @Lookup to get a new prototype each time.</p>',
+code:null},
+
+{id:50,cat:'spring',topic:'Bean',diff:'intermediate',
+q:'What is the Spring bean lifecycle?',
+a:'<ol><li>Bean definition loaded from @Component scan / @Configuration</li><li>Bean instantiation (constructor called)</li><li>Dependency injection (properties set)</li><li><strong>BeanPostProcessor: postProcessBeforeInitialization</strong></li><li><code>@PostConstruct</code> method called</li><li>InitializingBean.afterPropertiesSet() (if implemented)</li><li>Custom <code>init-method</code> (if configured)</li><li><strong>BeanPostProcessor: postProcessAfterInitialization</strong></li><li>Bean ready to use</li><li>On shutdown: <code>@PreDestroy</code> → DisposableBean.destroy() → custom destroy-method</li></ol>',
+code:null},
+
+{id:51,cat:'spring',topic:'AOP',diff:'intermediate',
+q:'What is AOP (Aspect-Oriented Programming) and how does Spring use it?',
+a:'<p>AOP separates <strong>cross-cutting concerns</strong> (logging, security, transactions, metrics) from business logic, without modifying the business classes.</p><p><strong>Key concepts:</strong></p><ul><li><strong>Aspect:</strong> The class containing the cross-cutting logic</li><li><strong>Advice:</strong> When the aspect runs: @Before, @After, @Around, @AfterReturning, @AfterThrowing</li><li><strong>Pointcut:</strong> Expression that matches which methods to intercept</li><li><strong>Join point:</strong> A specific method execution that matched the pointcut</li></ul><p>Spring AOP works via <strong>dynamic proxies</strong> (JDK proxy for interfaces, CGLIB proxy for classes). This means AOP only works for Spring-managed beans calling methods on other beans — self-invocation within the same class is NOT intercepted.</p>',
+code:null},
+
+{id:52,cat:'spring',topic:'Auto-config',diff:'intermediate',
+q:'How does Spring Boot auto-configuration work?',
+a:'<p>Spring Boot scans <strong>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</strong> (or spring.factories in older versions) for all auto-configuration classes.</p><p>Each auto-configuration class is annotated with <code>@ConditionalOn*</code> annotations that check the environment before activating:</p><ul><li><code>@ConditionalOnClass</code> — only applies if a class is on the classpath</li><li><code>@ConditionalOnMissingBean</code> — only applies if you haven\'t defined your own bean</li><li><code>@ConditionalOnProperty</code> — only applies if a property is set</li></ul><p>When you add spring-boot-starter-data-jpa, the JPA auto-configuration fires, creates a DataSource bean, EntityManagerFactory, etc. — all unless you override them.</p>',
+code:null},
+
+{id:53,cat:'spring',topic:'Config',diff:'intermediate',
+q:'How do @Profile and @ConfigurationProperties work?',
+a:'<p><strong>@Profile:</strong> Activates a bean only in specific environments.</p><p><code>@Profile("prod")</code> on a class makes it active only when <code>spring.profiles.active=prod</code>.</p><p><strong>@ConfigurationProperties:</strong> Binds a group of properties to a typed class — cleaner than <code>@Value</code> for multiple related settings.</p>',
+code:'@ConfigurationProperties(prefix = "app.redis")\n@Component\npublic class RedisProperties {\n    private String host = "localhost";\n    private int port = 6379;\n    private Duration timeout = Duration.ofSeconds(2);\n    // getters + setters\n}\n// application.yml:\n// app.redis.host: redis-server\n// app.redis.port: 6380'},
+
+{id:54,cat:'spring',topic:'Exception',diff:'intermediate',
+q:'How do you handle exceptions globally in a Spring Boot REST API?',
+a:'<p>Use <code>@RestControllerAdvice</code> (combines @ControllerAdvice + @ResponseBody) with <code>@ExceptionHandler</code> methods.</p>',
+code:'@RestControllerAdvice\npublic class GlobalExceptionHandler {\n\n    @ExceptionHandler(ResourceNotFoundException.class)\n    @ResponseStatus(HttpStatus.NOT_FOUND)\n    public ErrorResponse handleNotFound(ResourceNotFoundException ex) {\n        return new ErrorResponse("NOT_FOUND", ex.getMessage());\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    @ResponseStatus(HttpStatus.BAD_REQUEST)\n    public ErrorResponse handleValidation(MethodArgumentNotValidException ex) {\n        String msg = ex.getBindingResult().getFieldErrors().stream()\n            .map(FieldError::getDefaultMessage).collect(Collectors.joining(", "));\n        return new ErrorResponse("VALIDATION_ERROR", msg);\n    }\n}'},
+
+// ===== JPA & SQL =====
+{id:55,cat:'jpa',topic:'Entity',diff:'intermediate',
+q:'What are the entity lifecycle states in JPA?',
+a:'<table><tr><th>State</th><th>Description</th></tr><tr><td><strong>Transient</strong></td><td>Object created with new, not known to any EntityManager</td></tr><tr><td><strong>Managed</strong></td><td>Attached to an active EntityManager; changes are automatically tracked and synced to DB on flush</td></tr><tr><td><strong>Detached</strong></td><td>Was managed, but EntityManager was closed or evicted. Changes are NOT synced. Must call merge() to re-attach.</td></tr><tr><td><strong>Removed</strong></td><td>Marked for deletion; DELETE will execute on flush/commit</td></tr></table>',
+code:null},
+
+{id:56,cat:'jpa',topic:'Loading',diff:'intermediate',
+q:'What is the difference between LAZY and EAGER loading in JPA?',
+a:'<ul><li><strong>EAGER</strong> — associated entities are loaded immediately with the parent. <code>@ManyToOne</code> defaults to EAGER.</li><li><strong>LAZY</strong> — associated entities are loaded only when accessed. <code>@OneToMany</code>/<code>@ManyToMany</code> default to LAZY.</li></ul><p><strong>Best practice:</strong> Default to LAZY everywhere. Use EAGER only after profiling shows it\'s needed. EAGER with joins can produce cartesian products for multiple collections.</p><p><strong>Lazy loading outside a transaction</strong> throws LazyInitializationException — the EntityManager is already closed by the time you access the proxy. Solutions: use a DTO projection, enable <code>Open Session In View</code> (antipattern), or use JOIN FETCH in your JPQL query.</p>',
+code:null},
+
+{id:57,cat:'jpa',topic:'N+1',diff:'intermediate',
+q:'What is the N+1 problem in JPA and how do you solve it?',
+a:'<p>If you load N parent entities, then access a lazy-loaded collection on each one, JPA issues N additional queries (1 for parents + N for children = N+1 total).</p><p><strong>Solutions:</strong></p><ul><li><strong>JOIN FETCH</strong> in JPQL — fetch associations in one query</li><li><strong>@EntityGraph</strong> — declare which associations to fetch eagerly for a specific query</li><li><strong>DTO projections</strong> — select only needed columns in one query</li><li><strong>batch fetching</strong> — <code>@BatchSize(size=25)</code> loads associations in batches</li></ul>',
+code:'// Problem\nList<Order> orders = repo.findAll(); // 1 query\norders.forEach(o -> o.getItems().size()); // N queries\n\n// Solution: JOIN FETCH\n@Query("SELECT o FROM Order o JOIN FETCH o.items WHERE o.userId = :uid")\nList<Order> findWithItems(@Param("uid") Long userId);'},
+
+{id:58,cat:'jpa',topic:'Transaction',diff:'intermediate',
+q:'What are @Transactional propagation levels? Which are most important?',
+a:'<table><tr><th>Propagation</th><th>Behaviour</th></tr><tr><td><strong>REQUIRED</strong> (default)</td><td>Join existing transaction; create new if none</td></tr><tr><td><strong>REQUIRES_NEW</strong></td><td>Suspend existing transaction; always create a new one</td></tr><tr><td><strong>SUPPORTS</strong></td><td>Join if one exists; run without transaction if none</td></tr><tr><td><strong>NOT_SUPPORTED</strong></td><td>Suspend existing transaction; run without</td></tr><tr><td><strong>NEVER</strong></td><td>Throw exception if a transaction exists</td></tr><tr><td><strong>MANDATORY</strong></td><td>Throw exception if NO transaction exists</td></tr><tr><td><strong>NESTED</strong></td><td>Nested transaction using savepoints</td></tr></table>',
+code:null},
+
+{id:59,cat:'jpa',topic:'Locking',diff:'advanced',
+q:'What is the difference between optimistic and pessimistic locking?',
+a:'<table><tr><th></th><th>Optimistic Locking</th><th>Pessimistic Locking</th></tr><tr><td>Assumption</td><td>Conflicts are rare</td><td>Conflicts are likely</td></tr><tr><td>How</td><td>@Version field — check version at update; throw OptimisticLockException if changed</td><td>SELECT FOR UPDATE — locks DB row for duration of transaction</td></tr><tr><td>Performance</td><td>No DB lock held; better throughput</td><td>Locks held; can cause contention/deadlock</td></tr><tr><td>Use when</td><td>Mostly read workloads; rare conflicts</td><td>Frequent conflicts; critical correctness</td></tr></table>',
+code:'@Entity\npublic class Account {\n    @Id Long id;\n    @Version int version; // JPA auto-increments; throws OptimisticLockException on conflict\n    BigDecimal balance;\n}'},
+
+{id:60,cat:'jpa',topic:'SQL',diff:'basic',
+q:'WHERE vs HAVING, and how does pagination work in SQL?',
+a:'<ul><li><strong>WHERE</strong> filters rows <em>before</em> grouping</li><li><strong>HAVING</strong> filters groups <em>after</em> GROUP BY</li></ul><p><strong>Pagination:</strong></p><ul><li>Standard SQL: <code>LIMIT 10 OFFSET 20</code></li><li>Oracle: <code>ROWNUM</code> or window functions</li><li>Keyset pagination (cursor-based): <code>WHERE id &gt; :lastId ORDER BY id LIMIT 10</code> — more efficient than OFFSET for large data</li></ul>',
+code:'-- HAVING example: find departments with avg salary > 60000\nSELECT dept, AVG(salary) as avg_sal\nFROM employees\nGROUP BY dept\nHAVING AVG(salary) > 60000;'},
+
+// ===== MICROSERVICES =====
+{id:61,cat:'microservices',topic:'Architecture',diff:'intermediate',
+q:'Monolith vs Microservices — when to choose each?',
+a:'<table><tr><th></th><th>Monolith</th><th>Microservices</th></tr><tr><td>Deployment</td><td>Single unit</td><td>Many independent services</td></tr><tr><td>Dev speed</td><td>Fast initially</td><td>Slower to set up infrastructure</td></tr><tr><td>Scale</td><td>Whole app scales together</td><td>Scale individual services</td></tr><tr><td>Team</td><td>Small single team</td><td>Multiple teams, each owns a service</td></tr><tr><td>Failure</td><td>Single point of failure</td><td>Partial failure; resilience patterns needed</td></tr></table><p><strong>Start with a monolith</strong>. Split only when you have clear domain boundaries, independent scaling needs, and separate deployment requirements. The complexity of distributed systems is real.</p>',
+code:null},
+
+{id:62,cat:'microservices',topic:'Resilience',diff:'intermediate',
+q:'What are circuit breaker, retry, bulkhead, and timeout patterns?',
+a:'<ul><li><strong>Timeout:</strong> Never wait forever for a downstream call. Set a maximum wait time and fail fast.</li><li><strong>Retry:</strong> Automatically retry transient failures. Use exponential backoff + jitter to avoid stampedes. Don\'t retry non-idempotent writes blindly.</li><li><strong>Circuit Breaker:</strong> After N consecutive failures, "open" the circuit — fail immediately without calling the downstream service. After a cool-down, try one request (half-open). Prevents cascading failures.</li><li><strong>Bulkhead:</strong> Isolate resources (thread pools, semaphores) per downstream dependency. A slow service can only consume its assigned pool, not all threads.</li></ul>',
+code:null},
+
+{id:63,cat:'microservices',topic:'Patterns',diff:'advanced',
+q:'What is the Saga pattern? Choreography vs Orchestration?',
+a:'<p>The Saga pattern manages <strong>distributed transactions</strong> across multiple services by breaking them into a sequence of local transactions, each publishing an event or message. If one step fails, compensating transactions roll back previous steps.</p><table><tr><th></th><th>Choreography</th><th>Orchestration</th></tr><tr><td>Coordination</td><td>Services react to events from each other</td><td>Central orchestrator directs each step</td></tr><tr><td>Coupling</td><td>Loose — no central point</td><td>Tighter — orchestrator knows the flow</td></tr><tr><td>Debuggability</td><td>Harder to trace the flow</td><td>Easier — flow is explicit in orchestrator</td></tr><tr><td>Use when</td><td>Simple flows; event-driven architecture</td><td>Complex flows with many steps; needs rollback logic</td></tr></table>',
+code:null},
+
+{id:64,cat:'microservices',topic:'Patterns',diff:'advanced',
+q:'What is CQRS and when would you use it?',
+a:'<p><strong>CQRS (Command Query Responsibility Segregation):</strong> Separate the write model (Commands) from the read model (Queries).</p><ul><li>Writes go to a normalized write store optimized for consistency</li><li>Reads go to a denormalized read store optimized for query performance</li></ul><p><strong>Use when:</strong></p><ul><li>Read and write workloads have very different scaling needs</li><li>You need multiple different representations of the same data</li><li>Complex domain logic justifies the separation</li></ul><p><strong>Downside:</strong> Eventual consistency between write and read stores. Added complexity — only worthwhile at scale.</p>',
+code:null},
+
+{id:65,cat:'microservices',topic:'Reliability',diff:'intermediate',
+q:'What is at-least-once vs exactly-once delivery?',
+a:'<ul><li><strong>At-most-once:</strong> Fire and forget. Message may be lost but never duplicated. Kafka default (no acks).</li><li><strong>At-least-once:</strong> Message is guaranteed to be delivered but may be delivered more than once on retry. Consumer must be idempotent.</li><li><strong>Exactly-once:</strong> Delivered exactly once. Very hard in distributed systems. Kafka supports it with idempotent producers + transactions, but only within a single Kafka cluster.</li></ul><p><strong>Practical advice:</strong> Design consumers to be idempotent and use at-least-once. Exactly-once across different systems (Kafka + DB) requires the Outbox pattern.</p>',
+code:null},
+
+{id:66,cat:'microservices',topic:'Caching',diff:'intermediate',
+q:'What is the difference between cache-aside and write-through caching?',
+a:'<table><tr><th></th><th>Cache-Aside (Lazy)</th><th>Write-Through</th></tr><tr><td>Read</td><td>Check cache → miss → load from DB → populate cache</td><td>Always read from cache (always populated)</td></tr><tr><td>Write</td><td>Write to DB; invalidate/update cache separately</td><td>Write to cache AND DB simultaneously</td></tr><tr><td>Cache miss</td><td>Possible (cold start)</td><td>Never (data always in cache on write)</td></tr><tr><td>Stale data</td><td>Possible window between invalidation and next read</td><td>No — cache is always up to date</td></tr><tr><td>Use when</td><td>Read-heavy; cache is a performance optimization</td><td>Write + read balance; can\'t afford stale reads</td></tr></table>',
+code:null},
+
+// ===== DSA =====
+{id:67,cat:'dsa',topic:'Arrays',diff:'basic',
+q:'Two Sum — find indices of two numbers that add up to a target.',
+a:'<p><strong>Approach:</strong> HashMap lookup. For each number, check if <code>target - num</code> is already in the map.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'public int[] twoSum(int[] nums, int target) {\n    Map<Integer, Integer> map = new HashMap<>();\n    for (int i = 0; i < nums.length; i++) {\n        int complement = target - nums[i];\n        if (map.containsKey(complement)) {\n            return new int[]{map.get(complement), i};\n        }\n        map.put(nums[i], i);\n    }\n    return new int[]{};\n}'},
+
+{id:68,cat:'dsa',topic:'Arrays',diff:'intermediate',
+q:'Maximum Subarray — find the contiguous subarray with the largest sum (Kadane\'s Algorithm).',
+a:'<p><strong>Approach (Kadane\'s):</strong> At each position, decide whether to extend the current subarray or start fresh. Track the maximum seen so far.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public int maxSubArray(int[] nums) {\n    int maxSum = nums[0];\n    int currentSum = nums[0];\n    for (int i = 1; i < nums.length; i++) {\n        currentSum = Math.max(nums[i], currentSum + nums[i]);\n        maxSum = Math.max(maxSum, currentSum);\n    }\n    return maxSum;\n}'},
+
+{id:69,cat:'dsa',topic:'Strings',diff:'basic',
+q:'Valid Palindrome — check if a string is a palindrome (alphanumeric only, case-insensitive).',
+a:'<p><strong>Approach:</strong> Two pointers — one from start, one from end. Skip non-alphanumeric chars. Compare after lowercasing.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public boolean isPalindrome(String s) {\n    int left = 0, right = s.length() - 1;\n    while (left < right) {\n        while (left < right && !Character.isLetterOrDigit(s.charAt(left))) left++;\n        while (left < right && !Character.isLetterOrDigit(s.charAt(right))) right--;\n        if (Character.toLowerCase(s.charAt(left)) != Character.toLowerCase(s.charAt(right)))\n            return false;\n        left++; right--;\n    }\n    return true;\n}'},
+
+{id:70,cat:'dsa',topic:'Strings',diff:'intermediate',
+q:'Longest Substring Without Repeating Characters.',
+a:'<p><strong>Approach:</strong> Sliding window with a HashSet tracking characters in the current window. Expand right; shrink left when duplicate found.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(min(n, charset))</p>',
+code:'public int lengthOfLongestSubstring(String s) {\n    Set<Character> set = new HashSet<>();\n    int max = 0, left = 0;\n    for (int right = 0; right < s.length(); right++) {\n        while (set.contains(s.charAt(right))) {\n            set.remove(s.charAt(left++));\n        }\n        set.add(s.charAt(right));\n        max = Math.max(max, right - left + 1);\n    }\n    return max;\n}'},
+
+{id:71,cat:'dsa',topic:'Linked List',diff:'basic',
+q:'Reverse a Linked List.',
+a:'<p><strong>Approach:</strong> Iterative — maintain prev, curr, next pointers. Reverse links as you traverse.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public ListNode reverseList(ListNode head) {\n    ListNode prev = null, curr = head;\n    while (curr != null) {\n        ListNode next = curr.next;\n        curr.next = prev;\n        prev = curr;\n        curr = next;\n    }\n    return prev;\n}'},
+
+{id:72,cat:'dsa',topic:'Linked List',diff:'intermediate',
+q:'Linked List Cycle — detect if a linked list has a cycle (Floyd\'s Algorithm).',
+a:'<p><strong>Approach (Floyd\'s Tortoise and Hare):</strong> Slow pointer moves 1 step; fast moves 2. If they meet, there\'s a cycle.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public boolean hasCycle(ListNode head) {\n    ListNode slow = head, fast = head;\n    while (fast != null && fast.next != null) {\n        slow = slow.next;\n        fast = fast.next.next;\n        if (slow == fast) return true;\n    }\n    return false;\n}'},
+
+{id:73,cat:'dsa',topic:'Design',diff:'advanced',
+q:'LRU Cache — design a data structure that supports get and put in O(1).',
+a:'<p><strong>Approach:</strong> HashMap (key → node) + Doubly Linked List (MRU at head, LRU at tail). On access/put, move node to head. On capacity exceeded, remove tail node.</p><p><strong>Time:</strong> O(1) for both get and put</p>',
+code:'class LRUCache {\n    private final int capacity;\n    private final Map<Integer, Node> map = new HashMap<>();\n    private final Node head = new Node(0,0), tail = new Node(0,0);\n\n    public LRUCache(int capacity) {\n        this.capacity = capacity;\n        head.next = tail; tail.prev = head;\n    }\n\n    public int get(int key) {\n        if (!map.containsKey(key)) return -1;\n        Node n = map.get(key);\n        remove(n); addToHead(n);\n        return n.val;\n    }\n\n    public void put(int key, int value) {\n        if (map.containsKey(key)) remove(map.get(key));\n        Node n = new Node(key, value);\n        addToHead(n); map.put(key, n);\n        if (map.size() > capacity) { map.remove(tail.prev.key); remove(tail.prev); }\n    }\n\n    private void remove(Node n) { n.prev.next = n.next; n.next.prev = n.prev; }\n    private void addToHead(Node n) { n.next=head.next; n.prev=head; head.next.prev=n; head.next=n; }\n\n    static class Node { int key,val; Node prev,next; Node(int k,int v){key=k;val=v;} }\n}'},
+
+{id:74,cat:'dsa',topic:'Stack',diff:'basic',
+q:'Valid Parentheses — check if brackets are properly closed.',
+a:'<p><strong>Approach:</strong> Stack. Push open brackets. For close brackets, check if top of stack matches; pop if yes, return false otherwise.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(n)</p>',
+code:'public boolean isValid(String s) {\n    Deque<Character> stack = new ArrayDeque<>();\n    for (char c : s.toCharArray()) {\n        if (c == \'(\' || c == \'[\' || c == \'{\') {\n            stack.push(c);\n        } else {\n            if (stack.isEmpty()) return false;\n            char top = stack.pop();\n            if (c == \')\' && top != \'(\') return false;\n            if (c == \']\' && top != \'[\') return false;\n            if (c == \'}\' && top != \'{\') return false;\n        }\n    }\n    return stack.isEmpty();\n}'},
+
+{id:75,cat:'dsa',topic:'Trees',diff:'basic',
+q:'Maximum Depth of Binary Tree.',
+a:'<p><strong>Approach:</strong> Recursive DFS. Depth = 1 + max(leftDepth, rightDepth).</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(h) where h = height</p>',
+code:'public int maxDepth(TreeNode root) {\n    if (root == null) return 0;\n    return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n}'},
+
+{id:76,cat:'dsa',topic:'Graphs',diff:'intermediate',
+q:'Number of Islands — count connected components in a 2D grid.',
+a:'<p><strong>Approach:</strong> DFS. For each unvisited \'1\', increment count and DFS to mark all connected land as visited (sink the island).</p><p><strong>Time:</strong> O(m×n) | <strong>Space:</strong> O(m×n) recursion stack</p>',
+code:'public int numIslands(char[][] grid) {\n    int count = 0;\n    for (int i = 0; i < grid.length; i++)\n        for (int j = 0; j < grid[0].length; j++)\n            if (grid[i][j] == \'1\') { dfs(grid, i, j); count++; }\n    return count;\n}\nvoid dfs(char[][] grid, int i, int j) {\n    if (i < 0 || i >= grid.length || j < 0 || j >= grid[0].length || grid[i][j] != \'1\') return;\n    grid[i][j] = \'0\';\n    dfs(grid, i+1,j); dfs(grid,i-1,j); dfs(grid,i,j+1); dfs(grid,i,j-1);\n}'},
+
+{id:77,cat:'dsa',topic:'DP',diff:'basic',
+q:'Climbing Stairs — how many ways to reach step n (1 or 2 steps at a time)?',
+a:'<p><strong>Approach:</strong> Dynamic programming (Fibonacci pattern). ways(n) = ways(n-1) + ways(n-2). Use O(1) space.</p><p><strong>Time:</strong> O(n) | <strong>Space:</strong> O(1)</p>',
+code:'public int climbStairs(int n) {\n    if (n <= 2) return n;\n    int prev2 = 1, prev1 = 2;\n    for (int i = 3; i <= n; i++) {\n        int cur = prev1 + prev2;\n        prev2 = prev1;\n        prev1 = cur;\n    }\n    return prev1;\n}'},
+
+{id:78,cat:'dsa',topic:'DP',diff:'intermediate',
+q:'Coin Change — find the minimum number of coins to make a target amount.',
+a:'<p><strong>Approach:</strong> Bottom-up DP. <code>dp[amount]</code> = min coins to make that amount. Initialize to amount+1 (infinity). Base: dp[0]=0.</p><p><strong>Time:</strong> O(amount × coins) | <strong>Space:</strong> O(amount)</p>',
+code:'public int coinChange(int[] coins, int amount) {\n    int[] dp = new int[amount + 1];\n    Arrays.fill(dp, amount + 1);\n    dp[0] = 0;\n    for (int i = 1; i <= amount; i++) {\n        for (int coin : coins) {\n            if (coin <= i) dp[i] = Math.min(dp[i], dp[i - coin] + 1);\n        }\n    }\n    return dp[amount] > amount ? -1 : dp[amount];\n}'},
+
+{id:79,cat:'dsa',topic:'Graphs',diff:'intermediate',
+q:'Course Schedule — detect if all courses can be finished (cycle detection in directed graph).',
+a:'<p><strong>Approach:</strong> Build adjacency list. Use DFS with 3 states: unvisited (0), visiting (1), visited (2). If we reach a node in state "visiting", there\'s a cycle.</p><p><strong>Time:</strong> O(V+E) | <strong>Space:</strong> O(V+E)</p>',
+code:'public boolean canFinish(int numCourses, int[][] prerequisites) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < numCourses; i++) adj.add(new ArrayList<>());\n    for (int[] p : prerequisites) adj.get(p[1]).add(p[0]);\n\n    int[] state = new int[numCourses]; // 0=unvisited,1=visiting,2=done\n    for (int i = 0; i < numCourses; i++)\n        if (hasCycle(adj, state, i)) return false;\n    return true;\n}\nbool hasCycle(List<List<Integer>> adj, int[] state, int node) {\n    if (state[node] == 1) return true;\n    if (state[node] == 2) return false;\n    state[node] = 1;\n    for (int nb : adj.get(node)) if (hasCycle(adj, state, nb)) return true;\n    state[node] = 2;\n    return false;\n}'},
+
+// ===== JAVA PROGRAMS =====
+{id:80,cat:'programs',topic:'Numbers',diff:'basic',
+q:'Check if a number is prime.',
+a:'<p>A prime is divisible only by 1 and itself. Check divisors up to √n — if any divide evenly, it\'s not prime.</p>',
+code:'public static boolean isPrime(int n) {\n    if (n <= 1) return false;\n    if (n <= 3) return true;\n    if (n % 2 == 0 || n % 3 == 0) return false;\n    for (int i = 5; i * i <= n; i += 6) {\n        if (n % i == 0 || n % (i + 2) == 0) return false;\n    }\n    return true;\n}'},
+
+{id:81,cat:'programs',topic:'Numbers',diff:'basic',
+q:'Print Fibonacci series up to n terms.',
+a:'<p>Each term is the sum of the previous two: 0, 1, 1, 2, 3, 5, 8, 13…</p>',
+code:'public static void fibonacci(int n) {\n    int a = 0, b = 1;\n    System.out.print(a + " " + b);\n    for (int i = 2; i < n; i++) {\n        int c = a + b;\n        System.out.print(" " + c);\n        a = b; b = c;\n    }\n}'},
+
+{id:82,cat:'programs',topic:'Numbers',diff:'basic',
+q:'Find the factorial of a number (iterative and recursive).',
+a:'<p>n! = n × (n-1) × ... × 1. Base case: 0! = 1.</p>',
+code:'// Iterative\npublic static long factorial(int n) {\n    long result = 1;\n    for (int i = 2; i <= n; i++) result *= i;\n    return result;\n}\n\n// Recursive\npublic static long factorialRec(int n) {\n    return n <= 1 ? 1 : n * factorialRec(n - 1);\n}'},
+
+{id:83,cat:'programs',topic:'Numbers',diff:'basic',
+q:'Check if a number is an Armstrong number.',
+a:'<p>An Armstrong number equals the sum of its digits each raised to the power of the number of digits. E.g. 153 = 1³ + 5³ + 3³.</p>',
+code:'public static boolean isArmstrong(int n) {\n    String s = String.valueOf(n);\n    int digits = s.length(), sum = 0;\n    for (char c : s.toCharArray()) {\n        sum += Math.pow(c - \'0\', digits);\n    }\n    return sum == n;\n}'},
+
+{id:84,cat:'programs',topic:'Numbers',diff:'basic',
+q:'Find the GCD (Greatest Common Divisor) of two numbers.',
+a:'<p>Use the Euclidean algorithm: GCD(a, b) = GCD(b, a % b). Base case: GCD(a, 0) = a.</p>',
+code:'public static int gcd(int a, int b) {\n    while (b != 0) {\n        int temp = b;\n        b = a % b;\n        a = temp;\n    }\n    return a;\n}\n\n// LCM using GCD\npublic static long lcm(int a, int b) {\n    return (long) a / gcd(a, b) * b;\n}'},
+
+{id:85,cat:'programs',topic:'Strings',diff:'basic',
+q:'Reverse a string without using library functions.',
+a:'',
+code:'public static String reverse(String s) {\n    char[] chars = s.toCharArray();\n    int left = 0, right = chars.length - 1;\n    while (left < right) {\n        char tmp = chars[left];\n        chars[left++] = chars[right];\n        chars[right--] = tmp;\n    }\n    return new String(chars);\n}'},
+
+{id:86,cat:'programs',topic:'Strings',diff:'basic',
+q:'Check if two strings are anagrams.',
+a:'<p>Two strings are anagrams if they contain the same characters with the same frequencies.</p>',
+code:'public static boolean isAnagram(String s1, String s2) {\n    if (s1.length() != s2.length()) return false;\n    int[] count = new int[26];\n    for (int i = 0; i < s1.length(); i++) {\n        count[s1.charAt(i) - \'a\']++;\n        count[s2.charAt(i) - \'a\']--;\n    }\n    for (int c : count) if (c != 0) return false;\n    return true;\n}'},
+
+{id:87,cat:'programs',topic:'Strings',diff:'basic',
+q:'Check if a string is a palindrome.',
+a:'',
+code:'public static boolean isPalindrome(String s) {\n    int left = 0, right = s.length() - 1;\n    while (left < right) {\n        if (s.charAt(left++) != s.charAt(right--)) return false;\n    }\n    return true;\n}'},
+
+{id:88,cat:'programs',topic:'Numbers',diff:'basic',
+q:'Reverse a number and check if it is a palindrome number.',
+a:'<p>Reverse by extracting digits: repeatedly take <code>n % 10</code> and build the reversed number.</p>',
+code:'public static int reverseNumber(int n) {\n    int reversed = 0, original = n;\n    while (n != 0) {\n        reversed = reversed * 10 + n % 10;\n        n /= 10;\n    }\n    return reversed;\n}\n\npublic static boolean isPalindromeNum(int n) {\n    if (n < 0) return false;\n    return n == reverseNumber(n);\n}'},
+
+{id:89,cat:'programs',topic:'Numbers',diff:'basic',
+q:'Find sum of digits and count of digits in a number.',
+a:'',
+code:'public static int sumOfDigits(int n) {\n    int sum = 0;\n    while (n != 0) { sum += n % 10; n /= 10; }\n    return sum;\n}\n\npublic static int countDigits(int n) {\n    int count = 0;\n    while (n != 0) { count++; n /= 10; }\n    return count;\n    // Or: return String.valueOf(Math.abs(n)).length();\n}'},
+
+{id:90,cat:'programs',topic:'Strings',diff:'basic',
+q:'Count occurrences of a character in a string.',
+a:'',
+code:'public static int countChar(String s, char target) {\n    int count = 0;\n    for (char c : s.toCharArray()) if (c == target) count++;\n    return count;\n    // Or: return (int) s.chars().filter(c -> c == target).count();\n}'}
+];
+
+// ===== STATE =====
+let activeCat='all', activeDiff='all', searchTerm='';
+
+// ===== HELPERS =====
+const catLabels={fundamentals:'Fundamentals',oops:'OOP',collections:'Collections',java8:'Java 8+',concurrency:'Concurrency',spring:'Spring Boot',jpa:'JPA & SQL',microservices:'Microservices',dsa:'DSA',programs:'Programs'};
+const diffLabels={basic:'Basic',intermediate:'Intermediate',advanced:'Advanced'};
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function matches(q){
+  if(activeCat!=='all' && q.cat!==activeCat) return false;
+  if(activeDiff!=='all' && q.diff!==activeDiff) return false;
+  if(searchTerm){const hay=`${q.q} ${q.topic} ${catLabels[q.cat]||''}`.toLowerCase(); if(!hay.includes(searchTerm)) return false;}
+  return true;
+}
+
+function renderCode(code){
+  if(!code) return '';
+  const id='c'+Math.random().toString(36).slice(2);
+  return `<div class="ip-code-block"><div class="ip-code-label">Java <button class="copy-btn" onclick="doCopy('${id}',this)">Copy</button></div><pre id="${id}"><code>${esc(code.trim())}</code></pre></div>`;
+}
+
+function renderCard(q){
+  return `<article class="ip-card" data-id="${q.id}">
+    <div class="ip-card-header" role="button" tabindex="0" aria-expanded="false">
+      <div class="ip-card-left">
+        <div class="ip-card-badges">
+          <span class="ip-badge badge-${q.cat}">${catLabels[q.cat]||q.cat}</span>
+          <span class="ip-badge badge-${q.diff}">${diffLabels[q.diff]||q.diff}</span>
+          ${q.topic?`<span class="ip-badge badge-topic">${q.topic}</span>`:''}
+        </div>
+        <h3 class="ip-card-q">${q.q}</h3>
+      </div>
+      <span class="ip-toggle" aria-hidden="true">+</span>
+    </div>
+    <div class="ip-card-body">${q.a}${renderCode(q.code)}</div>
+  </article>`;
+}
+
+function render(){
+  const visible=Q.filter(matches);
+  const container=document.getElementById('ip-cards');
+  container.innerHTML=visible.length
+    ? visible.map(renderCard).join('')
+    : '<div class="ip-empty"><h3>No matches</h3><p>Try a different filter or search term.</p></div>';
+
+  container.querySelectorAll('.ip-card-header').forEach(h=>{
+    h.addEventListener('click',()=>toggle(h.closest('.ip-card')));
+    h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(h.closest('.ip-card'));}});
+  });
+
+  document.getElementById('ip-results-info').textContent=`Showing ${visible.length} of ${Q.length} questions`;
+  updateCounts();
+}
+
+function toggle(card){
+  const open=card.classList.toggle('is-open');
+  card.querySelector('.ip-card-header').setAttribute('aria-expanded',String(open));
+}
+
+function updateCounts(){
+  document.getElementById('cnt-all').textContent=Q.length;
+  ['fundamentals','oops','collections','java8','concurrency','spring','jpa','microservices','dsa','programs'].forEach(c=>{
+    const el=document.getElementById('cnt-'+c);
+    if(el) el.textContent=Q.filter(q=>q.cat===c).length;
+  });
+}
+
+// ===== EVENTS =====
+document.querySelectorAll('.ip-cat-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.ip-cat-btn').forEach(b=>b.classList.remove('is-active'));
+  btn.classList.add('is-active');
+  activeCat=btn.dataset.cat;
+  render();
+}));
+
+document.querySelectorAll('.diff-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('is-active'));
+  btn.classList.add('is-active');
+  activeDiff=btn.dataset.diff;
+  render();
+}));
+
+document.getElementById('ip-search').addEventListener('input',e=>{
+  searchTerm=e.target.value.trim().toLowerCase();
+  render();
+});
+
+window.doCopy=function(id,btn){
+  navigator.clipboard.writeText(document.getElementById(id).textContent||'').catch(()=>{});
+  btn.textContent='Copied!'; btn.classList.add('copied');
+  setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},1500);
+};
+
+// ===== INIT =====
+document.getElementById('stat-total').textContent=Q.length;
+document.getElementById('stat-basic').textContent=Q.filter(q=>q.diff==='basic').length;
+document.getElementById('stat-inter').textContent=Q.filter(q=>q.diff==='intermediate').length;
+document.getElementById('stat-adv').textContent=Q.filter(q=>q.diff==='advanced').length;
+render();
+</script>
+</body>
+</html>
