@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 15 notes on Java static and final keywords: class-level members, constants, method restrictions, and the static final idiom.">
+  <meta name="theme-color" content="#10141e">
+  <meta property="og:title" content="Static &amp; Final · Chapter 15">
+  <meta property="og:description" content="Interactive notes on Java static variables, static methods, final constants, and the static final pattern.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E15%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Static &amp; Final · Chapter 15</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;z-index:20;background:var(--surface);padding:8px 12px;border-radius:8px;color:var(--ink)}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}.hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}
+    .rule{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.wrong-right{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.wrong-right>div{padding:15px;border-radius:12px;border:1px solid transparent}.wrong{background:var(--orange-soft);border-color:transparent!important}.right{background:var(--mint-soft);border-color:transparent!important}.wrong b{color:var(--orange)}.right b{color:var(--mint)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    .memory-layout{display:grid;grid-template-columns:1fr 1.3fr;gap:14px;margin-top:18px}.memory-pane{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}.memory-pane h3{margin-bottom:12px}.memory-box{padding:13px;border:1px dashed var(--line);border-radius:10px;background:var(--bg);font:14px/1.5 ui-monospace,monospace}.memory-box strong{color:var(--violet)}.memory-arrow{margin:9px 0;color:var(--violet);font-weight:800}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .compat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.compat-card{padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.compat-card h3{margin-bottom:8px}.compat-card ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px}.compat-card ul li{margin-bottom:4px}.compat-card.yes{background:var(--mint-soft);border-color:transparent}.compat-card.no{background:var(--orange-soft);border-color:transparent}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);color:var(--ink)}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    .sources{color:var(--muted);font-size:14px}footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.memory-layout,.compat-grid{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main id="content">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Object-Oriented Java · Chapter 15</p>
+      <h1><em>static</em> &amp;<br><em>final</em></h1>
+      <p class="lead">Two keywords, two different questions. <code>static</code> asks: "Does this belong to the object or to the class?" <code>final</code> asks: "Can this be changed later?" Together they give you <code>public static final</code> — the Java constant idiom.</p>
+      <div class="pills"><span class="pill v">static variables</span><span class="pill v">static methods</span><span class="pill m">final keyword</span><span class="pill">Constants</span><span class="pill">Memory layout</span></div>
+      <div class="rule"><div class="hot"><b><code>static</code> = class-level</b><span>One shared copy for all objects. Lives in Method Area, not in each heap object.</span></div><div><b><code>final</code> = locked down</b><span>Variable → constant. Method → no override. Class → no extension.</span></div><div><b><code>static final</code> = true constant</b><span>Shared + frozen. Like <code>Math.PI</code> — one copy, never changes.</span></div></div>
+    </section>
+
+    <!-- ===== STATIC VARIABLES ===== -->
+    <section id="static-var" data-label="static var">
+      <h2>1. <code>static</code> — belongs to the class</h2>
+      <p class="section-lead">A normal (instance) field gets a fresh copy inside every object. A <code>static</code> field is different — there is <b>one single copy</b> shared by the whole class, no matter how many objects you create.</p>
+      <div class="code"><button class="copy" type="button" data-copy="static-var-code">Copy</button><pre><code id="static-var-code" class="language-java">class Student {
+    String name;            // instance → one per object
+    int    age;
+    int    rollNo;
+    static String college;  // class var → ONE shared copy
+}
+
+public class Demo {
+    public static void main(String[] args) {
+        Student s1 = new Student();
+        Student s2 = new Student();
+
+        s1.name = "Aditya";
+        s2.name = "Rohit";
+
+        // ✗ Works but misleading — looks like it belongs to s1
+        s1.college = "IITG";
+
+        // ✓ Correct: access through the class name
+        Student.college = "IITG";
+
+        // Both see the same value — it's shared
+        System.out.println(s1.college);  // IITG
+        System.out.println(s2.college);  // IITG
+    }
+}</code></pre></div>
+      <div class="wrong-right"><div class="wrong"><b>✗ <code>s1.college = "IITG";</code></b><p>Compiles, but misleads the reader into thinking <code>college</code> belongs to that one student. It doesn't — it belongs to the class.</p></div><div class="right"><b>✓ <code>Student.college = "IITG";</code></b><p>Access static members through the class name. Makes it clear the value is shared by all objects.</p></div></div>
+
+      <h3 style="margin-top:28px">Where is a static variable stored?</h3>
+      <p>Instance fields (<code>name</code>, <code>age</code>, <code>rollNo</code>) live inside each object on the <b>Heap</b> — one set per object. The static field (<code>college</code>) lives once in the <b>Method Area / Metaspace</b> — shared by all objects.</p>
+      <div class="memory-layout"><div class="memory-pane"><h3>Heap — per-object storage</h3><div class="memory-box"><strong>s1 · Student</strong><br>name: "Aditya"<br>age: 0<br>rollNo: 0</div><div style="margin-top:10px" class="memory-box"><strong>s2 · Student</strong><br>name: "Rohit"<br>age: 0<br>rollNo: 0</div><div style="margin-top:10px" class="memory-box"><strong>s3 · Student</strong><br>name: "Mohan"<br>age: 0<br>rollNo: 0</div><p style="color:var(--muted);font-size:14px;margin-top:8px">Each object has its own <code>name</code>, <code>age</code>, <code>rollNo</code>. No <code>college</code> here.</p></div><div class="memory-pane"><h3>Method Area / Metaspace</h3><div class="memory-box"><strong>Student.class metadata</strong><br><br><strong>college = "IITG"</strong><br><br>← one shared copy, outside all objects</div><p style="color:var(--muted);font-size:14px;margin-top:8px">Static variables live here — loaded once when the class is first used, shared by every object of that class.</p></div></div>
+    </section>
+
+    <!-- ===== STATIC METHODS ===== -->
+    <section id="static-method" data-label="static method">
+      <h2>2. <code>static</code> methods</h2>
+      <p class="section-lead">Like a static variable, a static method belongs to the class. It can be called <b>without creating any object</b>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="static-method-code">Copy</button><pre><code id="static-method-code" class="language-java">class MathHelper {
+    static int square(int n) {
+        return n * n;
+    }
+
+    static int add(int a, int b) {
+        return a + b;
+    }
+}
+
+public class Demo {
+    public static void main(String[] args) {
+        // ✓ No object needed — call on the class
+        int result = MathHelper.square(5);    // 25
+        int sum    = MathHelper.add(10, 20);  // 30
+
+        System.out.println(result);
+        System.out.println(sum);
+    }
+}</code></pre></div>
+
+      <h3 style="margin-top:28px">The 3 rules of static methods</h3>
+      <table>
+        <thead><tr><th>#</th><th>Rule</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Can only directly call other <b>static</b> methods</td><td>An instance method needs an object; a static method has none by default.</td></tr>
+          <tr><td>2</td><td>Can only directly access <b>static</b> variables</td><td>Instance variables belong to an object that may not exist yet.</td></tr>
+          <tr><td>3</td><td>No access to the <code>this</code> keyword</td><td><code>this</code> means "the current object" — a static method runs without one.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><p><b>One-line reason behind all 3 rules:</b> A static method runs with no object, so there is no <code>this</code> — and anything that needs an object (instance fields / instance methods) is off-limits unless you hand it an explicit object reference.</p></div>
+
+      <div class="code"><button class="copy" type="button" data-copy="static-rules-code">Copy</button><pre><code id="static-rules-code" class="language-java">class Student {
+    String name;                // instance field
+    static String college;      // static field
+
+    void greet() {              // instance method
+        System.out.println("Hi, I am " + name);
+    }
+
+    static void printCollege() { // static method
+        System.out.println(college);   // ✓ static can access static
+
+        // System.out.println(name);   // ✗ compile error: non-static
+        // greet();                    // ✗ compile error: non-static
+        // System.out.println(this);   // ✗ compile error: no 'this'
+    }
+
+    static void printStudentName(Student s) {
+        System.out.println(s.name);    // ✓ works with an explicit reference
+        s.greet();                     // ✓ calling instance method on a reference
+    }
+}</code></pre></div>
+    </section>
+
+    <!-- ===== STATIC APPLICABILITY ===== -->
+    <section id="static-where" data-label="Where static">
+      <h2>3. What can <code>static</code> be applied to?</h2>
+      <p class="section-lead">Not everything can be <code>static</code>.</p>
+      <div class="compat-grid">
+        <div class="compat-card yes"><h3>✓ Allowed</h3><ul><li><b>Variable</b> — becomes a class variable, one shared copy</li><li><b>Method</b> — called on the class, no object needed</li><li><b>Nested class</b> — a static nested class doesn't hold a reference to the outer instance</li><li><b>Block</b> — <code>static { }</code> initialiser runs once when the class loads</li></ul></div>
+        <div class="compat-card no"><h3>✗ Not allowed</h3><ul><li><b>Parameter</b> — Java does not allow <code>static</code> on method parameters</li><li><b>Top-level class</b> — a top-level class can't be static; only nested classes can</li><li><b>Local variable</b> — variables inside a method body can't be static</li><li><b>Constructor</b> — constructors create objects, contradicting the concept of class-level</li></ul></div>
+      </div>
+
+      <h3 style="margin-top:28px"><code>static</code> block — runs once on class load</h3>
+      <div class="code"><button class="copy" type="button" data-copy="static-block-code">Copy</button><pre><code id="static-block-code" class="language-java">class Config {
+    static String dbUrl;
+
+    // Runs once when the class is first loaded — before any object is created
+    static {
+        dbUrl = "jdbc:mysql://localhost:3306/mydb";
+        System.out.println("Static block executed — config loaded");
+    }
+}
+
+public class Demo {
+    public static void main(String[] args) {
+        // The static block runs here, before we even access dbUrl
+        System.out.println(Config.dbUrl);
+    }
+}
+// Output:
+// Static block executed — config loaded
+// jdbc:mysql://localhost:3306/mydb</code></pre></div>
+    </section>
+
+    <!-- ===== WHY MAIN IS STATIC ===== -->
+    <section id="main-static" data-label="main()">
+      <h2>Why <code>main()</code> is <code>static</code></h2>
+      <p class="section-lead">The JVM needs to call <code>main</code> to start your program — but no objects exist yet. Making it <code>static</code> lets the JVM call it without creating an instance of your class first.</p>
+      <div class="code"><button class="copy" type="button" data-copy="main-code">Copy</button><pre><code id="main-code" class="language-java">public class App {
+    // JVM calls App.main(args) — no 'new App()' needed
+    public static void main(String[] args) {
+        System.out.println("Program starts here");
+        System.out.println("args is: " + args.getClass().getName());
+        // args is: [Ljava.lang.String;  (String array)
+    }
+}</code></pre></div>
+      <div class="callout"><p><b>The <code>String[] args</code> parameter</b> holds command-line arguments. If you run <code>java App hello world</code>, then <code>args[0]</code> is <code>"hello"</code> and <code>args[1]</code> is <code>"world"</code>. If you don't pass anything, <code>args</code> is an empty array — not <code>null</code>.</p></div>
+    </section>
+
+    <!-- ===== FINAL ===== -->
+    <section id="final" data-label="final">
+      <h2>4. <code>final</code> — cannot be changed</h2>
+      <p class="section-lead"><code>final</code> locks something down. What it locks depends on where you put it.</p>
+      <div class="grid2">
+        <div class="card"><span class="tag v">final variable</span><h3>Constant</h3><p>Assign exactly once, then read-only forever. Convention: <code>UPPER_CASE</code> with underscores.</p><p><code>final double PI = 3.14;</code></p></div>
+        <div class="card"><span class="tag m">final method</span><h3>No override</h3><p>Subclass cannot override this method — the behaviour is fixed for all children.</p></div>
+        <div class="card"><span class="tag o">final class</span><h3>No inheritance</h3><p>No class can extend a final class. <code>String</code> is the classic example — it is <code>final</code>.</p></div>
+        <div class="card"><span class="tag">final parameter</span><h3>No reassignment</h3><p>Inside the method body, a final parameter cannot be pointed at a new value.</p></div>
+      </div>
+
+      <div class="code"><button class="copy" type="button" data-copy="final-var-code">Copy</button><pre><code id="final-var-code" class="language-java">class Constants {
+    final double PI = 3.14159;         // ✓ assigned once
+    // PI = 3.0;                       // ✗ compile error: cannot reassign
+}
+
+// final method — cannot be overridden
+class Animal {
+    final void breathe() {
+        System.out.println("Breathing...");
+    }
+}
+
+class Dog extends Animal {
+    // void breathe() { }              // ✗ compile error: cannot override final
+    void bark() {
+        System.out.println("Woof!");
+    }
+}
+
+// final class — cannot be extended
+final class MathUtils {
+    static int square(int n) { return n * n; }
+}
+
+// class BetterMath extends MathUtils { }  // ✗ compile error: cannot extend final
+
+// final parameter — cannot be reassigned inside the method
+class Printer {
+    void print(final String message) {
+        System.out.println(message);
+        // message = "other";          // ✗ compile error: final parameter
+    }
+}</code></pre></div>
+    </section>
+
+    <!-- ===== FINAL APPLICABILITY ===== -->
+    <section id="final-where" data-label="Where final">
+      <h2>5. What can <code>final</code> be applied to?</h2>
+      <table>
+        <thead><tr><th>Applied to</th><th>Allowed?</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Variable</td><td>✓ Yes</td><td>Becomes a constant — assign once, read-only</td></tr>
+          <tr><td>Method</td><td>✓ Yes</td><td>Cannot be overridden by a subclass</td></tr>
+          <tr><td>Class</td><td>✓ Yes</td><td>Cannot be extended / inherited</td></tr>
+          <tr><td>Parameter</td><td>✓ Yes</td><td>Cannot be reassigned inside the method body</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><p><b>Comparison:</b> <code>static</code> works on variables, methods, nested classes, and blocks. <code>final</code> works on variables, methods, classes, and parameters. Neither works on top-level classes as <code>static</code> or on constructors as <code>final</code>.</p></div>
+    </section>
+
+    <!-- ===== STATIC + FINAL ===== -->
+    <section id="constant" data-label="Constant">
+      <h2>6. <code>static</code> + <code>final</code> = a true constant</h2>
+      <p class="section-lead">Combine them for the real Java constant idiom — one shared copy that can never change.</p>
+      <div class="code"><button class="copy" type="button" data-copy="constant-code">Copy</button><pre><code id="constant-code" class="language-java">class Physics {
+    // public  → visible everywhere
+    // static  → one copy for the whole class (shared)
+    // final   → value can never change (frozen)
+    public static final double SPEED_OF_LIGHT = 299_792_458.0;  // m/s
+    public static final double PI = 3.14159265358979;
+    public static final int    MAX_STUDENTS = 60;
+}
+
+public class Demo {
+    public static void main(String[] args) {
+        System.out.println(Physics.SPEED_OF_LIGHT);  // 2.99792458E8
+        System.out.println(Physics.PI);              // 3.14159...
+        System.out.println(Physics.MAX_STUDENTS);    // 60
+
+        // Physics.PI = 3.0;  // ✗ compile error: cannot assign to final
+    }
+}</code></pre></div>
+      <div class="callout"><p><b><code>static</code> = share it. <code>final</code> = freeze it. Together = a shared, unchangeable constant</b> like <code>Math.PI</code>, <code>Integer.MAX_VALUE</code>, or <code>Thread.MAX_PRIORITY</code>.</p></div>
+    </section>
+
+    <!-- ===== TRY IT ===== -->
+    <section id="try-it" data-label="Try it">
+      <h2>Try it: static vs instance explorer</h2>
+      <p class="section-lead">Create objects and see which fields are shared and which are independent.</p>
+      <div class="demo-panel">
+        <h3>Operations</h3>
+        <div class="demo-controls">
+          <button type="button" data-op="create-s1">Create s1 ("Aditya")</button>
+          <button type="button" data-op="create-s2">Create s2 ("Rohit")</button>
+          <button type="button" data-op="set-college">Student.college = "IITG"</button>
+          <button type="button" data-op="change-college">Student.college = "IIT B"</button>
+          <button type="button" data-op="change-name">s1.name = "Mohan"</button>
+          <button type="button" data-op="reset">Reset</button>
+        </div>
+        <div class="demo-output" id="demo-output" aria-live="polite">Click an operation to see the effect on memory.</div>
+      </div>
+    </section>
+
+    <!-- ===== REAL-WORLD ===== -->
+    <section id="real-world" data-label="Real world">
+      <h2>7. Where it matters: DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">DSA &amp; Utility</span><h3>static helpers</h3><p><code>Math.max()</code>, <code>Collections.sort()</code>, <code>Arrays.fill()</code> — all static. No object needed. A shared <code>static</code> counter is a common trick to count nodes or recursive calls during a traversal.</p>
+        <div class="code" style="margin-top:8px"><pre><code class="language-java">// Count nodes using a static counter
+class TreeCounter {
+    static int count = 0;
+    static void countNodes(TreeNode node) {
+        if (node == null) return;
+        count++;
+        countNodes(node.left);
+        countNodes(node.right);
+    }
+}</code></pre></div></div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Beans are not static</h3><p>Keep Spring beans non-static — <code>static</code> fields bypass dependency injection. Use <code>static final</code> for real constants, and prefer <code>final</code> fields with constructor injection for immutable, thread-safe components.</p>
+        <div class="code" style="margin-top:8px"><pre><code class="language-java">@Service
+public class UserService {
+    // ✓ final + constructor injection
+    private final UserRepository repo;
+
+    public UserService(UserRepository repo) {
+        this.repo = repo;
+    }
+
+    // ✓ True constant
+    private static final int MAX_RETRIES = 3;
+}</code></pre></div></div>
+      </div>
+    </section>
+
+    <!-- ===== FLASHCARDS ===== -->
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to cycle through all cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard — click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev" aria-label="Previous card">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next" aria-label="Next card">Next →</button></div>
+    </section>
+
+    <!-- ===== QUIZ ===== -->
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Test your understanding of static and final.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p class="sources">Based on the Java Full Course, Episode 15 — Static &amp; Final in Java. Notes and examples are for revision, not redistribution.</p><p>Built for personal study. Dark mode adapts to your system preference.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    // ===== THEME =====
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('theme');
+    function setTheme(t) {
+      root.setAttribute('data-theme', t);
+      localStorage.setItem('theme-pref', t);
+      themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1);
+      themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+    }
+    const saved = localStorage.getItem('theme-pref');
+    if (saved) setTheme(saved);
+    else setTheme(matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    // ===== NAV =====
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => {
+      const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a);
+    });
+    const navLinks = nav.querySelectorAll('a');
+    const secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() {
+      let cur = secs[0];
+      secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; });
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id));
+    }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    // ===== COPY BUTTONS =====
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.dataset.copy);
+        if (!el) return;
+        navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); });
+      });
+    });
+
+    // ===== SYNTAX HIGHLIGHT =====
+    document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+
+    // ===== STATIC VS INSTANCE DEMO =====
+    const demoOutput = document.getElementById('demo-output');
+    let demoState = { s1: null, s2: null, college: null };
+    function resetDemo() { demoState = { s1: null, s2: null, college: null }; }
+    function renderDemo() {
+      let lines = ['── Memory Layout ──', ''];
+      if (demoState.college !== null) {
+        lines.push('Method Area / Metaspace:');
+        lines.push('  Student.college = "' + demoState.college + '"   ← shared by all');
+        lines.push('');
+      }
+      lines.push('Heap:');
+      if (demoState.s1) {
+        lines.push('  s1 → { name: "' + demoState.s1.name + '", age: ' + demoState.s1.age + ', rollNo: ' + demoState.s1.rollNo + ' }');
+      } else {
+        lines.push('  s1 → (not created)');
+      }
+      if (demoState.s2) {
+        lines.push('  s2 → { name: "' + demoState.s2.name + '", age: ' + demoState.s2.age + ', rollNo: ' + demoState.s2.rollNo + ' }');
+      } else {
+        lines.push('  s2 → (not created)');
+      }
+      if (demoState.college !== null && (demoState.s1 || demoState.s2)) {
+        lines.push('');
+        lines.push('── What each object sees ──');
+        if (demoState.s1) lines.push('  s1.college → "' + demoState.college + '"');
+        if (demoState.s2) lines.push('  s2.college → "' + demoState.college + '"');
+        lines.push('  (Same value — static is shared, not per-object)');
+      }
+      demoOutput.textContent = lines.join('\n');
+    }
+    document.querySelectorAll('[data-op]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-op]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        switch (btn.dataset.op) {
+          case 'create-s1': demoState.s1 = { name: 'Aditya', age: 28, rollNo: 101 }; break;
+          case 'create-s2': demoState.s2 = { name: 'Rohit', age: 25, rollNo: 102 }; break;
+          case 'set-college': demoState.college = 'IITG'; break;
+          case 'change-college': demoState.college = 'IIT B'; break;
+          case 'change-name': if (demoState.s1) demoState.s1.name = 'Mohan'; break;
+          case 'reset': resetDemo(); demoOutput.textContent = 'Reset. Click an operation to begin.'; return;
+        }
+        renderDemo();
+      });
+    });
+
+    // ===== FLASHCARDS =====
+    const cards = [
+      ['What is a static variable?', 'A class-level variable — one shared copy for all objects. Lives in Method Area / Metaspace, not inside each heap object.'],
+      ['How should you access a static member?', 'Through the class name: Student.college, not s1.college. The object reference works but is misleading.'],
+      ['Why can\'t a static method use this?', 'this refers to "the current object." A static method runs without an object, so there is no this to refer to.'],
+      ['What 3 things can\'t a static method directly do?', '1) Access instance variables  2) Call instance methods  3) Use the this keyword. All need an object; static has none.'],
+      ['What does final on a variable do?', 'Makes it a constant — assign exactly once, then it\'s read-only. Convention: UPPER_CASE names.'],
+      ['What does final on a method do?', 'Prevents subclasses from overriding it. The behaviour is locked for all children.'],
+      ['What does final on a class do?', 'Prevents any class from extending it. String is the classic example — it\'s final.'],
+      ['What is public static final?', 'The Java constant idiom. public = visible everywhere, static = one shared copy, final = cannot change. Example: Math.PI.'],
+      ['Can you make a constructor static?', 'No. Constructors create objects, which contradicts the concept of class-level (static = no object needed).'],
+      ['Why is main() static?', 'The JVM needs to call main() to start the program, but no objects exist yet. Static lets it call without creating an instance.'],
+      ['Where does a static variable live in memory?', 'In the Method Area / Metaspace — not inside any heap object. Loaded once when the class is first used.'],
+      ['What is a static block?', 'A static { } block that runs once when the class is first loaded — before any object is created. Used for one-time initialisation.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard');
+    const fcFront = document.getElementById('fc-front');
+    const fcBack = document.getElementById('fc-back');
+    const fcPos = document.getElementById('fc-pos');
+    function showCard() { fcFront.textContent = cards[ci][0]; fcBack.textContent = cards[ci][1]; fcPos.textContent = `${ci+1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // ===== QUIZ =====
+    const quizData = [
+      { q: 'Where does a static variable live in memory?', opts: ['Inside each heap object', 'On the stack', 'In Method Area / Metaspace', 'In the String Pool'], ans: 2, why: 'Static variables live in Method Area / Metaspace — one copy shared by all objects. Instance fields live inside each heap object.' },
+      { q: 'What happens if a static method tries to access an instance variable directly?', opts: ['Returns null', 'Returns the default value', 'Compile error', 'Runtime exception'], ans: 2, why: 'Static methods have no object context. Accessing an instance variable directly is a compile error — you need an explicit object reference.' },
+      { q: 'If Student has a static field college, and you set s1.college = "MIT", what does s2.college return?', opts: ['"MIT"', 'null', 'Compile error', 'Depends on s2\'s constructor'], ans: 0, why: 'Static fields are shared. Setting it via any reference (or the class name) changes the one shared copy. All references see "MIT".' },
+      { q: 'What does final on a method prevent?', opts: ['Calling the method', 'Overloading the method', 'Overriding the method in subclasses', 'Making the method static'], ans: 2, why: 'final on a method prevents subclasses from overriding it. Overloading (same name, different params) is still allowed.' },
+      { q: 'Which combination creates a true Java constant?', opts: ['static int X = 5', 'final int X = 5', 'public static final int X = 5', 'private int X = 5'], ans: 2, why: 'public static final is the constant idiom: shared (static), frozen (final), and visible everywhere (public).' },
+      { q: 'Can you make a top-level class static?', opts: ['Yes, it makes it a utility class', 'Yes, but only with final', 'No — only nested classes can be static', 'No — only abstract classes can be static'], ans: 2, why: 'Java only allows static on nested classes. A top-level class is already accessible without an enclosing instance.' },
+      { q: 'Why is public static void main(String[] args) static?', opts: ['So it runs faster', 'So multiple threads can call it', 'So the JVM can call it without creating an object', 'Because all methods in the main class must be static'], ans: 2, why: 'The JVM calls main() to start the program before any objects exist. Static allows this without needing new.' },
+      { q: 'What does a static { } block do?', opts: ['Runs every time an object is created', 'Runs once when the class is first loaded', 'Runs when main() is called', 'Runs when the program exits'], ans: 1, why: 'A static initialiser block runs exactly once — when the class is first loaded by the JVM, before any constructor or main method.' },
+      { q: 'If a class is declared final, what is NOT allowed?', opts: ['Creating objects of that class', 'Having static methods', 'Extending / inheriting from it', 'Implementing interfaces'], ans: 2, why: 'final on a class means no other class can extend it. You can still create objects, have static methods, and implement interfaces.' },
+      { q: 'Can a final variable be a non-constant (assigned at runtime)?', opts: ['No — final always means compile-time constant', 'Yes — final just means assign-once, the value can be computed at runtime', 'Only if it\'s also static', 'Only for primitives'], ans: 1, why: 'final means assign once. The value can come from a method call, constructor parameter, or any runtime expression — it doesn\'t have to be a compile-time constant.' },
+    ];
+    const quizContainer = document.getElementById('quiz-container');
+    const quizScore = document.getElementById('quiz-score');
+    const quizReset = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+
+    function renderQuiz() {
+      answered = 0; correct = 0; quizScore.textContent = ''; quizReset.style.display = 'none';
+      quizContainer.innerHTML = quizData.map((q, qi) => `
+        <div class="quiz-card" data-qi="${qi}">
+          <h3>Q${qi+1}. ${q.q}</h3>
+          <div class="options">${q.opts.map((o, oi) => `<button type="button" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}</div>
+        </div>`).join('');
+      quizContainer.querySelectorAll('.options button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.quiz-card');
+          if (card.classList.contains('answered')) return;
+          card.classList.add('answered');
+          const qi = parseInt(btn.dataset.qi), oi = parseInt(btn.dataset.oi);
+          const q = quizData[qi];
+          btn.classList.add(oi === q.ans ? 'right' : 'wrong');
+          if (oi !== q.ans) card.querySelectorAll('.options button')[q.ans].classList.add('right');
+          const why = document.createElement('p'); why.className = 'why'; why.textContent = q.why; card.querySelector('.options').after(why);
+          answered++; if (oi === q.ans) correct++;
+          if (answered === quizData.length) { quizScore.textContent = `${correct} / ${quizData.length} correct`; quizReset.style.display = ''; }
+        });
+      });
+    }
+    renderQuiz();
+    quizReset.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
