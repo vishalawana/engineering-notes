@@ -56,6 +56,9 @@
     .col-dur{color:var(--muted);width:70px}
     .col-subject{width:140px}
     .subject-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent)}
+    .sub-group-head{margin:18px 0 6px;padding:8px 12px;border-left:3px solid var(--accent);font-size:.88rem;font-weight:700;color:var(--ink)}.sub-group-head:first-child{margin-top:8px}
+    .subject-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}
+    .subject-filter-btn{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:.82rem;font-weight:600;transition:border-color 140ms,color 140ms}.subject-filter-btn:hover{border-color:var(--accent);color:var(--accent)}.subject-filter-btn.is-active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent)}
 
     /* Check cells */
     .col-check{width:40px;text-align:center}
@@ -113,6 +116,7 @@
       <div class="today-picks" id="today-picks"></div>
     </div>
 
+    <div class="subject-filters" id="subject-filters"></div>
     <div id="focused-section" style="display:none"></div>
     <div id="done-section"></div>
     <div id="watched-section"></div>
@@ -145,63 +149,63 @@
     ];
 
     const episodes = [
-      { n:1,  title:'Introduction to JAVA', dur:'59:07',  sub:'Foundations', href:'' },
-      { n:2,  title:'First Program · JVM, JDK & JRE', dur:'41:34',  sub:'Foundations', href:'' },
-      { n:3,  title:'Variables & Data Types', dur:'1:06:43', sub:'Foundations', href:'' },
-      { n:4,  title:'Negative & Floating Point Storage', dur:'57:55',  sub:'Foundations', href:'' },
-      { n:5,  title:'Type Conversions & Casting', dur:'36:43',  sub:'Foundations', href:'' },
-      { n:6,  title:'Operators (Arithmetic, Logical, Bitwise)', dur:'2:08:10', sub:'Foundations', href:'' },
-      { n:7,  title:'Conditional Statements', dur:'1:21:29', sub:'Foundations', href:'' },
-      { n:8,  title:'Loops & Jump Statements', dur:'1:25:07', sub:'Foundations', href:'' },
-      { n:9,  title:'Arrays & String Intro', dur:'1:47:01', sub:'Foundations', href:'' },
-      { n:10, title:'How Arrays Work (Heap, Random Access)', dur:'54:03',  sub:'Foundations', href:'' },
-      { n:11, title:'Functions, Recursion & Overloading', dur:'1:24:50', sub:'Foundations', href:'' },
-      { n:12, title:'OOP: Classes, Objects, new Keyword', dur:'1:05:11', sub:'OOP', href:'' },
-      { n:13, title:'Constructors, Chaining & this', dur:'58:02',  sub:'OOP', href:'../notes/java-oop/episode-13-constructors.html' },
-      { n:14, title:'Objects Deep Dive (Heap, Copy)', dur:'44:21',  sub:'OOP', href:'../notes/java-oop/episode-14-object-deep-dive.html' },
-      { n:15, title:'Static & Final', dur:'45:28',  sub:'OOP', href:'../notes/java-oop/episode-15-static-final.html' },
-      { n:16, title:'Encapsulation & Inheritance', dur:'1:38:02', sub:'OOP', href:'' },
-      { n:17, title:'Abstraction & Polymorphism', dur:'1:28:01', sub:'OOP', href:'' },
-      { n:18, title:'AutoBoxing, Abstract Classes & POJOs', dur:'1:12:01', sub:'OOP', href:'' },
-      { n:19, title:'Nested Classes', dur:'1:20:58', sub:'OOP', href:'' },
-      { n:20, title:'Java I/O (Scanner, BufferedReader)', dur:'1:11:13', sub:'OOP', href:'' },
-      { n:21, title:'Immutable Classes', dur:'35:04',  sub:'OOP', href:'' },
-      { n:22, title:'Object Class (equals, hashCode)', dur:'1:07:31', sub:'OOP', href:'' },
-      { n:23, title:'Java Enums', dur:'1:12:09', sub:'OOP', href:'' },
-      { n:24, title:'Interfaces Deep Dive', dur:'59:55',  sub:'OOP', href:'' },
-      { n:25, title:'Strings: Pool & Immutability', dur:'1:08:59', sub:'Collections', href:'' },
-      { n:26, title:'String Methods, Builder & Buffer', dur:'1:15:55', sub:'Collections', href:'' },
-      { n:27, title:'Generics & Bounded Types', dur:'1:05:08', sub:'Collections', href:'' },
-      { n:28, title:'Wildcards (?, extends, super)', dur:'1:22:24', sub:'Collections', href:'' },
-      { n:29, title:'Collection Framework Overview', dur:'1:15:58', sub:'Collections', href:'' },
-      { n:30, title:'Iterable & Iterator', dur:'1:16:01', sub:'Collections', href:'' },
-      { n:31, title:'Collection Interface Methods', dur:'29:15',  sub:'Collections', href:'' },
-      { n:32, title:'List: ArrayList, LinkedList, Stack', dur:'44:38',  sub:'Collections', href:'' },
-      { n:33, title:'Set & Map: HashMap, HashSet, TreeMap', dur:'1:37:28', sub:'Collections', href:'' },
-      { n:34, title:'Set & Map Methods, EnumMap', dur:'1:11:20', sub:'Collections', href:'' },
-      { n:35, title:'Queue & PriorityQueue (Heap)', dur:'1:17:25', sub:'Collections', href:'' },
-      { n:36, title:'Comparable & Collections Class', dur:'44:35',  sub:'Collections', href:'' },
-      { n:37, title:'Lambdas & Functional Interfaces', dur:'49:38',  sub:'Functional', href:'' },
-      { n:38, title:'Lambdas Deep Dive & Method Refs', dur:'1:55:09', sub:'Functional', href:'../notes/java-advanced/36-functional-programming.html' },
-      { n:39, title:'Streams: Creation & Architecture', dur:'1:03:20', sub:'Functional', href:'' },
-      { n:40, title:'Stream Methods (All Operations)', dur:'1:00:12', sub:'Functional', href:'' },
-      { n:41, title:'Optional (All Methods + Streams)', dur:'1:16:34', sub:'Functional', href:'' },
-      { n:42, title:'Parallel Streams & Primitives', dur:'42:35',  sub:'Functional', href:'' },
-      { n:43, title:'Exception Handling Basics', dur:'55:46',  sub:'Functional', href:'' },
-      { n:44, title:'Exception Hierarchy, throw/throws', dur:'1:05:23', sub:'Functional', href:'' },
-      { n:45, title:'Memory Management (Stack, Heap)', dur:'1:04:10', sub:'Functional', href:'' },
-      { n:46, title:'Heap & Garbage Collection', dur:'1:02:53', sub:'Functional', href:'' },
-      { n:47, title:'Intro to Multithreading', dur:'51:38',  sub:'Concurrency', href:'' },
-      { n:48, title:'Thread Creation & Lifecycle', dur:'1:01:00', sub:'Concurrency', href:'' },
-      { n:49, title:'Thread Methods (sleep, join, etc.)', dur:'39:05',  sub:'Concurrency', href:'' },
-      { n:50, title:'Race Conditions & Visibility', dur:'55:54',  sub:'Concurrency', href:'' },
-      { n:51, title:'Monitor Locks & synchronized', dur:'47:57',  sub:'Concurrency', href:'' },
-      { n:52, title:'wait(), notify(), notifyAll()', dur:'1:03:17', sub:'Concurrency', href:'' },
-      { n:53, title:'Locks: Reentrant, ReadWrite, Stamped', dur:'1:20:05', sub:'Concurrency', href:'' },
-      { n:54, title:'Atomic Variables & CAS', dur:'49:07',  sub:'Concurrency', href:'' },
-      { n:55, title:'CAS Retry & ABA Problem', dur:'31:29',  sub:'Concurrency', href:'' },
-      { n:56, title:'Executor Framework & ThreadPool', dur:'1:19:14', sub:'Concurrency', href:'' },
-      { n:57, title:'CompletableFuture & Virtual Threads', dur:'1:22:18', sub:'Concurrency', href:'' },
+      { n:1,  title:'Introduction to JAVA', dur:'59:07',  sub:'Java Foundations', href:'' },
+      { n:2,  title:'First Program · JVM, JDK & JRE', dur:'41:34',  sub:'Java Foundations', href:'' },
+      { n:3,  title:'Variables & Data Types', dur:'1:06:43', sub:'Java Foundations', href:'' },
+      { n:4,  title:'Negative & Floating Point Storage', dur:'57:55',  sub:'Java Foundations', href:'' },
+      { n:5,  title:'Type Conversions & Casting', dur:'36:43',  sub:'Java Foundations', href:'' },
+      { n:6,  title:'Operators (Arithmetic, Logical, Bitwise)', dur:'2:08:10', sub:'Java Foundations', href:'' },
+      { n:7,  title:'Conditional Statements', dur:'1:21:29', sub:'Java Foundations', href:'' },
+      { n:8,  title:'Loops & Jump Statements', dur:'1:25:07', sub:'Java Foundations', href:'' },
+      { n:9,  title:'Arrays & String Intro', dur:'1:47:01', sub:'Java Foundations', href:'' },
+      { n:10, title:'How Arrays Work (Heap, Random Access)', dur:'54:03',  sub:'Java Foundations', href:'' },
+      { n:11, title:'Functions, Recursion & Overloading', dur:'1:24:50', sub:'Java Foundations', href:'' },
+      { n:12, title:'OOP: Classes, Objects, new Keyword', dur:'1:05:11', sub:'Object-Oriented Java', href:'' },
+      { n:13, title:'Constructors, Chaining & this', dur:'58:02',  sub:'Object-Oriented Java', href:'../notes/java-oop/episode-13-constructors.html' },
+      { n:14, title:'Objects Deep Dive (Heap, Copy)', dur:'44:21',  sub:'Object-Oriented Java', href:'../notes/java-oop/episode-14-object-deep-dive.html' },
+      { n:15, title:'Static & Final', dur:'45:28',  sub:'Object-Oriented Java', href:'../notes/java-oop/episode-15-static-final.html' },
+      { n:16, title:'Encapsulation & Inheritance', dur:'1:38:02', sub:'Object-Oriented Java', href:'' },
+      { n:17, title:'Abstraction & Polymorphism', dur:'1:28:01', sub:'Object-Oriented Java', href:'' },
+      { n:18, title:'AutoBoxing, Abstract Classes & POJOs', dur:'1:12:01', sub:'Object-Oriented Java', href:'' },
+      { n:19, title:'Nested Classes', dur:'1:20:58', sub:'Object-Oriented Java', href:'' },
+      { n:20, title:'Java I/O (Scanner, BufferedReader)', dur:'1:11:13', sub:'Object-Oriented Java', href:'' },
+      { n:21, title:'Immutable Classes', dur:'35:04',  sub:'Object-Oriented Java', href:'' },
+      { n:22, title:'Object Class (equals, hashCode)', dur:'1:07:31', sub:'Object-Oriented Java', href:'' },
+      { n:23, title:'Java Enums', dur:'1:12:09', sub:'Object-Oriented Java', href:'' },
+      { n:24, title:'Interfaces Deep Dive', dur:'59:55',  sub:'Object-Oriented Java', href:'' },
+      { n:25, title:'Strings: Pool & Immutability', dur:'1:08:59', sub:'Strings, Generics & Collections', href:'' },
+      { n:26, title:'String Methods, Builder & Buffer', dur:'1:15:55', sub:'Strings, Generics & Collections', href:'' },
+      { n:27, title:'Generics & Bounded Types', dur:'1:05:08', sub:'Strings, Generics & Collections', href:'' },
+      { n:28, title:'Wildcards (?, extends, super)', dur:'1:22:24', sub:'Strings, Generics & Collections', href:'' },
+      { n:29, title:'Collection Framework Overview', dur:'1:15:58', sub:'Strings, Generics & Collections', href:'' },
+      { n:30, title:'Iterable & Iterator', dur:'1:16:01', sub:'Strings, Generics & Collections', href:'' },
+      { n:31, title:'Collection Interface Methods', dur:'29:15',  sub:'Strings, Generics & Collections', href:'' },
+      { n:32, title:'List: ArrayList, LinkedList, Stack', dur:'44:38',  sub:'Strings, Generics & Collections', href:'' },
+      { n:33, title:'Set & Map: HashMap, HashSet, TreeMap', dur:'1:37:28', sub:'Strings, Generics & Collections', href:'' },
+      { n:34, title:'Set & Map Methods, EnumMap', dur:'1:11:20', sub:'Strings, Generics & Collections', href:'' },
+      { n:35, title:'Queue & PriorityQueue (Heap)', dur:'1:17:25', sub:'Strings, Generics & Collections', href:'' },
+      { n:36, title:'Comparable & Collections Class', dur:'44:35',  sub:'Strings, Generics & Collections', href:'' },
+      { n:37, title:'Lambdas & Functional Interfaces', dur:'49:38',  sub:'Functional Java & Streams', href:'' },
+      { n:38, title:'Lambdas Deep Dive & Method Refs', dur:'1:55:09', sub:'Functional Java & Streams', href:'../notes/java-advanced/36-functional-programming.html' },
+      { n:39, title:'Streams: Creation & Architecture', dur:'1:03:20', sub:'Functional Java & Streams', href:'' },
+      { n:40, title:'Stream Methods (All Operations)', dur:'1:00:12', sub:'Functional Java & Streams', href:'' },
+      { n:41, title:'Optional (All Methods + Streams)', dur:'1:16:34', sub:'Functional Java & Streams', href:'' },
+      { n:42, title:'Parallel Streams & Primitives', dur:'42:35',  sub:'Functional Java & Streams', href:'' },
+      { n:43, title:'Exception Handling Basics', dur:'55:46',  sub:'Functional Java & Streams', href:'' },
+      { n:44, title:'Exception Hierarchy, throw/throws', dur:'1:05:23', sub:'Functional Java & Streams', href:'' },
+      { n:45, title:'Memory Management (Stack, Heap)', dur:'1:04:10', sub:'Functional Java & Streams', href:'' },
+      { n:46, title:'Heap & Garbage Collection', dur:'1:02:53', sub:'Functional Java & Streams', href:'' },
+      { n:47, title:'Intro to Multithreading', dur:'51:38',  sub:'Java Concurrency', href:'' },
+      { n:48, title:'Thread Creation & Lifecycle', dur:'1:01:00', sub:'Java Concurrency', href:'' },
+      { n:49, title:'Thread Methods (sleep, join, etc.)', dur:'39:05',  sub:'Java Concurrency', href:'' },
+      { n:50, title:'Race Conditions & Visibility', dur:'55:54',  sub:'Java Concurrency', href:'' },
+      { n:51, title:'Monitor Locks & synchronized', dur:'47:57',  sub:'Java Concurrency', href:'' },
+      { n:52, title:'wait(), notify(), notifyAll()', dur:'1:03:17', sub:'Java Concurrency', href:'' },
+      { n:53, title:'Locks: Reentrant, ReadWrite, Stamped', dur:'1:20:05', sub:'Java Concurrency', href:'' },
+      { n:54, title:'Atomic Variables & CAS', dur:'49:07',  sub:'Java Concurrency', href:'' },
+      { n:55, title:'CAS Retry & ABA Problem', dur:'31:29',  sub:'Java Concurrency', href:'' },
+      { n:56, title:'Executor Framework & ThreadPool', dur:'1:19:14', sub:'Java Concurrency', href:'' },
+      { n:57, title:'CompletableFuture & Virtual Threads', dur:'1:22:18', sub:'Java Concurrency', href:'' },
     ];
 
     function readJSON(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } }
@@ -277,7 +281,6 @@
         <td class="col-today"><button class="today-toggle${picked ? ' is-picked' : ''}" type="button" data-pick="${ep.n}" title="${picked ? 'Remove from' : 'Add to'} today">${picked ? '&#10003;' : '+'}</button></td>
         <td class="col-num">${ep.n}</td>
         <td class="col-title">${titleCell}</td>
-        <td class="col-subject"><span class="subject-pill">${ep.sub}</span></td>
         <td class="col-dur">${ep.dur}</td>
         <td class="col-check">${check(p.watched)}</td>
         <td class="col-check">${check(p.notes)}</td>
@@ -289,17 +292,30 @@
       </tr>`;
     }
 
-    function tableHTML(eps, caption) {
+    const subjectOrder = ['Java Foundations','Object-Oriented Java','Strings, Generics & Collections','Functional Java & Streams','Java Concurrency'];
+    let activeSubject = 'all';
+
+    function tableHTML(eps) {
       if (!eps.length) return `<p style="color:var(--muted);padding:16px">No episodes in this section.</p>`;
-      return `<div class="tbl-wrap"><table>
-        <thead><tr>
-          <th title="Pick for today">Today</th>
-          <th>#</th><th>Chapter</th><th>Section</th><th>Duration</th>
-          <th title="Watched">W</th><th title="Notes revised">N</th><th title="Code revised">C</th><th title="Done">D</th>
-          <th>Status</th><th>Tags</th><th>Notebook</th>
-        </tr></thead>
-        <tbody>${eps.map(row).join('')}</tbody>
-      </table></div>`;
+      const filtered = activeSubject === 'all' ? eps : eps.filter(ep => ep.sub === activeSubject);
+      if (!filtered.length) return `<p style="color:var(--muted);padding:16px">No episodes match this subject filter.</p>`;
+      const grouped = {};
+      filtered.forEach(ep => { (grouped[ep.sub] = grouped[ep.sub] || []).push(ep); });
+      let html = '';
+      subjectOrder.forEach(sub => {
+        if (!grouped[sub]) return;
+        html += `<div class="sub-group-head">${sub} <span style="color:var(--muted);font-weight:400;font-size:.78rem">(${grouped[sub].length})</span></div>`;
+        html += `<div class="tbl-wrap"><table>
+          <thead><tr>
+            <th title="Pick for today">Today</th>
+            <th>#</th><th>Chapter</th><th>Duration</th>
+            <th title="Watched">W</th><th title="Notes revised">N</th><th title="Code revised">C</th><th title="Done">D</th>
+            <th>Status</th><th>Tags</th><th>Notebook</th>
+          </tr></thead>
+          <tbody>${grouped[sub].map(row).join('')}</tbody>
+        </table></div>`;
+      });
+      return html;
     }
 
     function render() {
@@ -310,6 +326,17 @@
 
       const bossCount = all.filter(ep => statusOf(getProgress(ep)) === 'boss').length;
       const reviseCount = all.filter(ep => { const t = tags[`episode-${ep.n}`] || []; return t.includes('revise'); }).length;
+
+      // Subject filter pills
+      document.getElementById('subject-filters').innerHTML = `
+        <button class="subject-filter-btn${activeSubject==='all'?' is-active':''}" type="button" data-sub="all">All subjects</button>
+        ${subjectOrder.map(s => {
+          const count = all.filter(ep => ep.sub === s).length;
+          return `<button class="subject-filter-btn${activeSubject===s?' is-active':''}" type="button" data-sub="${s}">${s} (${count})</button>`;
+        }).join('')}`;
+      document.querySelectorAll('[data-sub]').forEach(btn => {
+        btn.addEventListener('click', () => { activeSubject = btn.dataset.sub; render(); });
+      });
 
       document.getElementById('stats').innerHTML = `
         <div class="stat stat-green"><div class="stat-val">${done.length}</div><div class="stat-label">Done</div></div>
