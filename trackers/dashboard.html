@@ -266,11 +266,11 @@
       const id = `episode-${epNum}`;
       const t = tags[id] || [];
       const s = starred[id];
-      let out = '';
-      if (s) out += '<span class="tag-star">&#9733;</span>';
-      if (t.includes('revise')) out += '<span class="tag-pill tag-revise">Revise</span>';
-      if (t.includes('indepth')) out += '<span class="tag-pill tag-indepth">In-depth</span>';
-      return out || '<span class="cell-na">—</span>';
+      let parts = [];
+      if (s) parts.push('<span class="tag-star">&#9733;</span>');
+      if (t.includes('revise')) parts.push('<span class="tag-pill tag-revise">Revise (TO-DO)</span>');
+      if (t.includes('indepth')) parts.push('<span class="tag-pill tag-indepth">In-depth (TO-DO)</span>');
+      return parts.length ? parts.join(' ') : '<span class="cell-na">—</span>';
     }
 
     function row(ep) {
