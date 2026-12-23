@@ -192,6 +192,22 @@ class Duck implements Swimmable, Flyable {   // ✓ multiple interfaces
         </div>
       </div>
       <div class="callout"><p><b>One line:</b> Abstraction hides complexity (what the user doesn't need to see). Encapsulation hides data (what the user shouldn't be able to touch). Encapsulation is a tool that helps achieve abstraction.</p></div>
+
+      <h3 style="margin-top:28px">Key details to remember</h3>
+      <table>
+        <thead><tr><th></th><th>Interface</th><th>Abstract Class</th></tr></thead>
+        <tbody>
+          <tr><td>Constructor</td><td>✗ No — can't hold instance state</td><td>✓ Yes — called via <code>super()</code> in child</td></tr>
+          <tr><td>Fields</td><td><code>public static final</code> only (constants)</td><td>Any access modifier, any type</td></tr>
+          <tr><td>Methods (pre-Java 8)</td><td>All abstract (no body)</td><td>Abstract + concrete mix</td></tr>
+          <tr><td>Methods (Java 8+)</td><td>Abstract + <code>default</code> (with body) + <code>static</code></td><td>Same as before</td></tr>
+          <tr><td>Multiple?</td><td>✓ <code>implements A, B, C</code></td><td>✗ <code>extends</code> only one</td></tr>
+          <tr><td>When to use</td><td>Unrelated classes sharing a <b>role</b> (Flyable, Comparable)</td><td>Related classes in a <b>family</b> sharing real code (Car → EV, Fuel)</td></tr>
+          <tr><td>Instance state?</td><td>✗ No instance variables</td><td>✓ Yes — <code>private String name;</code> etc.</td></tr>
+          <tr><td>Default method purpose</td><td>Add behavior without breaking existing implementors</td><td>N/A — always had concrete methods</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn"><p><b>⟳ Revise this section:</b> Interface vs Abstract Class is a top interview question. Know the constructor/state/multiple differences cold — and be ready to explain <code>default</code> methods and why Java 8 added them (backward compatibility).</p></div>
     </section>
 
     <!-- POLYMORPHISM -->
