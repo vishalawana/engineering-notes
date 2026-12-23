@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 4 notes on how Java stores negative numbers with 2's complement and floating-point values with IEEE 754.">
+  <meta name="theme-color" content="#10141e">
+  <meta property="og:title" content="Negative &amp; Floating-Point Storage · Chapter 4">
+  <meta property="og:description" content="Interactive notes on 2's complement, IEEE 754 float layout, and the 0.7 precision trap.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='white'%3E4%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Negative &amp; Floating-Point Storage · Chapter 4</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;z-index:20;background:var(--surface);padding:8px 12px;border-radius:8px;color:var(--ink)}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}.hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}
+    .rule{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.wrong-right{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.wrong-right>div{padding:15px;border-radius:12px;border:1px solid transparent}.wrong{background:var(--orange-soft);border-color:transparent!important}.right{background:var(--mint-soft);border-color:transparent!important}.wrong b{color:var(--orange)}.right b{color:var(--mint)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    .bit-box{display:inline-flex;gap:2px;margin:8px 0;font:700 18px/1 ui-monospace,monospace}.bit-box span{display:inline-flex;align-items:center;justify-content:center;width:32px;height:36px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}.bit-box span.msb{background:var(--orange-soft);border-color:var(--orange);color:var(--orange)}.bit-box span.on{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.bit-label{font-size:12px;color:var(--muted);text-align:center;margin-top:2px}
+    .step-grid{display:grid;gap:14px;margin-top:16px}.step{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.step h3{margin-bottom:8px}.step .bit-box{margin-top:6px}
+    .float-layout{display:flex;gap:0;margin:14px 0;font:700 14px/1 ui-monospace,monospace;flex-wrap:wrap}.float-layout span{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 6px;border:1px solid var(--line)}.fl-sign{background:var(--mint-soft);border-color:var(--mint)!important;color:var(--mint);min-width:34px}.fl-exp{background:var(--violet-soft);border-color:var(--violet)!important;color:var(--violet)}.fl-man{background:var(--surface)}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    .sources{color:var(--muted);font-size:14px}footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2{grid-template-columns:1fr}.float-layout{font-size:12px}.float-layout span{height:28px;padding:0 4px}.bit-box span{width:26px;height:30px;font-size:15px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">&larr; <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main id="content">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Java Basics &middot; Chapter 4</p>
+      <h1><em>Negative</em> &amp;<br><em>Floating-Point</em><br>Storage</h1>
+      <p class="lead">How negative numbers use 2&rsquo;s complement, how floats are stored in IEEE&nbsp;754, and why <code>0.7</code> is never exactly 0.7 in a computer.</p>
+      <div class="pills"><span class="pill v">2&rsquo;s complement</span><span class="pill v">IEEE 754</span><span class="pill m">byte range</span><span class="pill">float precision</span><span class="pill">BigDecimal</span></div>
+      <div class="rule"><div class="hot"><b>Negative integers</b><span>Stored using 2&rsquo;s complement &mdash; flip every bit, then add 1.</span></div><div><b>Floating point</b><span>IEEE 754 splits bits into sign, exponent, and mantissa.</span></div><div><b>Precision trap</b><span>Some decimals repeat forever in binary &mdash; truncation loses accuracy.</span></div></div>
+    </section>
+
+    <!-- ===== 2'S COMPLEMENT ===== -->
+    <section id="twos-complement" data-label="2's Complement">
+      <h2>1. Storing negative numbers: 2&rsquo;s complement</h2>
+      <p class="section-lead">A <code>byte</code> is 8 bits. The <b>most significant bit</b> (MSB, leftmost) tells you the sign: <code>0</code>&nbsp;=&nbsp;positive, <code>1</code>&nbsp;=&nbsp;negative. Range: <b>&minus;128</b> to <b>+127</b>.</p>
+
+      <h3 style="margin-top:28px">Example: storing <code>-42</code></h3>
+      <div class="step-grid">
+        <div class="step">
+          <h3>Step 1 &mdash; Start with +42 in binary</h3>
+          <p>Divide by 2 repeatedly, read remainders bottom-up: 42 &rarr; <code>00101010</code></p>
+          <div class="bit-box"><span class="msb">0</span><span>0</span><span class="on">1</span><span>0</span><span class="on">1</span><span>0</span><span class="on">1</span><span>0</span></div>
+          <div class="bit-label">128 &nbsp; 64 &nbsp; 32 &nbsp; 16 &nbsp;&nbsp; 8 &nbsp;&nbsp;&nbsp; 4 &nbsp;&nbsp;&nbsp; 2 &nbsp;&nbsp;&nbsp; 1</div>
+        </div>
+        <div class="step">
+          <h3>Step 2 &mdash; 1&rsquo;s complement (flip every bit)</h3>
+          <p><code>00101010</code> &rarr; <code>11010101</code></p>
+          <div class="bit-box"><span class="msb">1</span><span class="on">1</span><span>0</span><span class="on">1</span><span>0</span><span class="on">1</span><span>0</span><span class="on">1</span></div>
+        </div>
+        <div class="step">
+          <h3>Step 3 &mdash; Add 1 (2&rsquo;s complement)</h3>
+          <p><code>11010101 + 1 = 11010110</code></p>
+          <div class="bit-box"><span class="msb">1</span><span class="on">1</span><span>0</span><span class="on">1</span><span>0</span><span class="on">1</span><span class="on">1</span><span>0</span></div>
+          <p style="margin-top:8px">This is what Java stores in memory for <code>byte b = -42;</code></p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:28px">Reading it back</h3>
+      <p>When Java sees <code>11010110</code> with MSB&nbsp;=&nbsp;1, it knows it&rsquo;s negative. To find the magnitude: flip bits (<code>00101001</code>), add 1 (<code>00101010</code>) = 32&nbsp;+&nbsp;8&nbsp;+&nbsp;2 = 42. So the value is <b>&minus;42</b>.</p>
+
+      <h3 style="margin-top:28px">Why 2&rsquo;s complement?</h3>
+      <div class="callout"><p><b>It eliminates &minus;0.</b> With a naive sign-bit approach, <code>10000000</code> would be &minus;0 and <code>00000000</code> would be +0 &mdash; two representations of zero. With 2&rsquo;s complement: &minus;0 &rarr; flip <code>00000000</code> &rarr; <code>11111111</code> &rarr; add 1 &rarr; <code>100000000</code> &rarr; overflow back to <code>00000000</code>. One zero, no ambiguity.</p></div>
+
+      <h3 style="margin-top:28px">Why &minus;128 to +127 (not &plusmn;128)?</h3>
+      <p>Positive side: <code>01111111</code> = 127 (MSB must stay 0). The pattern that would have been wasted on &minus;0 (<code>10000000</code>) is instead used for <b>&minus;128</b> &mdash; giving one extra negative value.</p>
+
+      <div class="code"><button class="copy" type="button" data-copy="twos-code">Copy</button><pre><code id="twos-code" class="language-java">public class TwosComplementDemo {
+    public static void main(String[] args) {
+        byte b = 42;
+        // &amp; 0xFF masks to 8 bits so toBinaryString shows the unsigned pattern
+        System.out.println(Integer.toBinaryString(b &amp; 0xFF));   // 101010
+
+        byte neg = -42;
+        System.out.println(Integer.toBinaryString(neg &amp; 0xFF)); // 11010110
+    }
+}</code></pre></div>
+    </section>
+
+    <!-- ===== IEEE 754 ===== -->
+    <section id="ieee754" data-label="IEEE 754">
+      <h2>2. Floating-point storage: IEEE 754</h2>
+      <p class="section-lead">A <code>float</code> is 32 bits split into three parts. A <code>double</code> is the same idea with 64 bits and more precision.</p>
+
+      <div class="grid2">
+        <div class="card"><span class="tag v">float &mdash; 32 bits</span>
+          <div class="float-layout"><span class="fl-sign">S</span><span class="fl-exp">E</span><span class="fl-exp">E</span><span class="fl-exp">E</span><span class="fl-exp">E</span><span class="fl-exp">E</span><span class="fl-exp">E</span><span class="fl-exp">E</span><span class="fl-exp">E</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span><span class="fl-man">M</span></div>
+          <p>1 sign + 8 exponent + 23 mantissa<br>Bias = 2<sup>7</sup>&minus;1 = <b>127</b></p>
+        </div>
+        <div class="card"><span class="tag m">double &mdash; 64 bits</span>
+          <p>1 sign + 11 exponent + 52 mantissa<br>Bias = 2<sup>10</sup>&minus;1 = <b>1023</b></p>
+          <p>Same structure, more precision (~15&ndash;17 significant decimal digits vs ~6&ndash;9 for float).</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:28px">Walk-through: <code>float f = 8.125f;</code></h3>
+      <div class="step-grid">
+        <div class="step">
+          <h3>Step 1 &mdash; Convert to binary</h3>
+          <p>Integer part: 8 = <code>1000</code><br>Fractional part: 0.125 &times; 2 = 0.25 &rarr; 0, &times; 2 = 0.5 &rarr; 0, &times; 2 = 1.0 &rarr; 1<br>Combined: <code>1000.001</code></p>
+        </div>
+        <div class="step">
+          <h3>Step 2 &mdash; Normalise</h3>
+          <p>Move the point so there is exactly one <code>1</code> before it:<br><code>1000.001</code> &rarr; <code>1.000001 &times; 2<sup>3</sup></code></p>
+        </div>
+        <div class="step">
+          <h3>Step 3 &mdash; Add bias to exponent</h3>
+          <p>Exponent = 3. Stored exponent = 3 + 127 = <b>130</b> = <code>10000010</code></p>
+        </div>
+        <div class="step">
+          <h3>Step 4 &mdash; Assemble in memory</h3>
+          <p>Sign: <code>0</code> (positive). The leading <code>1.</code> in the mantissa is implicit (not stored).</p>
+          <div class="float-layout"><span class="fl-sign">0</span><span class="fl-exp">1</span><span class="fl-exp">0</span><span class="fl-exp">0</span><span class="fl-exp">0</span><span class="fl-exp">0</span><span class="fl-exp">0</span><span class="fl-exp">1</span><span class="fl-exp">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">1</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span><span class="fl-man">0</span></div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:28px">Decode formula</h3>
+      <div class="callout"><p><b>value = (&minus;1)<sup>sign</sup> &times; (1 + mantissa) &times; 2<sup>(exponent &minus; bias)</sup></b></p></div>
+      <p style="margin-top:14px">For 8.125: (&minus;1)<sup>0</sup> &times; (1 + 2<sup>&minus;6</sup>) &times; 2<sup>3</sup> = 1 &times; 1.015625 &times; 8 = <b>8.125</b> &check;</p>
+    </section>
+
+    <!-- ===== PRECISION TRAP ===== -->
+    <section id="precision" data-label="Precision trap">
+      <h2>3. The 0.7 precision problem</h2>
+      <p class="section-lead">Some decimal fractions repeat forever in binary, just like 1/3 = 0.333&hellip; in decimal. When the mantissa runs out of bits, the value is truncated.</p>
+
+      <h3 style="margin-top:28px">Converting 0.7 to binary</h3>
+      <p>Multiply the fractional part by 2 repeatedly and take the integer part:</p>
+      <table>
+        <thead><tr><th>Multiply</th><th>Result</th><th>Bit</th></tr></thead>
+        <tbody>
+          <tr><td>0.7 &times; 2</td><td>1.4</td><td><b>1</b></td></tr>
+          <tr><td>0.4 &times; 2</td><td>0.8</td><td>0</td></tr>
+          <tr><td>0.8 &times; 2</td><td>1.6</td><td><b>1</b></td></tr>
+          <tr><td>0.6 &times; 2</td><td>1.2</td><td><b>1</b></td></tr>
+          <tr><td>0.2 &times; 2</td><td>0.4</td><td>0</td></tr>
+          <tr><td>0.4 &times; 2</td><td>0.8</td><td>0</td></tr>
+          <tr><td>0.8 &times; 2</td><td>1.6</td><td><b>1</b></td></tr>
+          <tr><td>0.6 &times; 2</td><td>1.2</td><td><b>1</b> &larr; pattern repeats</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:14px">Binary: <code>0.10110011 0011 0011 0011&hellip;</code> &mdash; <b>infinite repeating</b>.</p>
+      <p>The 23-bit mantissa truncates it. When Java reads it back: &asymp; <code>0.69999998807907104</code>, not <code>0.7</code>.</p>
+
+      <div class="code"><button class="copy" type="button" data-copy="precision-code">Copy</button><pre><code id="precision-code" class="language-java">public class PrecisionDemo {
+    public static void main(String[] args) {
+        float f = 0.7f;
+        System.out.printf("%.20f%n", f);
+        // 0.69999998807907104492
+
+        double d = 0.7;
+        System.out.printf("%.20f%n", d);
+        // 0.69999999999999995559  (better, still not exact)
+    }
+}</code></pre></div>
+
+      <div class="callout warn"><p><b>Never use <code>float</code> or <code>double</code> for money.</b> Use <code>BigDecimal</code> for exact decimal arithmetic. <code>float</code> and <code>double</code> introduce rounding errors for values like 0.1, 0.7, and most other non-power-of-two fractions.</p></div>
+    </section>
+
+    <!-- ===== COMPARISON TABLE ===== -->
+    <section id="compare" data-label="Compare">
+      <h2>4. Java numeric types at a glance</h2>
+
+      <table>
+        <thead><tr><th>Type</th><th>Bits</th><th>Range</th><th>Signed?</th><th>Decimal?</th></tr></thead>
+        <tbody>
+          <tr><td><code>byte</code></td><td>8</td><td>&minus;128 to 127</td><td>Yes</td><td>No</td></tr>
+          <tr><td><code>short</code></td><td>16</td><td>&minus;32 768 to 32 767</td><td>Yes</td><td>No</td></tr>
+          <tr><td><code>int</code></td><td>32</td><td>&minus;2<sup>31</sup> to 2<sup>31</sup>&minus;1</td><td>Yes</td><td>No</td></tr>
+          <tr><td><code>long</code></td><td>64</td><td>&minus;2<sup>63</sup> to 2<sup>63</sup>&minus;1</td><td>Yes</td><td>No</td></tr>
+          <tr><td><code>float</code></td><td>32</td><td>&asymp; &plusmn;3.4 &times; 10<sup>38</sup></td><td>Yes</td><td>Yes (~7 digits)</td></tr>
+          <tr><td><code>double</code></td><td>64</td><td>&asymp; &plusmn;1.8 &times; 10<sup>308</sup></td><td>Yes</td><td>Yes (~15 digits)</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:28px"><code>float</code> vs <code>double</code> internals</h3>
+      <table>
+        <thead><tr><th></th><th><code>float</code></th><th><code>double</code></th></tr></thead>
+        <tbody>
+          <tr><td>Total bits</td><td>32</td><td>64</td></tr>
+          <tr><td>Sign bits</td><td>1</td><td>1</td></tr>
+          <tr><td>Exponent bits</td><td>8</td><td>11</td></tr>
+          <tr><td>Mantissa bits</td><td>23</td><td>52</td></tr>
+          <tr><td>Bias</td><td>127</td><td>1023</td></tr>
+          <tr><td>Decimal precision</td><td>~6&ndash;9 digits</td><td>~15&ndash;17 digits</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== FLASHCARDS ===== -->
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to cycle through all cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard &mdash; click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev" aria-label="Previous card">&larr; Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next" aria-label="Next card">Next &rarr;</button></div>
+    </section>
+
+    <!-- ===== QUIZ ===== -->
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Test your understanding of negative and floating-point storage.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p class="sources">Based on lecture notes, Chapter 4.</p><p>Built for personal study. Dark mode adapts to your system preference.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/common.min.js"></script>
+  <script>
+  (() => {
+    // ===== THEME =====
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('theme');
+    function setTheme(t) {
+      root.setAttribute('data-theme', t);
+      localStorage.setItem('theme-pref', t);
+      themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1);
+      themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+    }
+    const saved = localStorage.getItem('theme-pref');
+    if (saved) setTheme(saved);
+    else setTheme(matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    // ===== NAV =====
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => {
+      const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a);
+    });
+    const navLinks = nav.querySelectorAll('a');
+    const secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() {
+      let cur = secs[0];
+      secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; });
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id));
+    }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    // ===== COPY BUTTONS =====
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.dataset.copy);
+        if (!el) return;
+        navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); });
+      });
+    });
+
+    // ===== SYNTAX HIGHLIGHT =====
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch(e) {}
+
+    // ===== FLASHCARDS =====
+    const cards = [
+      ['What is 2\u2019s complement?', 'Flip all bits (1\u2019s complement), then add 1. It\u2019s how Java stores negative integers in binary.'],
+      ['Why not just use a sign bit for negative numbers?', 'A sign bit creates two representations of zero (+0 and \u22120). 2\u2019s complement has only one zero, eliminating ambiguity.'],
+      ['Why is byte range \u2212128 to +127, not \u00B1128?', '2\u2019s complement saves the \u22120 pattern (10000000) and uses it for \u2212128, giving one extra negative value.'],
+      ['What are the 3 parts of a float in IEEE 754?', 'Sign (1 bit), exponent (8 bits), mantissa (23 bits). Total: 32 bits.'],
+      ['What is the bias in IEEE 754?', 'A fixed offset added to the exponent so negative exponents can be stored without a sign bit. Float bias = 127, double bias = 1023.'],
+      ['Why can\u2019t 0.7 be stored exactly in float?', '0.7 in binary is 0.101100110011\u2026 (infinite repeating). The 23-bit mantissa truncates it, losing precision.'],
+      ['When should you use BigDecimal instead of float/double?', 'For exact decimal arithmetic, especially money. float/double introduce rounding errors for values like 0.1, 0.7, etc.'],
+      ['What is the IEEE 754 decode formula?', '(\u22121)^sign \u00D7 (1 + mantissa) \u00D7 2^(exponent \u2212 bias)'],
+      ['What does the implicit leading 1 mean in IEEE 754?', 'Normalised floats always start with 1.xxx in binary. Since it\u2019s always 1, it isn\u2019t stored \u2014 saving one bit for more mantissa precision.'],
+      ['How does Java print the actual stored value of a float?', 'System.out.printf("%.20f", 0.7f) prints 0.69999998807907104492 \u2014 showing the truncation error.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard');
+    const fcFront = document.getElementById('fc-front');
+    const fcBack = document.getElementById('fc-back');
+    const fcPos = document.getElementById('fc-pos');
+    function showCard() { fcFront.textContent = cards[ci][0]; fcBack.textContent = cards[ci][1]; fcPos.textContent = (ci+1) + ' / ' + cards.length; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // ===== QUIZ =====
+    const quizData = [
+      { q: 'What is \u22121 in 8-bit 2\u2019s complement?', opts: ['10000001', '11111111', '11111110', '10000000'], ans: 1, why: '+1 = 00000001. Flip: 11111110. Add 1: 11111111. So \u22121 = 11111111.' },
+      { q: 'What is the exponent bias for a 32-bit float?', opts: ['63', '127', '255', '1023'], ans: 1, why: 'Float has 8 exponent bits. Bias = 2^(8\u22121) \u2212 1 = 127. (1023 is the double bias.)' },
+      { q: 'What does System.out.printf("%.20f", 0.7f) print approximately?', opts: ['0.70000000000000000000', '0.69999998807907104492', '0.69999999999999995559', '0.07000000000000000000'], ans: 1, why: '0.7 repeats infinitely in binary. The 23-bit float mantissa truncates it to \u2248 0.699999988.' },
+      { q: 'How many bits does a double\u2019s mantissa have?', opts: ['23', '32', '52', '64'], ans: 2, why: 'double = 1 sign + 11 exponent + 52 mantissa = 64 bits total.' },
+      { q: 'What is the MSB of a positive number in 2\u2019s complement?', opts: ['1', '0', 'Depends on the value', 'Not defined'], ans: 1, why: 'MSB = 0 means positive, MSB = 1 means negative. This is true for all signed integer types in Java.' },
+      { q: 'For exact currency calculations, which Java type should you use?', opts: ['float', 'double', 'long', 'BigDecimal'], ans: 3, why: 'BigDecimal stores decimal digits exactly. float and double use binary fractions that can\u2019t represent values like 0.1 precisely.' },
+      { q: 'Why is byte\u2019s range \u2212128 to +127 instead of \u2212127 to +127?', opts: ['Java reserves one bit for error checking', 'The \u22120 pattern is reused as \u2212128', 'Bytes are unsigned in Java', '127 + 128 = 255 which fits in 8 bits'], ans: 1, why: '2\u2019s complement eliminates \u22120. The bit pattern 10000000 that would have been \u22120 is instead defined as \u2212128.' },
+      { q: 'What is the implicit leading bit in IEEE 754 normalised form?', opts: ['0', '1', 'The sign bit', 'There is no implicit bit'], ans: 1, why: 'Normalised binary always starts with 1.xxx. Since it\u2019s always 1, IEEE 754 doesn\u2019t store it, gaining one extra mantissa bit for free.' },
+    ];
+    const quizContainer = document.getElementById('quiz-container');
+    const quizScore = document.getElementById('quiz-score');
+    const quizReset = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+
+    function renderQuiz() {
+      answered = 0; correct = 0; quizScore.textContent = ''; quizReset.style.display = 'none';
+      quizContainer.innerHTML = quizData.map((q, qi) => `
+        <div class="quiz-card" data-qi="${qi}">
+          <h3>Q${qi+1}. ${q.q}</h3>
+          <div class="options">${q.opts.map((o, oi) => `<button type="button" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}</div>
+        </div>`).join('');
+      quizContainer.querySelectorAll('.options button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.quiz-card');
+          if (card.classList.contains('answered')) return;
+          card.classList.add('answered');
+          const qi = parseInt(btn.dataset.qi), oi = parseInt(btn.dataset.oi);
+          const q = quizData[qi];
+          btn.classList.add(oi === q.ans ? 'right' : 'wrong');
+          if (oi !== q.ans) card.querySelectorAll('.options button')[q.ans].classList.add('right');
+          const why = document.createElement('p'); why.className = 'why'; why.textContent = q.why; card.querySelector('.options').after(why);
+          answered++; if (oi === q.ans) correct++;
+          if (answered === quizData.length) { quizScore.textContent = correct + ' / ' + quizData.length + ' correct'; quizReset.style.display = ''; }
+        });
+      });
+    }
+    renderQuiz();
+    quizReset.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
