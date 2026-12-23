@@ -119,9 +119,7 @@
 
     <div class="subject-filters" id="subject-filters"></div>
     <div id="focused-section" style="display:none"></div>
-    <div id="done-section"></div>
-    <div id="watched-section"></div>
-    <div id="untouched-section"></div>
+    <div id="all-section"></div>
   </div>
 
   <script>
@@ -399,9 +397,7 @@
 
       // Focus mode
       const focusedEl = document.getElementById('focused-section');
-      const doneEl = document.getElementById('done-section');
-      const watchedEl = document.getElementById('watched-section');
-      const untouchedEl = document.getElementById('untouched-section');
+      const allEl = document.getElementById('all-section');
       focusBtn.classList.toggle('is-on', focusMode);
       focusBtn.textContent = focusMode ? 'Show all' : 'Show only picked';
 
@@ -411,31 +407,20 @@
         focusedEl.innerHTML = `
           <div class="section-head"><h2>Picked for ${d.toLocaleDateString('en-IN', { day:'numeric', month:'short' })} <span class="count">(${pickedEps.length})</span></h2></div>
           ${tableHTML(pickedEps)}`;
-        doneEl.style.display = 'none';
-        watchedEl.style.display = 'none';
-        untouchedEl.style.display = 'none';
-      } else {
-        focusedEl.style.display = 'none';
-        doneEl.style.display = '';
-        watchedEl.style.display = '';
-        untouchedEl.style.display = '';
-        doneEl.innerHTML = `
-          <div class="section-head"><h2>Done <span class="count">(${done.length})</span></h2></div>
-          ${tableHTML(done)}`;
-        watchedEl.innerHTML = `
-          <div class="section-head"><h2>Watched — Not Done Yet <span class="count">(${watched.length})</span></h2></div>
-          ${tableHTML(watched)}`;
-        untouchedEl.innerHTML = `
-          <div class="section-head"><h2>Never Touched <span class="count">(${untouched.length})</span></h2></div>
-          ${tableHTML(untouched)}`;
-      }
-
-      if (focusMode && !picks.length) {
+        allEl.style.display = 'none';
+      } else if (focusMode && !picks.length) {
         focusedEl.style.display = '';
         focusedEl.innerHTML = `<div style="padding:32px;text-align:center;color:var(--muted)"><p>No episodes picked for this date. Use the <b>+</b> buttons below to add some, or change the date.</p></div>`;
-        doneEl.style.display = '';
-        watchedEl.style.display = '';
-        untouchedEl.style.display = '';
+        allEl.style.display = '';
+        allEl.innerHTML = `
+          <div class="section-head"><h2>All Episodes <span class="count">(${all.length})</span></h2></div>
+          ${tableHTML(all)}`;
+      } else {
+        focusedEl.style.display = 'none';
+        allEl.style.display = '';
+        allEl.innerHTML = `
+          <div class="section-head"><h2>All Episodes <span class="count">(${all.length})</span></h2></div>
+          ${tableHTML(all)}`;
       }
 
       // Bind today toggle buttons
