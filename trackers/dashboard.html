@@ -34,6 +34,7 @@
     .today-chip .chip-num{color:var(--accent);font-weight:800}.chip-link{color:var(--accent);font-weight:800;text-decoration:none}.chip-link:hover{text-decoration:underline}.chip-nb{color:var(--accent);font-size:.72rem;font-weight:700;text-decoration:none;padding:2px 7px;border:1px solid var(--accent);border-radius:6px}.chip-nb:hover{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}.today-chip .chip-x{cursor:pointer;color:var(--muted);border:0;background:0;padding:0;font-size:1rem;line-height:1}
     .today-chip .chip-x:hover{color:var(--red)}
     .today-empty{color:var(--muted);font-size:.85rem}
+    .picks-group{margin-bottom:10px}.picks-group-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}.picks-label-learn{color:var(--blue)}.picks-label-revise{color:var(--orange)}
     .add-today-btn{padding:5px 11px;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:.78rem;font-weight:600}.add-today-btn:hover{border-color:var(--accent);color:var(--accent)}
     .focus-btn{padding:6px 14px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);font-size:.82rem;font-weight:700;transition:background 140ms,color 140ms}.focus-btn:hover{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}.focus-btn.is-on{background:var(--accent);color:#fff}
 
@@ -359,7 +360,7 @@
       dateLabel.textContent = d.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
 
       if (picks.length) {
-        todayEl.innerHTML = picks.map(n => {
+        function chipHTML(n) {
           const ep = episodes.find(e => e.n === n);
           if (!ep) return '';
           const p = getProgress(ep);
@@ -371,8 +372,8 @@
             : `<span class="chip-num">Ep ${n}</span>`;
           const nbLink = ep.href ? `<a href="${ep.href}" class="chip-nb" title="Open notebook">notebook</a>` : '';
           const epTags = tags[`episode-${n}`] || [];
-          const chipTags = (epTags.includes('revise') ? '<span class="tag-pill tag-revise">Revise</span>' : '')
-            + (epTags.includes('indepth') ? '<span class="tag-pill tag-indepth">In-depth</span>' : '');
+          const chipTags = (epTags.includes('revise') ? '<span class="tag-pill tag-revise">Revise (TO-DO)</span>' : '')
+            + (epTags.includes('indepth') ? '<span class="tag-pill tag-indepth">In-depth (TO-DO)</span>' : '');
           return `<span class="today-chip">
             ${link}
             ${ep.title}
@@ -381,7 +382,17 @@
             ${statusPill(s)}
             <button class="chip-x" type="button" data-unpick="${n}" title="Remove">&times;</button>
           </span>`;
-        }).join('');
+        }
+        const learning = picks.filter(n => { const ep = episodes.find(e => e.n === n); if (!ep) return false; const s = statusOf(getProgress(ep)); return s === 'todo'; });
+        const revision = picks.filter(n => { const ep = episodes.find(e => e.n === n); if (!ep) return false; const s = statusOf(getProgress(ep)); return s !== 'todo'; });
+        let html = '';
+        if (learning.length) {
+          html += `<div class="picks-group"><div class="picks-group-label picks-label-learn">Learning (${learning.length})</div><div class="today-picks">${learning.map(chipHTML).join('')}</div></div>`;
+        }
+        if (revision.length) {
+          html += `<div class="picks-group"><div class="picks-group-label picks-label-revise">Revision (${revision.length})</div><div class="today-picks">${revision.map(chipHTML).join('')}</div></div>`;
+        }
+        todayEl.innerHTML = html;
       } else {
         todayEl.innerHTML = `<span class="today-empty">No episodes picked for this date. Click <b>+</b> in the table to add.</span>`;
       }
