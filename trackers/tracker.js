@@ -48,7 +48,7 @@
         episode(1,  'Introduction to JAVA | Java Full Course for Beginners in 2026', 'Watched', '59:07', '976k', 'DONE'),
         episode(2,  'Write Your First JAVA Program | JVM, JDK & JRE Explained | JSE vs JEE vs JME', 'Watched', '41:34', '157k', 'DONE'),
         episode(3,  'Java Variables & Data Types Explained | Identifiers, Literals, Keywords', 'Watched', '1:06:43', '142k', 'DONE'),
-        episode(4,  'How Java Stores Negative & Floating Point Numbers', 'Watched', '57:55', '83k', 'DONE'),
+        episode(4,  'How Java Stores Negative & Floating Point Numbers', 'Watched', '57:55', '83k', 'DONE', '', '', 'notes/java-basics/episode-4-negative-floating-point.html'),
         episode(5,  'Java Type Conversions & Type Promotions Explained | Casting in Java', 'Watched', '36:43', '65k', 'DONE'),
         episode(6,  'Java Operators | Arithmetic + Unary + Logical + Bitwise + Assignment Operators', 'Watched', '2:08:10', '81k', 'DONE'),
         episode(7,  'Java Conditional Statements | If, If-Else, If-Else-If Ladder, Switch Explained', 'Watched', '1:21:29', '55k', 'DONE'),
