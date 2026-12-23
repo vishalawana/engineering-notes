@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 17 notes on Java Abstraction, Interfaces and Polymorphism: abstract classes, interfaces, overloading, overriding, static/final/private.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E17%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Abstraction &amp; Polymorphism · Chapter 17</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .wrong-right{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.wrong-right>div{padding:15px;border-radius:12px;border:1px solid transparent}.wrong{background:var(--orange-soft)}.right{background:var(--mint-soft)}.wrong b{color:var(--orange)}.right b{color:var(--mint)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .vs-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.vs-card{padding:18px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}.vs-card h3{margin-bottom:8px}.vs-card.left{border-color:color-mix(in srgb,var(--violet) 40%,var(--line));background:var(--violet-soft)}.vs-card.right-card{border-color:color-mix(in srgb,var(--mint) 40%,var(--line));background:var(--mint-soft)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);color:var(--ink);font-size:14px}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.grid3,.vs-grid,.wrong-right{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Object-Oriented Java · Chapter 17</p>
+      <h1><em>Abstraction</em><br>&amp; <em>Polymorphism</em></h1>
+      <p class="lead"><b>Abstraction</b> — focus on WHAT, hide HOW (abstract classes + interfaces). <b>Polymorphism</b> — one name, many forms (overloading + overriding).</p>
+      <div class="pills"><span class="pill v">abstract class</span><span class="pill m">interface</span><span class="pill o">Overloading</span><span class="pill o">Overriding</span><span class="pill">static / final / private</span></div>
+    </section>
+
+    <!-- WHAT IS ABSTRACTION -->
+    <section id="abstraction" data-label="Abstraction">
+      <h2>1. What is Abstraction?</h2>
+      <p class="section-lead">Focusing on <b>what</b> something does while ignoring <b>how</b> it does it.</p>
+      <div class="rule">
+        <div class="hot"><b>Car</b><span>You use drive / brake / accelerate without knowing engine internals.</span></div>
+        <div><b>ATM</b><span>You use deposit / withdraw / checkBalance — the machinery behind them is hidden.</span></div>
+      </div>
+      <table>
+        <thead><tr><th>Level</th><th>What it means</th><th>Achieved by</th></tr></thead>
+        <tbody>
+          <tr><td>Low-level</td><td>Hiding implementation details</td><td><code>private</code>, access modifiers (encapsulation)</td></tr>
+          <tr><td>High-level</td><td>Separate WHAT from HOW</td><td>Abstract classes &amp; interfaces</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ABSTRACT CLASSES -->
+    <section id="abstract-class" data-label="Abstract class">
+      <h2>2. Abstract Classes</h2>
+      <p class="section-lead">Mix concrete methods (with body) and abstract methods (no body). Cannot be instantiated — a subclass fills in the blanks.</p>
+      <div class="code"><button class="copy" type="button" data-copy="abs-code">Copy</button><pre><code id="abs-code" class="language-java">abstract class Car {
+    void start() {                  // concrete: shared HOW
+        System.out.println("Engine on");
+    }
+    abstract void accelerate();     // abstract: WHAT only
+    abstract void brake();          // abstract: WHAT only
+}
+
+class ElectricCar extends Car {
+    void accelerate() { System.out.println("Silent boost"); }
+    void brake()      { System.out.println("Regen braking"); }
+}
+
+class FuelCar extends Car {
+    void accelerate() { System.out.println("Vroom!"); }
+    void brake()      { System.out.println("Disc braking"); }
+}
+
+Car c = new ElectricCar();   // ✓ reference type = abstract, object = concrete
+c.start();                   // "Engine on"  — shared code
+c.accelerate();              // "Silent boost" — ElectricCar's version
+// new Car();                // ✗ COMPILE ERROR — can't instantiate abstract</code></pre></div>
+      <div class="callout"><p><b>Rule:</b> A subclass that doesn't implement <b>all</b> abstract methods must itself be declared <code>abstract</code>.</p></div>
+    </section>
+
+    <!-- INTERFACES -->
+    <section id="interfaces" data-label="Interfaces">
+      <h2>3. Interfaces</h2>
+      <p class="section-lead">A pure contract — a list of method signatures. A class promises to fulfil it with <code>implements</code>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="iface-code">Copy</button><pre><code id="iface-code" class="language-java">interface Car {
+    void start();        // implicitly public abstract
+    void accelerate();
+    void brake();
+}
+
+class ElectricCar implements Car {
+    public void start()      { System.out.println("Power on"); }
+    public void accelerate() { System.out.println("Silent boost"); }
+    public void brake()      { System.out.println("Regen braking"); }
+}</code></pre></div>
+      <div class="callout mint"><p><b>Since Java 8:</b> interfaces can carry <code>default</code> methods (with body) and <code>static</code> methods. Fields are always <code>public static final</code>.</p></div>
+
+      <h3 style="margin-top:28px">Interfaces = Capabilities / Roles</h3>
+      <p>An interface names a responsibility that <b>unrelated</b> classes can share:</p>
+      <div class="code"><button class="copy" type="button" data-copy="fly-code">Copy</button><pre><code id="fly-code" class="language-java">interface Flyable {
+    void fly();
+}
+
+class Bird      implements Flyable { public void fly() { System.out.println("Flap wings"); } }
+class Aeroplane implements Flyable { public void fly() { System.out.println("Jet engines"); } }
+
+// Bird and Aeroplane are unrelated, but both CAN fly</code></pre></div>
+    </section>
+
+    <!-- INTERFACE VS ABSTRACT -->
+    <section id="vs" data-label="Interface vs Abstract">
+      <h2>4. Interface vs Abstract Class</h2>
+      <div class="vs-grid">
+        <div class="vs-card left">
+          <span class="tag">Interface</span>
+          <h3>Pure WHAT</h3>
+          <p><code>implements</code> — many at once</p>
+          <p>Models <b>roles / capabilities</b></p>
+          <p>No constructor, no state</p>
+          <p>Methods: mostly abstract (+ default/static)</p>
+          <p>Fields: <code>public static final</code> only</p>
+        </div>
+        <div class="vs-card right-card">
+          <span class="tag m">Abstract Class</span>
+          <h3>Partial WHAT + HOW</h3>
+          <p><code>extends</code> — only one</p>
+          <p>Models <b>families</b> of similar objects</p>
+          <p>Has constructor, can hold state</p>
+          <p>Methods: abstract + concrete mix</p>
+          <p>Fields: any access modifier</p>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th></th><th>Interface</th><th>Abstract Class</th></tr></thead>
+        <tbody>
+          <tr><td>Captures</td><td>Pure WHAT</td><td>Partial WHAT + HOW</td></tr>
+          <tr><td>Think of as</td><td>Contract / capability</td><td>Base template / intention</td></tr>
+          <tr><td>Multiple?</td><td>✓ implement many</td><td>✗ extend only one</td></tr>
+          <tr><td>Constructor?</td><td>✗ No</td><td>✓ Yes</td></tr>
+          <tr><td>Models</td><td>Roles (Flyable, Comparable)</td><td>Families (Car → EV, Fuel)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- MULTIPLE INHERITANCE -->
+    <section id="multiple" data-label="Multiple inheritance">
+      <h2>5. Multiple Inheritance — Interfaces Win</h2>
+      <table>
+        <thead><tr><th>Inherit from multiple…</th><th>Allowed?</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Classes</td><td>✗</td><td>Diamond problem — ambiguous which method to run</td></tr>
+          <tr><td>Interfaces</td><td>✓</td><td>No inherited bodies to clash — the class provides them</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="multi-code">Copy</button><pre><code id="multi-code" class="language-java">interface Swimmable { void swim(); }
+interface Flyable   { void fly(); }
+
+class Duck implements Swimmable, Flyable {   // ✓ multiple interfaces
+    public void swim() { System.out.println("Paddle"); }
+    public void fly()  { System.out.println("Flap"); }
+}
+
+// class D extends B, C { }  // ✗ ILLEGAL — multiple classes</code></pre></div>
+    </section>
+
+    <!-- ABSTRACTION VS ENCAPSULATION -->
+    <section id="abs-vs-enc" data-label="Abstraction vs Encapsulation">
+      <h2>6. Abstraction vs Encapsulation</h2>
+      <div class="vs-grid">
+        <div class="vs-card left">
+          <span class="tag">Abstraction</span>
+          <h3>Show WHAT, hide HOW</h3>
+          <p>A <b>design idea</b></p>
+          <p>Achieved via abstract classes &amp; interfaces</p>
+          <p>Focus: hiding complexity from the user</p>
+        </div>
+        <div class="vs-card right-card">
+          <span class="tag m">Encapsulation</span>
+          <h3>Bundle + guard data</h3>
+          <p>A <b>mechanism</b></p>
+          <p>Achieved via <code>private</code> + getters/setters</p>
+          <p>Focus: data security &amp; integrity</p>
+        </div>
+      </div>
+      <div class="callout"><p><b>One line:</b> Abstraction hides complexity (what the user doesn't need to see). Encapsulation hides data (what the user shouldn't be able to touch). Encapsulation is a tool that helps achieve abstraction.</p></div>
+    </section>
+
+    <!-- POLYMORPHISM -->
+    <section id="polymorphism" data-label="Polymorphism">
+      <h2>7. What is Polymorphism?</h2>
+      <p class="section-lead"><b>Poly</b> = many, <b>morph</b> = forms. One method name behaving differently depending on context.</p>
+      <div class="rule">
+        <div class="hot"><b>Compile-time</b><span>Method <b>Overloading</b> — same name, different parameters. Decided by the compiler.</span></div>
+        <div class="mint-bg"><b>Run-time</b><span>Method <b>Overriding</b> — same signature, different class. Decided by the actual object.</span></div>
+      </div>
+    </section>
+
+    <!-- OVERLOADING -->
+    <section id="overloading" data-label="Overloading">
+      <h2>8. Method Overloading (Compile-time)</h2>
+      <p class="section-lead">Same method name, <b>different parameter list</b> (number, type, or order). The compiler picks which one to call.</p>
+      <div class="code"><button class="copy" type="button" data-copy="ol-code">Copy</button><pre><code id="ol-code" class="language-java">class Human {
+    void run() {
+        System.out.println("Jog → 2 km/h");
+    }
+
+    void run(boolean isDogChasing) {        // different param count
+        if (isDogChasing)
+            System.out.println("Sprint → 5 km/h!");
+    }
+
+    void run(int speed) {                   // different param type
+        System.out.println("Run at " + speed + " km/h");
+    }
+}
+
+Human h = new Human();
+h.run();              // "Jog → 2 km/h"
+h.run(true);          // "Sprint → 5 km/h!"
+h.run(10);            // "Run at 10 km/h"</code></pre></div>
+      <div class="callout warn"><p><b>Trap:</b> Changing <b>only the return type</b> is NOT overloading — the parameter list must differ. <code>int run()</code> and <code>void run()</code> won't compile together.</p></div>
+    </section>
+
+    <!-- OVERRIDING -->
+    <section id="overriding" data-label="Overriding">
+      <h2>9. Method Overriding (Run-time)</h2>
+      <p class="section-lead">A subclass redefines a parent method with the <b>same signature</b>. Which version runs is decided by the <b>actual object</b> at run time.</p>
+      <div class="code"><button class="copy" type="button" data-copy="or-code">Copy</button><pre><code id="or-code" class="language-java">abstract class Animal {
+    abstract void run();
+}
+
+class Dog   extends Animal { void run() { System.out.println("Dog runs"); } }
+class Duck  extends Animal { void run() { System.out.println("Duck waddles"); } }
+class Human extends Animal { void run() { System.out.println("Human jogs"); } }
+
+Animal a = new Dog();
+a.run();   // "Dog runs" → decided at RUN TIME, not by reference type
+
+// The power: decide LATER which object to use
+Animal a2;
+String type = "duck";
+if (type.equals("duck")) a2 = new Duck();
+else                      a2 = new Human();
+a2.run();  // "Duck waddles" → chosen at run time</code></pre></div>
+    </section>
+
+    <!-- OVERLOADING VS OVERRIDING -->
+    <section id="ol-vs-or" data-label="Overloading vs Overriding">
+      <h2>10. Overloading vs Overriding</h2>
+      <table>
+        <thead><tr><th></th><th>Overloading</th><th>Overriding</th></tr></thead>
+        <tbody>
+          <tr><td>When decided?</td><td>Compile-time</td><td>Run-time</td></tr>
+          <tr><td>Method name</td><td>Same</td><td>Same</td></tr>
+          <tr><td>Parameters</td><td>Must differ</td><td>Must be same</td></tr>
+          <tr><td>Return type</td><td>Can differ</td><td>Same (or covariant)</td></tr>
+          <tr><td>Where?</td><td>Same class</td><td>Parent → child class</td></tr>
+          <tr><td>Also called</td><td>Static polymorphism</td><td>Dynamic polymorphism</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- WHAT CAN'T BE OVERRIDDEN -->
+    <section id="cant-override" data-label="Can't override">
+      <h2>11. What Can't Be Overridden</h2>
+      <p class="section-lead">Three modifiers block overriding:</p>
+      <div class="grid3">
+        <div class="card"><span class="tag o">static</span><h3>Class-level</h3><p>Belongs to the class. A same-named static in a child <b>hides</b> (not overrides) the parent's — resolved by reference type.</p></div>
+        <div class="card"><span class="tag o">final</span><h3>Sealed</h3><p>Explicitly sealed. The compiler rejects any attempt to override a <code>final</code> method.</p></div>
+        <div class="card"><span class="tag o">private</span><h3>Invisible</h3><p>Not visible to the subclass at all. Can't override what you can't see.</p></div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy="hide-code">Copy</button><pre><code id="hide-code" class="language-java">class A {
+    static void fun() { System.out.println("A.fun"); }
+}
+class B extends A {
+    static void fun() { System.out.println("B.fun"); }  // HIDES, not overrides
+}
+
+A a = new B();
+a.fun();   // "A.fun" → reference type A decides (hiding, not overriding)
+
+B b = new B();
+b.fun();   // "B.fun" → reference type B decides</code></pre></div>
+      <div class="callout warn"><p><b>Hiding vs Overriding:</b> With overriding, the <b>object</b> decides. With hiding (static), the <b>reference type</b> decides. That's the key difference.</p></div>
+    </section>
+
+    <!-- TRY IT -->
+    <section id="try-it" data-label="Try it">
+      <h2>Try it: Polymorphism Simulator</h2>
+      <p class="section-lead">See which method runs — compile-time (overloading) vs run-time (overriding).</p>
+      <div class="demo-panel">
+        <h3>Overloading — same class, different params</h3>
+        <div class="demo-controls">
+          <button type="button" data-ol="none">h.run()</button>
+          <button type="button" data-ol="bool">h.run(true)</button>
+          <button type="button" data-ol="int">h.run(10)</button>
+        </div>
+        <div class="demo-output" id="ol-output" aria-live="polite">Click a call to see which overloaded method the compiler picks.</div>
+      </div>
+
+      <div class="demo-panel" style="margin-top:18px">
+        <h3>Overriding — parent ref, different objects</h3>
+        <div class="demo-controls">
+          <button type="button" data-or="dog">Animal a = new Dog()</button>
+          <button type="button" data-or="duck">Animal a = new Duck()</button>
+          <button type="button" data-or="human">Animal a = new Human()</button>
+          <button type="button" data-or="static">A a = new B() → a.fun()</button>
+        </div>
+        <div class="demo-output" id="or-output" aria-live="polite">Click a scenario to see which method runs at run time.</div>
+      </div>
+
+      <div class="demo-panel" style="margin-top:18px">
+        <h3>Abstract vs Interface — when to use which?</h3>
+        <div class="demo-controls">
+          <button type="button" data-pick="family">Family of similar objects</button>
+          <button type="button" data-pick="role">Shared role / capability</button>
+          <button type="button" data-pick="multi">Need multiple contracts</button>
+          <button type="button" data-pick="state">Need shared state + code</button>
+        </div>
+        <div class="demo-output" id="pick-output" aria-live="polite">Click a scenario to see the recommendation.</div>
+      </div>
+    </section>
+
+    <!-- REAL WORLD -->
+    <section id="real-world" data-label="Real world">
+      <h2>12. Where It Matters — DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">Spring Boot</span><h3>Program to interfaces</h3><p><code>Repository</code>, <code>Service</code> interfaces with injected implementations. Overriding powers polymorphic beans and <code>@Override</code> lifecycle hooks.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">public interface PaymentService {
+    void pay(double amount);
+}
+
+@Service
+public class UPIPayment implements PaymentService {
+    @Override
+    public void pay(double amount) {
+        // UPI-specific logic
+    }
+}
+
+// Spring injects the right implementation
+@Autowired PaymentService ps;
+ps.pay(500);  // which impl? decided at runtime</code></pre></div></div>
+        <div class="card"><span class="tag m">DSA</span><h3>Comparable &amp; Comparator</h3><p>Interfaces you implement to control sorting. Abstract base classes model shared node/shape behaviour.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">class Student implements Comparable&lt;Student&gt; {
+    int marks;
+
+    @Override
+    public int compareTo(Student o) {
+        return this.marks - o.marks;  // sort by marks
+    }
+}
+
+Collections.sort(students);  // uses compareTo</code></pre></div></div>
+      </div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Arrows to cycle.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard — click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Test your understanding of abstraction and polymorphism.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 17 — Abstraction, Interfaces &amp; Polymorphism. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    // THEME
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme',t); localStorage.setItem('theme-pref',t); themeBtn.textContent='Theme: '+t.charAt(0).toUpperCase()+t.slice(1); themeBtn.setAttribute('aria-pressed',t==='dark'?'true':'false'); }
+    const saved = localStorage.getItem('theme-pref');
+    if (saved) setTheme(saved); else setTheme(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+
+    // NAV
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a=document.createElement('a'); a.href='#'+s.id; a.textContent=s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur=secs[0]; secs.forEach(s => { if(s.getBoundingClientRect().top<=130) cur=s; }); navLinks.forEach(a => a.classList.toggle('active',a.getAttribute('href')==='#'+cur.id)); }
+    window.addEventListener('scroll', markNav, {passive:true}); markNav();
+
+    // COPY
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el=document.getElementById(btn.dataset.copy); if(!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent='Copied!'; setTimeout(() => btn.textContent='Copy',1200); }); }); });
+
+    // HIGHLIGHT
+    try { hljs.registerLanguage('java', hljs.getLanguage('java')); document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch(e) { console.warn('hljs:',e); }
+
+    // OVERLOADING DEMO
+    const olOutput = document.getElementById('ol-output');
+    const olData = {
+      'none': '── h.run() ──\n\n  Compiler sees: run() with NO arguments\n  Matches: void run() { }     ← the no-param version\n\n  Output: "Jog → 2 km/h"\n\n  Decided at: COMPILE TIME\n  The compiler picks the method by matching the parameter list.',
+      'bool': '── h.run(true) ──\n\n  Compiler sees: run(boolean) with one boolean argument\n  Matches: void run(boolean isDogChasing) { }\n\n  Output: "Sprint → 5 km/h!"\n\n  Decided at: COMPILE TIME\n  Same method name, different parameter type → overloading.',
+      'int':  '── h.run(10) ──\n\n  Compiler sees: run(int) with one int argument\n  Matches: void run(int speed) { }\n\n  Output: "Run at 10 km/h"\n\n  Decided at: COMPILE TIME\n  Three run() methods coexist — the parameter list tells them apart.'
+    };
+    document.querySelectorAll('[data-ol]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-ol]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        olOutput.textContent = olData[btn.dataset.ol];
+      });
+    });
+
+    // OVERRIDING DEMO
+    const orOutput = document.getElementById('or-output');
+    const orData = {
+      'dog':   '── Animal a = new Dog(); a.run() ──\n\n  Reference type: Animal\n  Actual object:  Dog\n\n  Which run()? → Dog\'s run()\n  Output: "Dog runs"\n\n  Decided at: RUN TIME\n  The JVM looks at the ACTUAL OBJECT (Dog), not the\n  reference type (Animal). That\'s dynamic dispatch.',
+      'duck':  '── Animal a = new Duck(); a.run() ──\n\n  Reference type: Animal\n  Actual object:  Duck\n\n  Which run()? → Duck\'s run()\n  Output: "Duck waddles"\n\n  Decided at: RUN TIME\n  Same reference type, different object → different behaviour.',
+      'human': '── Animal a = new Human(); a.run() ──\n\n  Reference type: Animal\n  Actual object:  Human\n\n  Which run()? → Human\'s run()\n  Output: "Human jogs"\n\n  Decided at: RUN TIME\n  This is the power of polymorphism — one variable,\n  many possible behaviours.',
+      'static':'── A a = new B(); a.fun() ──\n\n  fun() is STATIC — belongs to the class, not the object.\n\n  Reference type: A\n  Actual object:  B\n\n  Which fun()? → A.fun()  ← reference type decides!\n  Output: "A.fun"\n\n  This is HIDING, not overriding.\n  Static methods are resolved by reference type at COMPILE TIME.\n  The actual object (B) is ignored.'
+    };
+    document.querySelectorAll('[data-or]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-or]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        orOutput.textContent = orData[btn.dataset.or];
+      });
+    });
+
+    // ABSTRACT VS INTERFACE PICKER
+    const pickOutput = document.getElementById('pick-output');
+    const pickData = {
+      'family': '→ Use ABSTRACT CLASS\n\n  "Family of similar objects" = Car → ElectricCar, FuelCar\n\n  Why: they share real code (start(), common fields).\n  Abstract class lets you write shared implementation\n  AND force subclasses to fill in the rest.\n\n  class ElectricCar extends Car { ... }',
+      'role':   '→ Use INTERFACE\n\n  "Shared role" = Flyable, Comparable, Serializable\n\n  Why: unrelated classes share a capability.\n  A Bird and an Aeroplane both fly — they\'re not\n  in the same family, they just share a role.\n\n  class Bird implements Flyable { ... }\n  class Aeroplane implements Flyable { ... }',
+      'multi':  '→ Use INTERFACES (multiple)\n\n  Java allows only one extends, but many implements.\n\n  class Duck implements Swimmable, Flyable { ... }\n\n  If you need a class to fulfil multiple contracts,\n  interfaces are the only option — no diamond problem.',
+      'state':  '→ Use ABSTRACT CLASS\n\n  Interfaces can\'t hold instance state (fields are\n  always public static final).\n\n  If you need shared fields (name, id, createdAt)\n  plus shared methods that use those fields,\n  abstract class is the right choice.\n\n  abstract class BaseEntity {\n      private Long id;\n      private LocalDateTime createdAt;\n  }'
+    };
+    document.querySelectorAll('[data-pick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-pick]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        pickOutput.textContent = pickData[btn.dataset.pick];
+      });
+    });
+
+    // FLASHCARDS
+    const cards = [
+      ['What is abstraction?', 'Focusing on WHAT something does while hiding HOW it does it. Achieved via abstract classes (partial) and interfaces (pure contract).'],
+      ['What is an abstract class?', 'A class with the abstract keyword that can mix concrete methods (with body) and abstract methods (no body). Cannot be instantiated — subclasses fill in the blanks.'],
+      ['What is an interface?', 'A pure contract — method signatures with no bodies (pre-Java 8). A class fulfils it with implements. Since Java 8: can have default and static methods.'],
+      ['When to use interface vs abstract class?', 'Interface: shared role/capability (Flyable, Comparable) or multiple contracts. Abstract class: family of similar objects with shared state and code (Car → EV, Fuel).'],
+      ['Can you instantiate an abstract class?', 'No. new AbstractClass() is a compile error. But you can use it as a reference type: Car c = new ElectricCar();'],
+      ['Why can a class implement multiple interfaces but extend only one class?', 'No diamond problem with interfaces — they have no inherited method bodies to clash. The implementing class provides all bodies, so there\'s no ambiguity.'],
+      ['What is method overloading?', 'Same method name, different parameter list (number, type, or order) in the SAME class. Decided at compile-time. Also called static polymorphism.'],
+      ['What is method overriding?', 'A subclass redefines a parent method with the SAME signature. Which version runs is decided at run-time by the actual object. Also called dynamic polymorphism.'],
+      ['What is the difference between hiding and overriding?', 'Overriding: the OBJECT decides which method runs (dynamic dispatch). Hiding (static methods): the REFERENCE TYPE decides. Static methods belong to the class, not the object.'],
+      ['Which methods can\'t be overridden?', 'static (hides instead), final (sealed), and private (invisible to subclass). All three are resolved at compile-time.'],
+      ['Abstraction vs Encapsulation?', 'Abstraction = show WHAT, hide HOW (design idea, via abstract/interface). Encapsulation = bundle + guard data (mechanism, via private + getters/setters). Encapsulation is a tool that helps achieve abstraction.'],
+      ['How does Spring Boot use polymorphism?', 'Program to interfaces: define a Service interface, implement it in a bean, and Spring injects the right impl at runtime. Overriding powers polymorphic beans and @Override lifecycle hooks.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent=cards[ci][0]; fcB.textContent=cards[ci][1]; fcP.textContent=`${ci+1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if(e.key===' '||e.key==='Enter'){e.preventDefault();fcEl.classList.toggle('flip');} });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci=(ci-1+cards.length)%cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci=(ci+1)%cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q:'What does abstraction focus on?', opts:['HOW something works','WHAT something does','WHO uses the class','WHERE the class is stored'], ans:1, why:'Abstraction focuses on WHAT — hiding implementation details and showing only the relevant features.' },
+      { q:'Which keyword makes a class abstract?', opts:['interface','final','abstract','static'], ans:2, why:'The abstract keyword on a class declaration makes it abstract — it cannot be instantiated directly.' },
+      { q:'Can an abstract class have concrete (non-abstract) methods?', opts:['No, all methods must be abstract','Yes, it can mix abstract and concrete','Only if it implements an interface','Only static methods'], ans:1, why:'An abstract class can have both abstract methods (no body) and concrete methods (with body). That\'s what distinguishes it from an interface.' },
+      { q:'What happens if a subclass doesn\'t implement all abstract methods?', opts:['Compile error','It runs with defaults','The subclass must also be declared abstract','Runtime exception'], ans:2, why:'If a subclass doesn\'t implement all abstract methods from its parent, it must itself be declared abstract. Otherwise it\'s a compile error.' },
+      { q:'Which is an example of compile-time polymorphism?', opts:['Method overriding','Method overloading','Interface implementation','Abstract class extension'], ans:1, why:'Method overloading is compile-time (static) polymorphism — the compiler picks which method to call based on the parameter list.' },
+      { q:'In overriding, what decides which method runs?', opts:['The reference type','The parameter types','The actual object at run time','The return type'], ans:2, why:'With overriding, the JVM uses dynamic dispatch — it looks at the actual object type, not the reference type, to decide which method to call.' },
+      { q:'What is method hiding?', opts:['A static method in a child with the same name as the parent\'s static method','Making a method private','Using final to prevent overriding','Declaring a method abstract'], ans:0, why:'When a child class defines a static method with the same name as a parent\'s static method, it hides (not overrides) it. The reference type decides which version runs.' },
+      { q:'Why can Java classes implement multiple interfaces but extend only one class?', opts:['Interfaces are faster','No diamond problem — interfaces have no method bodies to clash','Java just made that rule','Interfaces don\'t use memory'], ans:1, why:'Interfaces (pre-default methods) have no bodies, so there\'s no ambiguity about which implementation to inherit. The implementing class provides all bodies.' },
+      { q:'Which CANNOT be overridden?', opts:['public methods','protected methods','static methods','default-access methods'], ans:2, why:'Static methods belong to the class, not objects. A same-named static in a child hides the parent\'s — resolved by reference type, not by the actual object.' },
+      { q:'In Spring Boot, what does "program to interfaces" mean?', opts:['Write all code in interfaces','Define a Service interface and let Spring inject the implementation','Never use abstract classes','Use only default methods'], ans:1, why:'You define a contract (interface), create one or more implementations, and Spring injects the right one at runtime — that\'s runtime polymorphism in action.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered=0, correct=0;
+    function renderQuiz() {
+      answered=0; correct=0; quizS.textContent=''; quizR.style.display='none';
+      quizC.innerHTML = quizData.map((q,qi) => `<div class="quiz-card" data-qi="${qi}"><h3>Q${qi+1}. ${q.q}</h3><div class="options">${q.opts.map((o,oi) => `<button type="button" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}</div></div>`).join('');
+      quizC.querySelectorAll('.options button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card=btn.closest('.quiz-card'); if(card.classList.contains('answered')) return; card.classList.add('answered');
+          const qi=+btn.dataset.qi, oi=+btn.dataset.oi, q=quizData[qi];
+          btn.classList.add(oi===q.ans?'right':'wrong');
+          if(oi!==q.ans) card.querySelectorAll('.options button')[q.ans].classList.add('right');
+          const w=document.createElement('p'); w.className='why'; w.textContent=q.why; card.querySelector('.options').after(w);
+          answered++; if(oi===q.ans) correct++;
+          if(answered===quizData.length){ quizS.textContent=`${correct} / ${quizData.length} correct`; quizR.style.display=''; }
+        });
+      });
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>

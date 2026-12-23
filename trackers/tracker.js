@@ -67,7 +67,7 @@
         episode(14, 'Objects Deep Dive | Size, Call by Value vs Reference | Shallow vs Deep Copy', 'Watched', '44:21', '58k', 'DONE', 'Done', '', 'notes/java-oop/episode-14-object-deep-dive.html'),
         episode(15, 'Static & Final in Java | Static Methods, Blocks & String[] args', 'Watched', '45:28', '54k', 'DONE', 'Done', '', 'notes/java-oop/episode-15-static-final.html'),
         episode(16, 'Encapsulation & Inheritance in Java | Java Packages & Super Keyword', 'Watched', '1:38:02', '89k', 'DONE', '', '', 'notes/java-oop/episode-16-encapsulation-inheritance.html'),
-        episode(17, 'Abstraction & Polymorphism in Depth | Abstract Class vs Interfaces', 'Re-watch', '1:28:01', '72k', 'DONE'),
+        episode(17, 'Abstraction & Polymorphism in Depth | Abstract Class vs Interfaces', 'Re-watch', '1:28:01', '72k', 'DONE', '', '', 'notes/java-oop/episode-17-abstraction-polymorphism.html'),
         episode(18, 'AutoBoxing, Abstract classes & POJOs | Why only one public class in java file', 'Re-watch', '1:12:01', '43k', 'DONE'),
         episode(19, 'Java Nested Classes | Static Nested, Inner, Local & Anonymous Classes', 'Re-watch', '1:20:58', '42k', 'DONE'),
         episode(20, 'Java I/O Deep Dive | InputStreams, System.in, Scanner vs BufferedReader', 'Re-watch', '1:11:13', '45k', 'DONE'),
