@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 16 notes on Java Encapsulation and Inheritance: access modifiers, getters/setters, packages, extends, diamond problem, super and this.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E16%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Encapsulation &amp; Inheritance · Chapter 16</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .wrong-right{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.wrong-right>div{padding:15px;border-radius:12px;border:1px solid transparent}.wrong{background:var(--orange-soft)}.right{background:var(--mint-soft)}.wrong b{color:var(--orange)}.right b{color:var(--mint)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .access-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.access-card{padding:16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:center}.access-card h3{font-size:16px;margin-bottom:6px}.access-card .scope{color:var(--muted);font-size:13px}.ac-private{border-color:color-mix(in srgb,var(--orange) 40%,var(--line));background:var(--orange-soft)}.ac-default{border-color:var(--line)}.ac-protected{border-color:color-mix(in srgb,var(--violet) 40%,var(--line));background:var(--violet-soft)}.ac-public{border-color:color-mix(in srgb,var(--mint) 40%,var(--line));background:var(--mint-soft)}
+    .diamond{display:flex;flex-direction:column;align-items:center;gap:0;margin:24px auto;max-width:280px;font:700 15px/1 ui-monospace,monospace;color:var(--violet)}.diamond .row{display:flex;justify-content:center;gap:60px}.diamond .node{padding:10px 18px;border:2px solid var(--violet);border-radius:10px;background:var(--violet-soft)}.diamond .arrow{color:var(--muted);font-size:20px;margin:4px 0}.diamond .bad{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);color:var(--ink);font-size:14px}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.grid4,.access-grid,.wrong-right{grid-template-columns:1fr}.diamond .row{gap:30px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Object-Oriented Java · Chapter 16</p>
+      <h1><em>Encapsulation</em><br>&amp; <em>Inheritance</em></h1>
+      <p class="lead">Two OOP pillars in one chapter. <b>Encapsulation</b> bundles data + behaviour and guards the data. <b>Inheritance</b> reuses code through an is-a relationship. Plus: access modifiers, packages, the diamond problem, and <code>super</code> / <code>this</code>.</p>
+      <div class="pills"><span class="pill v">Encapsulation</span><span class="pill m">Inheritance</span><span class="pill">Access modifiers</span><span class="pill">Packages</span><span class="pill">super / this</span><span class="pill">Diamond problem</span></div>
+    </section>
+
+    <!-- ENCAPSULATION -->
+    <section id="encapsulation" data-label="Encapsulation">
+      <h2>1. What is Encapsulation?</h2>
+      <p class="section-lead">The word comes from <em>capsule</em> — wrapping two things into one unit. In OOP: <b>data</b> (fields) + <b>behaviour</b> (methods).</p>
+      <div class="rule"><div class="hot"><b>Rule 1</b><span>Data and behaviour live together inside one object — that's the capsule.</span></div><div><b>Rule 2</b><span>Don't give the outside world unrestricted access to the data — control it.</span></div></div>
+      <div class="code"><button class="copy" type="button" data-copy="enc-code">Copy</button><pre><code id="enc-code" class="language-java">class Animal {
+    int    noOfLegs;   // DATA (state)
+    String type;
+
+    void eat() { }     // BEHAVIOUR
+    void run() { }
+}
+// Data + behaviour bundled in one class = encapsulation</code></pre></div>
+    </section>
+
+    <!-- THE PROBLEM -->
+    <section id="problem" data-label="The problem">
+      <h2>2. The Problem — Unrestricted Access</h2>
+      <p class="section-lead">Without protection, any code can reach in and corrupt an object's state.</p>
+      <div class="wrong-right">
+        <div class="wrong"><b>✗ No protection</b>
+          <pre style="margin-top:8px;background:transparent;padding:0;font-size:13px"><code class="language-java">class BankAccount {
+    double balance;    // exposed!
+}
+
+BankAccount ba = new BankAccount();
+ba.balance = -5000;   // anyone can set this!</code></pre>
+        </div>
+        <div class="right"><b>✓ Encapsulated</b>
+          <pre style="margin-top:8px;background:transparent;padding:0;font-size:13px"><code class="language-java">class BankAccount {
+    private double balance;  // guarded
+
+    public void deposit(int amt) {
+        if (amt > 0) balance += amt;
+    }
+    public double getBalance() {
+        return balance;
+    }
+}</code></pre>
+        </div>
+      </div>
+      <div class="callout warn"><p>Without <code>private</code>, nothing stops <code>ba.balance = -5000</code>. The object can't defend its own invariants.</p></div>
+    </section>
+
+    <!-- ACCESS MODIFIERS -->
+    <section id="access" data-label="Access modifiers">
+      <h2>3. Access Modifiers</h2>
+      <p class="section-lead">Four levels, from most restrictive to most open. They answer: <b>who can reach this member?</b></p>
+      <div class="access-grid">
+        <div class="access-card ac-private"><h3><code>private</code></h3><p class="scope">Same class only</p></div>
+        <div class="access-card ac-default"><h3><code>default</code></h3><p class="scope">Same package</p></div>
+        <div class="access-card ac-protected"><h3><code>protected</code></h3><p class="scope">Package + subclass</p></div>
+        <div class="access-card ac-public"><h3><code>public</code></h3><p class="scope">Everywhere</p></div>
+      </div>
+      <table>
+        <thead><tr><th>Modifier</th><th>Same class</th><th>Same package</th><th>Subclass (other pkg)</th><th>Everywhere</th></tr></thead>
+        <tbody>
+          <tr><td><code>private</code></td><td>✓</td><td>✗</td><td>✗</td><td>✗</td></tr>
+          <tr><td><code>default</code></td><td>✓</td><td>✓</td><td>✗</td><td>✗</td></tr>
+          <tr><td><code>protected</code></td><td>✓</td><td>✓</td><td>✓</td><td>✗</td></tr>
+          <tr><td><code>public</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="access-code">Copy</button><pre><code id="access-code" class="language-java">class BankAccount {
+    private double balance;       // only this class
+
+    void processInternal() { }    // default — same package only
+
+    protected void audit() { }    // package + subclasses
+
+    public double getBalance() {  // anyone, anywhere
+        return balance;
+    }
+}</code></pre></div>
+    </section>
+
+    <!-- GETTERS SETTERS -->
+    <section id="getters" data-label="Getters &amp; Setters">
+      <h2>4. Getters &amp; Setters — Encapsulation Done Right</h2>
+      <p class="section-lead">Make data <code>private</code>, then expose <code>public</code> methods that control every read and write.</p>
+      <div class="code"><button class="copy" type="button" data-copy="gs-code">Copy</button><pre><code id="gs-code" class="language-java">class BankAccount {
+    private double balance;
+
+    public void deposit(int amount) {
+        if (amount <= 0) throw new IllegalArgumentException("Must be positive");
+        balance += amount;
+    }
+
+    public void withdraw(int amount) {
+        if (amount > balance) throw new IllegalArgumentException("Insufficient funds");
+        balance -= amount;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+}
+
+BankAccount ba = new BankAccount();
+// ba.balance;        // ✗ private — cannot touch directly
+ba.deposit(500);      // ✓ goes through the gate
+ba.withdraw(300);     // ✓ validated
+ba.getBalance();      // ✓ controlled read → 200.0</code></pre></div>
+      <div class="callout mint"><p><b>Why this wins:</b> A getter reads, a setter writes — and because access flows through methods, you can add validation, logging, or any guard. The caller can never leave the object in an invalid state.</p></div>
+    </section>
+
+    <!-- PACKAGES -->
+    <section id="packages" data-label="Packages">
+      <h2>5. Packages</h2>
+      <p class="section-lead">A package groups related classes and interfaces together — like a folder. Two kinds:</p>
+      <div class="grid2">
+        <div class="card"><span class="tag v">User-defined</span><h3>Your own packages</h3><p>Created for your project. E.g. <code>com.myapp.models</code></p></div>
+        <div class="card"><span class="tag m">Built-in</span><h3>Shipped with Java</h3><p><code>java.util</code> (ArrayList), <code>java.lang</code> (String — auto-imported), <code>java.io</code></p></div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy="pkg-code">Copy</button><pre><code id="pkg-code" class="language-java">package com.myapp.models;         // declare the package
+
+import java.util.ArrayList;        // pull a class from another package
+
+public class Student {
+    private String name;
+    private ArrayList&lt;Integer&gt; marks;
+}
+// Demo.java —(javac)→ Demo.class (bytecode) → JVM runs it</code></pre></div>
+    </section>
+
+    <!-- INHERITANCE -->
+    <section id="inheritance" data-label="Inheritance">
+      <h2>6. Inheritance — the "is-a" Relationship</h2>
+      <p class="section-lead">A child class reuses the fields and methods of a parent class using <code>extends</code>. The test: "is-a".</p>
+      <div class="code"><button class="copy" type="button" data-copy="inh-code">Copy</button><pre><code id="inh-code" class="language-java">class Vehicle {
+    String brand;
+
+    void start() {
+        System.out.println("Vehicle starting...");
+    }
+}
+
+class Car extends Vehicle {   // Car is-a Vehicle
+    int numDoors;
+
+    void setGear() {
+        System.out.println("Gear set");
+    }
+}
+
+Car c = new Car();
+c.brand = "Toyota";   // inherited from Vehicle
+c.start();            // inherited — reused!
+c.setGear();          // Car's own method</code></pre></div>
+      <div class="rule"><div class="hot"><b>Code reusability</b><span>Write <code>start()</code> once in Vehicle; every subclass gets it for free.</span></div><div><b>Polymorphism</b><span>A <code>Vehicle</code> reference can point to a <code>Car</code> — covered next chapter.</span></div></div>
+    </section>
+
+    <!-- DIAMOND PROBLEM -->
+    <section id="diamond" data-label="Diamond problem">
+      <h2>7. No Multiple Inheritance — the Diamond Problem</h2>
+      <p class="section-lead">Java does not allow a class to extend two classes at once.</p>
+      <div class="diamond">
+        <div class="node">A — show()</div>
+        <div class="arrow">↙ ↘</div>
+        <div class="row"><div class="node">B</div><div class="node">C</div></div>
+        <div class="arrow">↘ ↙</div>
+        <div class="node bad">D — ??</div>
+      </div>
+      <p style="text-align:center;color:var(--muted)">If D inherited from both B and C, the compiler can't decide which <code>show()</code> to run — <b>ambiguous</b>.</p>
+      <div class="callout"><p><b>The workaround:</b> A class can <code>implement</code> multiple interfaces. If two default methods clash, Java forces you to override and resolve it explicitly.</p></div>
+      <div class="code"><button class="copy" type="button" data-copy="diamond-code">Copy</button><pre><code id="diamond-code" class="language-java">// ✗ ILLEGAL — multiple class inheritance
+// class D extends B, C { }
+
+// ✓ LEGAL — multiple interface implementation
+interface Flyable {
+    default void move() { System.out.println("Fly"); }
+}
+interface Swimmable {
+    default void move() { System.out.println("Swim"); }
+}
+
+class Duck implements Flyable, Swimmable {
+    @Override
+    public void move() {
+        Flyable.super.move();   // explicitly pick one
+        System.out.println("Duck moves!");
+    }
+}</code></pre></div>
+    </section>
+
+    <!-- SUPER AND THIS -->
+    <section id="super" data-label="super &amp; this">
+      <h2>8. <code>super</code> and <code>this</code></h2>
+      <div class="grid2" style="margin-top:16px">
+        <div class="card"><span class="tag v">super</span><h3>Parent reference</h3><p>Refers to the <b>parent class</b> part of the object. Access parent's variable, method, or constructor.</p></div>
+        <div class="card"><span class="tag m">this</span><h3>Current object</h3><p>Refers to the <b>current object</b>. Disambiguate fields, call another constructor, pass self.</p></div>
+      </div>
+
+      <h3 style="margin-top:28px">3 uses of <code>super</code></h3>
+
+      <p><b>Use 1 — Access parent's shadowed variable</b></p>
+      <div class="code"><button class="copy" type="button" data-copy="super1-code">Copy</button><pre><code id="super1-code" class="language-java">class A {
+    int x = 4;
+}
+
+class B extends A {
+    int x = 5;
+    void print() {
+        System.out.println(x);        // 5 → B's x
+        System.out.println(super.x);  // 4 → A's x
+    }
+}</code></pre></div>
+
+      <p style="margin-top:20px"><b>Use 2 — Call parent's method</b></p>
+      <div class="code"><button class="copy" type="button" data-copy="super2-code">Copy</button><pre><code id="super2-code" class="language-java">class A {
+    void greet() {
+        System.out.println("Hello from A");
+    }
+}
+
+class B extends A {
+    void sayHello() {
+        super.greet();   // call parent's method
+    }
+}</code></pre></div>
+
+      <p style="margin-top:20px"><b>Use 3 — Call parent's constructor</b></p>
+      <div class="code"><button class="copy" type="button" data-copy="super3-code">Copy</button><pre><code id="super3-code" class="language-java">class A {
+    A() {
+        System.out.println("A constructor");
+    }
+}
+
+class B extends A {
+    B() {
+        super();   // must be FIRST statement
+        System.out.println("B constructor");
+    }
+}
+
+new B();
+// Output:
+// A constructor
+// B constructor</code></pre></div>
+      <div class="callout warn"><p><b>Rule:</b> <code>super()</code> must be the very first statement in the child constructor. If you don't write it, the compiler quietly inserts a no-arg <code>super()</code> for you — so the parent is always built first.</p></div>
+    </section>
+
+    <!-- TRY IT -->
+    <section id="try-it" data-label="Try it">
+      <h2>Try it: Access Modifier Explorer</h2>
+      <p class="section-lead">Pick a modifier and see which parts of the code can access the field.</p>
+      <div class="demo-panel">
+        <h3>Select a modifier</h3>
+        <div class="demo-controls">
+          <button type="button" data-mod="private"><code>private</code></button>
+          <button type="button" data-mod="default"><code>default</code></button>
+          <button type="button" data-mod="protected"><code>protected</code></button>
+          <button type="button" data-mod="public"><code>public</code></button>
+        </div>
+        <div class="demo-output" id="mod-output" aria-live="polite">Click a modifier to see who can access it.</div>
+      </div>
+
+      <h2 style="margin-top:40px">Try it: Inheritance Chain</h2>
+      <p class="section-lead">See how <code>super</code> resolves variables and constructors in a chain.</p>
+      <div class="demo-panel">
+        <h3>Operations</h3>
+        <div class="demo-controls">
+          <button type="button" data-inh="create">new B()</button>
+          <button type="button" data-inh="shadow">print x (shadowed)</button>
+          <button type="button" data-inh="method">super.greet()</button>
+          <button type="button" data-inh="reset">Reset</button>
+        </div>
+        <div class="demo-output" id="inh-output" aria-live="polite">Click an operation to trace the inheritance.</div>
+      </div>
+    </section>
+
+    <!-- REAL WORLD -->
+    <section id="real-world" data-label="Real world">
+      <h2>9. Where It Matters — DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">Spring / Real Code</span><h3>JavaBean convention</h3><p>Entities and DTOs use <code>private</code> fields with getters/setters. Jackson and Spring rely on this for binding &amp; JSON. Validation lives in the setter.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">@Entity
+public class User {
+    @Id private Long id;
+    private String name;
+
+    public String getName() { return name; }
+    public void setName(String n) {
+        if (n == null || n.isBlank())
+            throw new IllegalArgumentException();
+        this.name = n;
+    }
+}</code></pre></div></div>
+        <div class="card"><span class="tag m">Inheritance in frameworks</span><h3>extends everywhere</h3><p>You extend <code>JpaRepository</code>, use <code>@MappedSuperclass</code> for base entities, and call <code>super(...)</code> in exception subclasses. But favour composition when "is-a" isn't truly true.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">public interface UserRepo
+    extends JpaRepository&lt;User, Long&gt; {
+    // inherits save, findById, deleteAll...
+}
+
+@MappedSuperclass
+public abstract class BaseEntity {
+    @Id @GeneratedValue
+    private Long id;
+    private LocalDateTime createdAt;
+}</code></pre></div></div>
+      </div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Arrows to cycle.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard — click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Test your understanding of encapsulation and inheritance.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 16 — Encapsulation &amp; Inheritance. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    // THEME
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme',t); localStorage.setItem('theme-pref',t); themeBtn.textContent='Theme: '+t.charAt(0).toUpperCase()+t.slice(1); themeBtn.setAttribute('aria-pressed',t==='dark'?'true':'false'); }
+    const saved = localStorage.getItem('theme-pref');
+    if (saved) setTheme(saved); else setTheme(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+
+    // NAV
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a=document.createElement('a'); a.href='#'+s.id; a.textContent=s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur=secs[0]; secs.forEach(s => { if(s.getBoundingClientRect().top<=130) cur=s; }); navLinks.forEach(a => a.classList.toggle('active',a.getAttribute('href')==='#'+cur.id)); }
+    window.addEventListener('scroll', markNav, {passive:true}); markNav();
+
+    // COPY
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el=document.getElementById(btn.dataset.copy); if(!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent='Copied!'; setTimeout(() => btn.textContent='Copy',1200); }); }); });
+
+    // HIGHLIGHT
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch(e) { console.warn('hljs:',e); }
+
+    // ACCESS MODIFIER DEMO
+    const modOutput = document.getElementById('mod-output');
+    const modData = {
+      'private': '── private ──\n\n  class BankAccount {\n      private double balance;\n                      │\n      void withdraw()  ✓  Same class — YES\n  }\n\n  class Helper (same pkg)   ✗  Different class — NO\n  class Child extends BA    ✗  Subclass — NO\n  class Anywhere            ✗  Other package — NO\n\n  Scope: Same class only.',
+      'default': '── default (package-private) ──\n\n  package com.bank;\n\n  class BankAccount {\n      double balance;    // no keyword = default\n                      │\n      void withdraw()  ✓  Same class — YES\n  }\n\n  class Helper (same pkg)   ✓  Same package — YES\n  class Child (other pkg)   ✗  Subclass other pkg — NO\n  class Anywhere            ✗  Other package — NO\n\n  Scope: Same class + same package.',
+      'protected': '── protected ──\n\n  package com.bank;\n\n  class BankAccount {\n      protected double balance;\n                      │\n      void withdraw()  ✓  Same class — YES\n  }\n\n  class Helper (same pkg)   ✓  Same package — YES\n  class Child (other pkg)   ✓  Subclass — YES (via inheritance)\n  class Random (other pkg)  ✗  Not a subclass — NO\n\n  Scope: Same class + same package + subclasses.',
+      'public': '── public ──\n\n  class BankAccount {\n      public double balance;\n                      │\n      void withdraw()  ✓  Same class — YES\n  }\n\n  class Helper (same pkg)   ✓  Same package — YES\n  class Child (other pkg)   ✓  Subclass — YES\n  class Anywhere            ✓  Any class, any package — YES\n\n  Scope: Everyone, everywhere.'
+    };
+    document.querySelectorAll('[data-mod]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-mod]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        modOutput.textContent = modData[btn.dataset.mod];
+      });
+    });
+
+    // INHERITANCE DEMO
+    const inhOutput = document.getElementById('inh-output');
+    const inhData = {
+      'create': '── new B() — Constructor chain ──\n\n  1. B()  calls  super()  (first line, always)\n  2. A()  runs:  prints "A constructor"\n  3. A()  returns to B()\n  4. B()  runs:  prints "B constructor"\n\n  Output:\n    A constructor\n    B constructor\n\n  Rule: Parent is ALWAYS built first.',
+      'shadow': '── Shadowed variable ──\n\n  class A { int x = 4; }\n  class B extends A { int x = 5; }\n\n  B b = new B();\n  b.x         → 5    (B\'s own x)\n  super.x     → 4    (A\'s x, accessed via super)\n\n  Both x fields exist in memory.\n  Without super, the child\'s x wins.',
+      'method': '── super.greet() ──\n\n  class A {\n      void greet() { print("Hello from A"); }\n  }\n  class B extends A {\n      void greet() { print("Hello from B"); }\n      void callParent() {\n          super.greet();  → "Hello from A"\n          this.greet();   → "Hello from B"\n      }\n  }\n\n  super.method() skips B\'s override\n  and calls the parent version directly.'
+    };
+    document.querySelectorAll('[data-inh]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-inh]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (btn.dataset.inh === 'reset') { inhOutput.textContent = 'Reset. Click an operation to trace the inheritance.'; return; }
+        inhOutput.textContent = inhData[btn.dataset.inh];
+      });
+    });
+
+    // FLASHCARDS
+    const cards = [
+      ['What is encapsulation?', 'Bundling data + behaviour in one unit (class), and guarding the data with private fields + public getter/setter methods.'],
+      ['What are the 4 access modifiers in Java?', 'private (class only) → default (package) → protected (package + subclass) → public (everywhere). Most restrictive to most open.'],
+      ['What is "default" access?', 'No keyword written. Accessible by any class in the same package. Also called package-private.'],
+      ['What does protected add over default?', 'Subclasses in other packages can also access the member. Same package access is the same as default.'],
+      ['Why use getters and setters?', 'They control read/write access to private fields. You can add validation, logging, or computed values — the caller can never leave the object in an invalid state.'],
+      ['What does the extends keyword do?', 'Creates an inheritance relationship: the child class inherits all non-private fields and methods from the parent class.'],
+      ['What is the diamond problem?', 'If D extends both B and C (which both extend A), and B and C override a method, D can\'t decide which version to use. Java forbids this by disallowing multiple class inheritance.'],
+      ['How does Java work around the diamond problem?', 'A class can implement multiple interfaces. If two default methods clash, Java forces you to override and resolve it explicitly.'],
+      ['What does super refer to?', 'The parent class part of the current object. Used to access parent variables, call parent methods, or invoke the parent constructor.'],
+      ['What is the rule for super() in a constructor?', 'super() must be the very first statement. If you don\'t write it, the compiler inserts a no-arg super() automatically — so the parent is always constructed first.'],
+      ['What is the JavaBean convention?', 'Private fields + public no-arg constructor + public getters/setters. Jackson and Spring rely on this pattern for JSON binding and dependency injection.'],
+      ['When should you prefer composition over inheritance?', 'When the relationship is "has-a" rather than "is-a". A Car has-a Engine is composition. A Car is-a Vehicle is inheritance. Favour composition when is-a isn\'t truly true.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent=cards[ci][0]; fcB.textContent=cards[ci][1]; fcP.textContent=`${ci+1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if(e.key===' '||e.key==='Enter'){e.preventDefault();fcEl.classList.toggle('flip');} });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci=(ci-1+cards.length)%cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci=(ci+1)%cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q:'What is the main purpose of encapsulation?', opts:['Make code run faster','Hide data and control access through methods','Allow multiple inheritance','Create packages'], ans:1, why:'Encapsulation is about bundling data with methods and controlling access — typically private fields with public getters/setters.' },
+      { q:'Which access modifier allows access from a subclass in a different package?', opts:['private','default','protected','Only public'], ans:2, why:'protected gives access to same class, same package, and subclasses in other packages. default stops at the package boundary.' },
+      { q:'What happens if you don\'t write any access modifier?', opts:['It becomes private','It becomes public','It gets default (package-private) access','Compile error'], ans:2, why:'No keyword = default access, also called package-private. Accessible to all classes in the same package.' },
+      { q:'Why does Java forbid multiple class inheritance?', opts:['To save memory','To avoid the diamond problem','Because interfaces are better','It\'s a design oversight'], ans:1, why:'The diamond problem creates ambiguity when two parent classes override the same method. Java avoids it by allowing only single class inheritance.' },
+      { q:'What must be the first statement in a child constructor?', opts:['this()','return','super()','The field initialisation'], ans:2, why:'super() must be first so the parent is fully constructed before the child adds to it. If you omit it, the compiler inserts super() automatically.' },
+      { q:'If class B extends A, and both have int x, what does super.x access in B?', opts:['B\'s x','A\'s x','Compile error','null'], ans:1, why:'super.x reaches the parent class\'s copy of x. Without super, B\'s own x shadows the parent\'s.' },
+      { q:'What is the JavaBean convention?', opts:['All fields public','Private fields + getters/setters + no-arg constructor','Only static methods','No inheritance allowed'], ans:1, why:'JavaBeans use private fields, public getter/setter methods, and a public no-arg constructor. Spring and Jackson rely on this pattern.' },
+      { q:'How can a Java class achieve something like multiple inheritance?', opts:['Use the extends keyword twice','Use abstract classes','Implement multiple interfaces','Use the super keyword'], ans:2, why:'A class can implement multiple interfaces. If default methods clash, Java forces you to override and resolve the conflict explicitly.' },
+      { q:'Which is NOT a valid use of the super keyword?', opts:['Access parent variable','Call parent method','Call parent constructor','Create a new parent object'], ans:3, why:'super refers to the parent part of the current object. It doesn\'t create new objects — that\'s what new does.' },
+      { q:'What does encapsulation protect against?', opts:['Slow performance','Unrestricted access that could corrupt object state','Too many classes','Memory leaks'], ans:1, why:'Without encapsulation, any code can reach in and set fields to invalid values (like a negative balance). Private + setters prevent this.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered=0, correct=0;
+    function renderQuiz() {
+      answered=0; correct=0; quizS.textContent=''; quizR.style.display='none';
+      quizC.innerHTML = quizData.map((q,qi) => `<div class="quiz-card" data-qi="${qi}"><h3>Q${qi+1}. ${q.q}</h3><div class="options">${q.opts.map((o,oi) => `<button type="button" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}</div></div>`).join('');
+      quizC.querySelectorAll('.options button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card=btn.closest('.quiz-card'); if(card.classList.contains('answered')) return; card.classList.add('answered');
+          const qi=+btn.dataset.qi, oi=+btn.dataset.oi, q=quizData[qi];
+          btn.classList.add(oi===q.ans?'right':'wrong');
+          if(oi!==q.ans) card.querySelectorAll('.options button')[q.ans].classList.add('right');
+          const w=document.createElement('p'); w.className='why'; w.textContent=q.why; card.querySelector('.options').after(w);
+          answered++; if(oi===q.ans) correct++;
+          if(answered===quizData.length){ quizS.textContent=`${correct} / ${quizData.length} correct`; quizR.style.display=''; }
+        });
+      });
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
