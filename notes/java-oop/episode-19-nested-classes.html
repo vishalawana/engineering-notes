@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 19 notes on Java Nested Classes: static nested, inner, local, anonymous classes with interactive demos.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E19%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Nested Classes · Chapter 19</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .type-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}.type-card{padding:16px;border-radius:14px;background:var(--surface);border:2px solid var(--line);text-align:center;transition:border-color .15s}.type-card h3{font-size:15px;margin-bottom:6px}.type-card .scope{color:var(--muted);font-size:13px}.tc-static{border-color:color-mix(in srgb,var(--violet) 40%,var(--line))}.tc-inner{border-color:color-mix(in srgb,var(--mint) 40%,var(--line))}.tc-local{border-color:color-mix(in srgb,var(--orange) 40%,var(--line))}.tc-anon{border-color:color-mix(in srgb,#2563eb 40%,var(--line))}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);color:var(--ink);font-size:14px}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.grid4,.type-cards{grid-template-columns:1fr 1fr}.type-cards{grid-template-columns:1fr 1fr}}@media(max-width:480px){.type-cards{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Object-Oriented Java · Chapter 19</p>
+      <h1><em>Nested</em><br>Classes</h1>
+      <p class="lead">A class declared inside another class. Java has <b>four kinds</b>, each for a different job: static nested, inner, local, and anonymous.</p>
+      <div class="pills"><span class="pill v">static nested</span><span class="pill m">inner class</span><span class="pill o">local class</span><span class="pill">anonymous class</span></div>
+    </section>
+
+    <!-- WHY -->
+    <section id="why" data-label="Why nest?">
+      <h2>1. Why Nest a Class?</h2>
+      <div class="rule">
+        <div class="hot"><b>Logical grouping</b><span>Keep a helper class right next to the only class that uses it. No separate file needed.</span></div>
+        <div><b>Better access</b><span>A nested class can reach the outer class's members — even <code>private</code> ones.</span></div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy="why-code">Copy</button><pre><code id="why-code" class="language-java">class LinkedList {           // outer
+    static class Node {      // nested — only LinkedList uses it
+        int data;
+        Node next;
+    }
+}</code></pre></div>
+    </section>
+
+    <!-- FOUR TYPES -->
+    <section id="types" data-label="4 types">
+      <h2>2. The Four Types</h2>
+      <div class="type-cards">
+        <div class="type-card tc-static"><h3><code>static</code> nested</h3><p class="scope">No outer instance needed</p></div>
+        <div class="type-card tc-inner"><h3>Inner</h3><p class="scope">Needs outer instance</p></div>
+        <div class="type-card tc-local"><h3>Local</h3><p class="scope">Inside a method/block</p></div>
+        <div class="type-card tc-anon"><h3>Anonymous</h3><p class="scope">Unnamed, one-shot</p></div>
+      </div>
+      <table>
+        <thead><tr><th>Type</th><th>Declared as</th><th>Needs outer instance?</th><th>Access to outer</th></tr></thead>
+        <tbody>
+          <tr><td>Static nested</td><td><code>static class</code> inside a class</td><td>✗ No</td><td>Static members only</td></tr>
+          <tr><td>Inner (non-static)</td><td>Non-static class inside a class</td><td>✓ Yes</td><td>All members (incl. private)</td></tr>
+          <tr><td>Local</td><td>Class inside a method/block</td><td>n/a</td><td>Effectively final locals</td></tr>
+          <tr><td>Anonymous</td><td>Unnamed class at point of use</td><td>n/a</td><td>Effectively final locals</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- STATIC NESTED -->
+    <section id="static-nested" data-label="Static nested">
+      <h2>3. Static Nested Class</h2>
+      <p class="section-lead">Behaves like a normal top-level class — just happens to live inside another class for logical grouping.</p>
+      <div class="code"><button class="copy" type="button" data-copy="static-code">Copy</button><pre><code id="static-code" class="language-java">class Outer {
+    private static int count = 0;
+    private int id = 1;
+
+    static class Inner {
+        void show() {
+            System.out.println(count);  // ✓ static member — OK
+            // System.out.println(id);  // ✗ non-static — COMPILE ERROR
+        }
+    }
+}
+
+// Instantiation — no Outer instance needed:
+Outer.Inner obj = new Outer.Inner();
+obj.show();</code></pre></div>
+      <div class="rule">
+        <div><b>No outer instance</b><span>Created with <code>new Outer.Inner()</code> — no <code>Outer</code> object required.</span></div>
+        <div><b>Static access only</b><span>Can directly access only <code>static</code> members of the outer class.</span></div>
+        <div><b>Non-static?</b><span>Needs an explicit <code>Outer</code> reference to reach non-static members.</span></div>
+      </div>
+    </section>
+
+    <!-- INNER -->
+    <section id="inner" data-label="Inner class">
+      <h2>4. Inner Class (Non-static)</h2>
+      <p class="section-lead">Tied to an instance of the outer class — you need an <code>Outer</code> object first.</p>
+      <div class="code"><button class="copy" type="button" data-copy="inner-code">Copy</button><pre><code id="inner-code" class="language-java">class Outer {
+    private int x = 10;
+
+    class Inner {
+        int x = 20;
+
+        void show() {
+            System.out.println(x);              // 20 — Inner's x
+            System.out.println(Outer.this.x);   // 10 — Outer's x
+        }
+    }
+}
+
+// Instantiation — needs an Outer object first:
+Outer outer = new Outer();
+Outer.Inner inner = outer.new Inner();   // note the syntax!
+inner.show();</code></pre></div>
+      <div class="callout warn"><p><b>Restriction:</b> A non-static inner class cannot declare <code>static</code> members (it only exists inside an outer instance). Relaxed in Java 16+, but treat as "no" for interviews.</p></div>
+
+      <h3 style="margin-top:20px">Outer.this</h3>
+      <p>When a name clashes between inner and outer, <code>Outer.this.x</code> reaches the outer class's field. Without it, the inner's own <code>x</code> wins.</p>
+    </section>
+
+    <!-- LOCAL -->
+    <section id="local" data-label="Local class">
+      <h2>5. Local Class</h2>
+      <p class="section-lead">Declared inside a method or block (<code>fun()</code>, <code>if</code>, <code>for</code>). Visible only within that block.</p>
+      <div class="code"><button class="copy" type="button" data-copy="local-code">Copy</button><pre><code id="local-code" class="language-java">class Outer {
+    Object greet() {
+        int y = 10;                   // captured (effectively final)
+
+        class Local {
+            void fun() {
+                System.out.println(y);  // ✓ sees y
+                // y = 20;              // ✗ can't modify — must be effectively final
+            }
+        }
+
+        Local l = new Local();
+        l.fun();
+        return l;                     // can outlive the method!
+    }
+}</code></pre></div>
+      <div class="callout"><p><b>Variable capture:</b> The local class keeps a <b>copy</b> of the captured variable. That's why Java requires it to be <b>effectively final</b> — the value can't change out from under the copy.</p></div>
+    </section>
+
+    <!-- ANONYMOUS -->
+    <section id="anonymous" data-label="Anonymous class">
+      <h2>6. Anonymous Class</h2>
+      <p class="section-lead">An unnamed class defined and instantiated in one go — a throwaway subclass or interface implementation you need exactly once.</p>
+      <div class="code"><button class="copy" type="button" data-copy="anon-code">Copy</button><pre><code id="anon-code" class="language-java">// Anonymous class implementing Runnable
+Runnable r = new Runnable() {
+    @Override
+    public void run() {
+        System.out.println("Running!");
+    }
+};
+r.run();  // "Running!"
+
+// Modern equivalent — lambda (for single-method interfaces):
+Runnable r2 = () -> System.out.println("Running!");
+r2.run();</code></pre></div>
+
+      <h3 style="margin-top:20px">Anonymous → Lambda evolution</h3>
+      <div class="grid2">
+        <div class="card"><span class="tag o">Before Java 8</span><h3>Anonymous class</h3>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">Comparator&lt;String&gt; cmp = new Comparator&lt;&gt;() {
+    public int compare(String a, String b) {
+        return a.length() - b.length();
+    }
+};</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Java 8+</span><h3>Lambda</h3>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">Comparator&lt;String&gt; cmp =
+    (a, b) -> a.length() - b.length();
+
+// or even shorter:
+Comparator.comparingInt(String::length);</code></pre></div>
+        </div>
+      </div>
+      <div class="callout mint"><p><b>When to still use anonymous classes:</b> When you need to implement an abstract class (not an interface), or need multiple methods, or need <code>this</code> to refer to the anonymous instance itself.</p></div>
+    </section>
+
+    <!-- COMPARISON -->
+    <section id="comparison" data-label="Comparison">
+      <h2>7. Side-by-Side Comparison</h2>
+      <table>
+        <thead><tr><th></th><th>Static nested</th><th>Inner</th><th>Local</th><th>Anonymous</th></tr></thead>
+        <tbody>
+          <tr><td>Needs outer?</td><td>✗</td><td>✓</td><td>n/a</td><td>n/a</td></tr>
+          <tr><td>Has a name?</td><td>✓</td><td>✓</td><td>✓</td><td>✗</td></tr>
+          <tr><td>Can be <code>static</code>?</td><td>✓ (is static)</td><td>✗</td><td>✗</td><td>✗</td></tr>
+          <tr><td>Access outer private?</td><td>Static only</td><td>All</td><td>Effectively final locals</td><td>Effectively final locals</td></tr>
+          <tr><td>Reusable?</td><td>✓</td><td>✓</td><td>Within block</td><td>✗ (one-shot)</td></tr>
+          <tr><td>Common use</td><td>Node, Entry, Builder</td><td>Iterator, Adapter</td><td>Rare</td><td>Listeners, callbacks</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- TRY IT -->
+    <section id="try-it" data-label="Try it">
+      <h2>Try it: Nested Class Explorer</h2>
+      <p class="section-lead">Click a type to see how it's declared, instantiated, and what it can access.</p>
+      <div class="demo-panel">
+        <h3>Pick a nested class type</h3>
+        <div class="demo-controls">
+          <button type="button" data-nc="static">Static nested</button>
+          <button type="button" data-nc="inner">Inner class</button>
+          <button type="button" data-nc="local">Local class</button>
+          <button type="button" data-nc="anon">Anonymous class</button>
+        </div>
+        <div class="demo-output" id="nc-output" aria-live="polite">Click a type to explore it.</div>
+      </div>
+
+      <div class="demo-panel" style="margin-top:18px">
+        <h3>Which nested class should I use?</h3>
+        <div class="demo-controls">
+          <button type="button" data-pick="helper">Helper data class (Node, Pair)</button>
+          <button type="button" data-pick="access">Need access to outer's private fields</button>
+          <button type="button" data-pick="oneshot">One-shot callback / listener</button>
+          <button type="button" data-pick="capture">Capture a local variable</button>
+          <button type="button" data-pick="builder">Builder pattern</button>
+        </div>
+        <div class="demo-output" id="pick-output" aria-live="polite">Click a scenario to see the recommendation.</div>
+      </div>
+    </section>
+
+    <!-- REAL WORLD -->
+    <section id="real-world" data-label="Real world">
+      <h2>8. Where It Matters — DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">DSA</span><h3>Static nested Node</h3><p><code>static class Node</code> is the clean way to write helper classes beside the algorithm — no outer instance needed, keeps everything in one file.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">class LinkedList {
+    static class Node {
+        int data;
+        Node next;
+        Node(int d) { data = d; }
+    }
+
+    Node head;
+
+    void insert(int val) {
+        Node n = new Node(val);
+        n.next = head;
+        head = n;
+    }
+}</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Spring / Java</span><h3>Lambdas &amp; Builders</h3><p>Anonymous classes and lambdas power callbacks, Comparators, and event handlers. Nested config/builder classes keep related setup together.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">// Lambda replacing anonymous class
+List&lt;String&gt; names = List.of("Zara", "Adi");
+names.sort((a, b) -> a.compareTo(b));
+
+// Nested Builder pattern
+User user = new User.Builder()
+    .name("Vishal")
+    .age(28)
+    .build();</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Arrows to cycle.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard — click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Test your understanding of nested classes.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 19 — Nested Classes. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    // THEME
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme',t); localStorage.setItem('theme-pref',t); themeBtn.textContent='Theme: '+t.charAt(0).toUpperCase()+t.slice(1); themeBtn.setAttribute('aria-pressed',t==='dark'?'true':'false'); }
+    const saved = localStorage.getItem('theme-pref');
+    if (saved) setTheme(saved); else setTheme(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+
+    // NAV
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a=document.createElement('a'); a.href='#'+s.id; a.textContent=s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur=secs[0]; secs.forEach(s => { if(s.getBoundingClientRect().top<=130) cur=s; }); navLinks.forEach(a => a.classList.toggle('active',a.getAttribute('href')==='#'+cur.id)); }
+    window.addEventListener('scroll', markNav, {passive:true}); markNav();
+
+    // COPY
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el=document.getElementById(btn.dataset.copy); if(!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent='Copied!'; setTimeout(() => btn.textContent='Copy',1200); }); }); });
+
+    // HIGHLIGHT
+    try { hljs.registerLanguage('java', hljs.getLanguage('java')); document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch(e) { console.warn('hljs:',e); }
+
+    // NESTED CLASS EXPLORER
+    const ncOutput = document.getElementById('nc-output');
+    const ncData = {
+      'static': '── Static Nested Class ──\n\nDeclaration:\n  class Outer {\n      static class Inner { }\n  }\n\nInstantiation:\n  Outer.Inner obj = new Outer.Inner();\n  // No Outer instance needed!\n\nAccess:\n  ✓ Outer\'s static members (even private)\n  ✗ Outer\'s non-static members (no instance)\n  ✗ Cannot use Outer.this\n\nThink of it as:\n  A normal top-level class that just happens\n  to live inside Outer for logical grouping.\n\nCommon use: Node, Entry, Pair, Builder',
+      'inner':  '── Inner Class (Non-static) ──\n\nDeclaration:\n  class Outer {\n      class Inner { }\n  }\n\nInstantiation:\n  Outer outer = new Outer();\n  Outer.Inner inner = outer.new Inner();\n  // Must have an Outer instance first!\n\nAccess:\n  ✓ ALL Outer members (even private)\n  ✓ Outer.this.x for name clashes\n  ✗ Cannot declare static members (pre-Java 16)\n\nThink of it as:\n  Tied to a specific Outer object.\n  It carries a hidden reference to its Outer.\n\nCommon use: Iterator, Adapter, ViewHolder',
+      'local':  '── Local Class ──\n\nDeclaration:\n  void method() {\n      class Local { }   // inside a method!\n      Local l = new Local();\n  }\n\nScope:\n  Visible ONLY within the method/block.\n  Cannot be accessed from outside.\n\nAccess:\n  ✓ Outer\'s members (if in a non-static method)\n  ✓ Local variables — but only if effectively final\n\nWhy effectively final?\n  The local class keeps a COPY of the variable.\n  If the original changed, the copy would be stale.\n  Java prevents this by requiring the variable\n  to never change after initialization.\n\nCommon use: Rare in modern Java (lambdas replaced most cases)',
+      'anon':   '── Anonymous Class ──\n\nDeclaration + instantiation in one:\n  Runnable r = new Runnable() {\n      public void run() {\n          System.out.println("hi");\n      }\n  };\n\nKey points:\n  ✗ No class name\n  ✗ No constructor (uses parent\'s)\n  ✓ Can implement an interface OR extend a class\n  ✓ Defined and used exactly once\n\nModern replacement:\n  Runnable r = () -> System.out.println("hi");\n  // Lambda works when the interface has ONE method\n\nStill use anonymous when:\n  • Target is an abstract CLASS (not interface)\n  • Need multiple methods\n  • Need \"this\" to refer to the anonymous instance\n\nCommon use: Listeners, comparators, callbacks'
+    };
+    document.querySelectorAll('[data-nc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-nc]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ncOutput.textContent = ncData[btn.dataset.nc];
+      });
+    });
+
+    // DECISION HELPER
+    const pickOutput = document.getElementById('pick-output');
+    const pickData = {
+      'helper':  '→ Use STATIC NESTED CLASS\n\n  class Graph {\n      static class Edge {\n          int src, dest, weight;\n      }\n  }\n\n  Why: Node, Pair, Edge are pure data holders.\n  They don\'t need access to the outer instance.\n  static keeps them independent and lightweight.\n  This is the most common nested class in DSA.',
+      'access':  '→ Use INNER CLASS (non-static)\n\n  class MyList {\n      class MyIterator implements Iterator {\n          // can access MyList\'s private array,\n          // size, and other internals directly\n      }\n  }\n\n  Why: the inner class needs to read/write the\n  outer object\'s private state. The hidden\n  reference to Outer makes this seamless.',
+      'oneshot': '→ Use LAMBDA (or anonymous class)\n\n  // Lambda (preferred for single-method interfaces):\n  button.onClick(() -> handleClick());\n\n  // Anonymous class (for abstract classes):\n  new TimerTask() {\n      public void run() { refresh(); }\n  };\n\n  Why: you need the behaviour exactly once.\n  No point naming a class you\'ll never reuse.',
+      'capture': '→ Use LOCAL CLASS (or lambda)\n\n  void process(List<String> items) {\n      final String prefix = getPrefix();\n\n      // Lambda captures prefix:\n      items.forEach(s -> System.out.println(prefix + s));\n  }\n\n  Why: the behaviour depends on a method\'s local\n  variable. The variable must be effectively final.\n  Lambdas are the modern way; local classes are rare.',
+      'builder': '→ Use STATIC NESTED CLASS\n\n  class User {\n      private String name;\n      private int age;\n\n      static class Builder {\n          private String name;\n          private int age;\n          Builder name(String n) { name = n; return this; }\n          Builder age(int a) { age = a; return this; }\n          User build() { return new User(name, age); }\n      }\n  }\n\n  Why: Builder doesn\'t need an existing User —\n  it CREATES one. Static is the right choice.\n  This is the standard Builder pattern in Java.'
+    };
+    document.querySelectorAll('[data-pick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-pick]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        pickOutput.textContent = pickData[btn.dataset.pick];
+      });
+    });
+
+    // FLASHCARDS
+    const cards = [
+      ['What is a nested class?', 'A class declared inside another class. Java has 4 kinds: static nested, inner (non-static), local, and anonymous.'],
+      ['Why nest a class?', 'Logical grouping (keep helpers next to the only class that uses them) and better access (nested class can reach outer\'s private members).'],
+      ['How do you instantiate a static nested class?', 'Outer.Inner obj = new Outer.Inner(); — no Outer instance needed. It behaves like a normal top-level class.'],
+      ['How do you instantiate an inner (non-static) class?', 'Outer outer = new Outer(); Outer.Inner inner = outer.new Inner(); — you need an Outer object first.'],
+      ['What can a static nested class access?', 'Only static members of the outer class directly. Non-static members require an explicit Outer reference.'],
+      ['What can an inner class access?', 'ALL members of the outer class, including private. Use Outer.this.x when names clash with the inner class.'],
+      ['What is Outer.this?', 'A reference to the outer class instance from inside a non-static inner class. Used when field names clash between inner and outer.'],
+      ['Why must captured local variables be effectively final?', 'The local/anonymous class keeps a COPY of the variable. If the original changed, the copy would be stale — Java prevents this by requiring it never changes.'],
+      ['What is an anonymous class?', 'An unnamed class defined and instantiated in one expression — a one-shot subclass or interface implementation. Largely replaced by lambdas for single-method interfaces.'],
+      ['When to use anonymous class vs lambda?', 'Lambda: single-method interface (Runnable, Comparator). Anonymous: abstract class, multiple methods, or when "this" must refer to the anonymous instance itself.'],
+      ['What restriction do inner classes have on static members?', 'Pre-Java 16, a non-static inner class cannot declare static members — because it only exists tied to an outer instance. Relaxed in Java 16+.'],
+      ['Static nested class in DSA?', 'The clean way to write Node, Pair, Edge, TrieNode helpers — no outer instance needed, keeps everything together in one file.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent=cards[ci][0]; fcB.textContent=cards[ci][1]; fcP.textContent=`${ci+1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if(e.key===' '||e.key==='Enter'){e.preventDefault();fcEl.classList.toggle('flip');} });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci=(ci-1+cards.length)%cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci=(ci+1)%cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q:'How many types of nested classes does Java have?', opts:['2','3','4','5'], ans:2, why:'Four types: static nested, inner (non-static), local, and anonymous.' },
+      { q:'Which nested class does NOT need an outer instance?', opts:['Inner class','Static nested class','Local class','Anonymous class'], ans:1, why:'A static nested class belongs to the outer class itself, not to an instance. Created with new Outer.Inner().' },
+      { q:'What is the correct syntax to create an inner class object?', opts:['new Outer.Inner()','outer.new Inner()','new Inner()','Outer.new Inner()'], ans:1, why:'An inner class is tied to an Outer instance: Outer outer = new Outer(); Outer.Inner inner = outer.new Inner();' },
+      { q:'What does Outer.this refer to?', opts:['The static context','The inner class instance','The outer class instance','null'], ans:2, why:'Outer.this is a reference to the enclosing outer object, used inside a non-static inner class when names clash.' },
+      { q:'Why must a captured local variable be effectively final?', opts:['Java requires all variables to be final','The local class keeps a copy, so the original can\'t change','To improve performance','To prevent null values'], ans:1, why:'The local/anonymous class captures a copy. If the original changed, the copy would be stale — effectively final prevents this inconsistency.' },
+      { q:'What is an anonymous class?', opts:['A class with no methods','An unnamed class defined and instantiated at the point of use','A class that extends Object','A deprecated feature'], ans:1, why:'An anonymous class has no name — it\'s defined and instantiated in one expression, typically for one-shot implementations.' },
+      { q:'When should you use a lambda instead of an anonymous class?', opts:['Always','When the target is a single-method interface','When you need multiple methods','When extending an abstract class'], ans:1, why:'Lambdas work for functional interfaces (single abstract method). For abstract classes or multi-method interfaces, you still need anonymous classes.' },
+      { q:'Can a non-static inner class declare static members?', opts:['Yes, always','No (pre-Java 16)','Only static methods','Only static fields'], ans:1, why:'Pre-Java 16, inner classes can\'t have static members because they\'re tied to an outer instance. Java 16+ relaxed this restriction.' },
+      { q:'What can a static nested class access in the outer class?', opts:['All members','Only public members','Only static members directly','Nothing'], ans:2, why:'A static nested class can directly access only static members of the outer class. Non-static members need an explicit Outer reference.' },
+      { q:'Which nested type is best for a Node class in a LinkedList?', opts:['Inner class','Static nested class','Local class','Anonymous class'], ans:1, why:'static class Node — it\'s a data holder that doesn\'t need access to the LinkedList instance. Static keeps it independent and clean.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered=0, correct=0;
+    function renderQuiz() {
+      answered=0; correct=0; quizS.textContent=''; quizR.style.display='none';
+      quizC.innerHTML = quizData.map((q,qi) => `<div class="quiz-card" data-qi="${qi}"><h3>Q${qi+1}. ${q.q}</h3><div class="options">${q.opts.map((o,oi) => `<button type="button" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}</div></div>`).join('');
+      quizC.querySelectorAll('.options button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card=btn.closest('.quiz-card'); if(card.classList.contains('answered')) return; card.classList.add('answered');
+          const qi=+btn.dataset.qi, oi=+btn.dataset.oi, q=quizData[qi];
+          btn.classList.add(oi===q.ans?'right':'wrong');
+          if(oi!==q.ans) card.querySelectorAll('.options button')[q.ans].classList.add('right');
+          const w=document.createElement('p'); w.className='why'; w.textContent=q.why; card.querySelector('.options').after(w);
+          answered++; if(oi===q.ans) correct++;
+          if(answered===quizData.length){ quizS.textContent=`${correct} / ${quizData.length} correct`; quizR.style.display=''; }
+        });
+      });
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
