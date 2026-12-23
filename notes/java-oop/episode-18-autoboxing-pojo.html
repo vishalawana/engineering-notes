@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 18 notes on Java Wrapper Classes, Autoboxing, Integer Cache, == vs equals, POJO, Anemic vs Rich Domain Model.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E18%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Autoboxing, Wrappers &amp; POJO · Chapter 18</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .wrong-right{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.wrong-right>div{padding:15px;border-radius:12px;border:1px solid transparent}.wrong{background:var(--orange-soft)}.right{background:var(--mint-soft)}.wrong b{color:var(--orange)}.right b{color:var(--mint)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .mem-diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .vs-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.vs-card{padding:18px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}.vs-card h3{margin-bottom:8px}.vs-card.left{border-color:color-mix(in srgb,var(--violet) 40%,var(--line));background:var(--violet-soft)}.vs-card.right-card{border-color:color-mix(in srgb,var(--mint) 40%,var(--line));background:var(--mint-soft)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);color:var(--ink);font-size:14px}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-input{display:flex;gap:8px;align-items:center;margin-top:12px}.demo-input input{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:120px;text-align:center;font-size:16px;font-weight:700}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.vs-grid,.wrong-right{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Object-Oriented Java · Chapter 18</p>
+      <h1><em>Autoboxing</em>,<br>Wrappers &amp; <em>POJO</em></h1>
+      <p class="lead">How primitives get an object "wrapper", how Java auto-boxes between the two, the famous <code>Integer ==</code> trap, and what a POJO really is.</p>
+      <div class="pills"><span class="pill v">Wrapper classes</span><span class="pill m">Autoboxing</span><span class="pill o">Integer cache</span><span class="pill">== vs equals</span><span class="pill">POJO</span></div>
+    </section>
+
+    <!-- PRIMITIVES VS WRAPPERS -->
+    <section id="wrappers" data-label="Wrappers">
+      <h2>1. Primitives vs Wrapper Types</h2>
+      <p class="section-lead">Every primitive has an object counterpart called a <b>wrapper class</b>. The primitive holds a raw value; the wrapper is a full object on the heap.</p>
+      <table>
+        <thead><tr><th>Primitive</th><th>Wrapper class</th><th>Size</th></tr></thead>
+        <tbody>
+          <tr><td><code>int</code></td><td><code>Integer</code></td><td>4 bytes</td></tr>
+          <tr><td><code>long</code></td><td><code>Long</code></td><td>8 bytes</td></tr>
+          <tr><td><code>short</code></td><td><code>Short</code></td><td>2 bytes</td></tr>
+          <tr><td><code>float</code></td><td><code>Float</code></td><td>4 bytes</td></tr>
+          <tr><td><code>double</code></td><td><code>Double</code></td><td>8 bytes</td></tr>
+          <tr><td><code>char</code></td><td><code>Character</code></td><td>2 bytes</td></tr>
+          <tr><td><code>boolean</code></td><td><code>Boolean</code></td><td>1 bit</td></tr>
+          <tr><td><code>byte</code></td><td><code>Byte</code></td><td>1 byte</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="wrap-code">Copy</button><pre><code id="wrap-code" class="language-java">int     x = 10;                  // raw value on the stack
+Integer y = Integer.valueOf(10); // object on the heap</code></pre></div>
+      <div class="rule">
+        <div class="hot"><b>Collections need objects</b><span><code>List&lt;Integer&gt;</code> works, <code>List&lt;int&gt;</code> doesn't. Generics require wrapper types.</span></div>
+        <div><b>Utility methods</b><span><code>Integer.parseInt()</code>, <code>Integer.MAX_VALUE</code>, and wrappers allow <code>null</code>.</span></div>
+      </div>
+    </section>
+
+    <!-- AUTOBOXING -->
+    <section id="autoboxing" data-label="Autoboxing">
+      <h2>2. Autoboxing &amp; Unboxing</h2>
+      <p class="section-lead">Java converts between primitive and wrapper <b>automatically</b>.</p>
+      <div class="grid2">
+        <div class="card"><span class="tag v">Autoboxing</span><h3>primitive → wrapper</h3><p>Behind the scenes: calls <code>Integer.valueOf(x)</code></p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">int x = 10;
+Integer y = x;  // AUTOBOXING
+// compiler writes: Integer.valueOf(x)</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Unboxing</span><h3>wrapper → primitive</h3><p>Behind the scenes: calls <code>x.intValue()</code></p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">Integer p = 10;
+int q = p;      // UNBOXING
+// compiler writes: p.intValue()</code></pre></div>
+        </div>
+      </div>
+
+      <div class="wrong-right" style="margin-top:20px">
+        <div class="wrong"><b>✗ Old way (deprecated Java 9+)</b>
+          <pre style="margin-top:8px;background:transparent;padding:0;font-size:13px"><code class="language-java">Integer y = new Integer(x);
+// creates a new object every time
+// wastes memory, ignores cache</code></pre>
+        </div>
+        <div class="right"><b>✓ New way (preferred)</b>
+          <pre style="margin-top:8px;background:transparent;padding:0;font-size:13px"><code class="language-java">Integer y = Integer.valueOf(x);
+// uses the cache for -128..127
+// or just: Integer y = x; (autoboxing)</code></pre>
+        </div>
+      </div>
+
+      <div class="callout warn"><p><b>NPE trap:</b> Unboxing a <code>null</code> wrapper throws <code>NullPointerException</code>:<br><code>Integer a = null; int b = a;</code> → <b>CRASH</b> at runtime.</p></div>
+    </section>
+
+    <!-- INTEGER CACHE -->
+    <section id="cache" data-label="Integer cache">
+      <h2>3. The == Trap — Integer Caching</h2>
+      <p class="section-lead">Primitives compare by value; wrappers are objects, so <code>==</code> compares <b>references</b>. This produces a famous surprise.</p>
+      <div class="code"><button class="copy" type="button" data-copy="cache-code">Copy</button><pre><code id="cache-code" class="language-java">int x = 100, y = 100;
+System.out.println(x == y);   // true → primitives compare values
+
+Integer a = 100, b = 100;
+System.out.println(a == b);   // true  !? → both from the cache
+
+Integer c = 200, d = 200;
+System.out.println(c == d);   // false !? → two different objects</code></pre></div>
+
+      <h3 style="margin-top:24px">Why? The Integer cache</h3>
+      <p><code>Integer.valueOf()</code> keeps a cached pool for <b>−128 to +127</b>. Values in that range return the <b>same object</b>; values outside create a new object each time.</p>
+
+      <div class="mem-diagram">Stack              Heap
+
+a ─────────┐
+           ├──→ [ 100 ]   ← cached: same object → a == b is TRUE
+b ─────────┘
+
+c ──────────→ [ 200 ]     ← new object
+d ──────────→ [ 200 ]     ← another new object → c == d is FALSE</div>
+    </section>
+
+    <!-- == VS EQUALS -->
+    <section id="equals" data-label="== vs equals">
+      <h2>4. == vs .equals()</h2>
+      <table>
+        <thead><tr><th>Compares with</th><th>What it checks</th><th>Wrapper result</th></tr></thead>
+        <tbody>
+          <tr><td><code>==</code></td><td>Reference (same object?)</td><td>Unreliable — depends on cache range</td></tr>
+          <tr><td><code>.equals()</code></td><td>Value inside</td><td>Always correct</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="eq-code">Copy</button><pre><code id="eq-code" class="language-java">Integer c = 200, d = 200;
+System.out.println(c == d);        // false (references differ)
+System.out.println(c.equals(d));   // true  (values match) ← USE THIS
+
+// Or unbox to primitives first:
+System.out.println(c.intValue() == d.intValue());  // true</code></pre></div>
+      <div class="callout"><p><b>Golden rule:</b> Never compare wrapper objects with <code>==</code>. Always use <code>.equals()</code> for value comparison, or unbox to primitives first.</p></div>
+    </section>
+
+    <!-- POJO -->
+    <section id="pojo" data-label="POJO">
+      <h2>5. POJO — Plain Old Java Object</h2>
+      <p class="section-lead">An ordinary Java object with no special restrictions, no framework dependency. Just data + simple accessors.</p>
+      <div class="code"><button class="copy" type="button" data-copy="pojo-code">Copy</button><pre><code id="pojo-code" class="language-java">class Student {
+    private int id;
+    private String name;
+
+    Student(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    int    getId()          { return id; }
+    void   setId(int id)    { this.id = id; }
+    String getName()        { return name; }
+    void   setName(String n){ this.name = n; }
+}
+// No "extends FrameworkClass", no annotations required
+// Easy to create, test, and pass around</code></pre></div>
+      <div class="rule">
+        <div><b>Private fields</b><span>Data is encapsulated — no direct access.</span></div>
+        <div><b>Constructor</b><span>Initialize all fields cleanly.</span></div>
+        <div><b>Getters / Setters</b><span>Controlled read/write access.</span></div>
+      </div>
+    </section>
+
+    <!-- ANEMIC VS RICH -->
+    <section id="anemic-rich" data-label="Anemic vs Rich">
+      <h2>6. Anemic Model vs Rich Domain Model</h2>
+      <p class="section-lead">POJOs split into two design styles by how much behaviour they carry.</p>
+      <div class="vs-grid">
+        <div class="vs-card left">
+          <span class="tag">Anemic Model</span>
+          <h3>Data only</h3>
+          <p>Fields + constructor + getters/setters. Almost no real behaviour.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">class Student {
+    private String name;
+
+    Student(String name) {
+        this.name = name;
+    }
+
+    String getName() { return name; }
+    void setName(String n) {
+        this.name = n;
+    }
+    // that's it — no real logic
+}</code></pre></div>
+        </div>
+        <div class="vs-card right-card">
+          <span class="tag m">Rich Domain Model</span>
+          <h3>Data + behaviour</h3>
+          <p>All that + meaningful business methods.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">class Student {
+    private String name;
+    private int attendance;
+
+    void markAttendance() {
+        attendance++;
+    }
+
+    boolean isEligible() {
+        return attendance >= 75;
+    }
+    // real logic lives here
+}</code></pre></div>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th></th><th>Anemic</th><th>Rich Domain</th></tr></thead>
+        <tbody>
+          <tr><td>Contains</td><td>Fields, constructor, getters/setters</td><td>All that + real business logic</td></tr>
+          <tr><td>Behaviour</td><td>Almost none</td><td>Meaningful methods</td></tr>
+          <tr><td>Example</td><td><code>getName()</code></td><td><code>markAttendance()</code></td></tr>
+          <tr><td>Used in</td><td>DTOs, request/response bodies</td><td>Domain entities with invariants</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- TRY IT -->
+    <section id="try-it" data-label="Try it">
+      <h2>Try it: Integer Cache Explorer</h2>
+      <p class="section-lead">Enter a number and see whether <code>==</code> would return <code>true</code> or <code>false</code> for two <code>Integer</code> variables holding that value.</p>
+      <div class="demo-panel">
+        <h3>Integer a = ? , b = ?</h3>
+        <div class="demo-input">
+          <label for="cache-val" style="font-weight:700">Value:</label>
+          <input type="number" id="cache-val" value="100" min="-500" max="500">
+          <button class="btn" type="button" id="cache-check">Check a == b</button>
+        </div>
+        <div class="demo-output" id="cache-output" aria-live="polite">Enter a number and click "Check a == b".</div>
+      </div>
+
+      <div class="demo-panel" style="margin-top:18px">
+        <h3>Autoboxing &amp; Unboxing Visualizer</h3>
+        <div class="demo-controls">
+          <button type="button" data-box="autobox">int → Integer (autobox)</button>
+          <button type="button" data-box="unbox">Integer → int (unbox)</button>
+          <button type="button" data-box="null">Integer null → int (NPE!)</button>
+          <button type="button" data-box="list">List&lt;Integer&gt; add(5)</button>
+        </div>
+        <div class="demo-output" id="box-output" aria-live="polite">Click an operation to see what happens behind the scenes.</div>
+      </div>
+    </section>
+
+    <!-- REAL WORLD -->
+    <section id="real-world" data-label="Real world">
+      <h2>7. Where It Matters — DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag o">DSA bug source</span><h3>The == trap in interviews</h3><p>Comparing <code>Integer</code> keys/values with <code>==</code> fails silently above 127. A classic interview trap and a real source of bugs in HashMap lookups.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">// BAD — works for small values, breaks for large
+Map&lt;Integer, String&gt; map = new HashMap&lt;&gt;();
+Integer key1 = 200;
+Integer key2 = 200;
+// key1 == key2 → false!
+// Use key1.equals(key2) → true</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>POJOs everywhere</h3><p>Entities, DTOs, and request/response bodies are POJOs — fields + getters/setters that Jackson binds. Watch for NPEs when unboxing nullable columns from the DB.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">@Entity
+public class Order {
+    @Id private Long id;     // Long not long — nullable
+    private Integer quantity; // Integer not int — nullable
+
+    // Jackson needs getters/setters (POJO)
+    // Unbox carefully:
+    // int q = order.getQuantity(); // NPE if null!
+}</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Arrows to cycle.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard — click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Test your understanding of wrappers, autoboxing, and POJOs.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 18 — Autoboxing, Wrapper Classes &amp; POJO. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    // THEME
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme',t); localStorage.setItem('theme-pref',t); themeBtn.textContent='Theme: '+t.charAt(0).toUpperCase()+t.slice(1); themeBtn.setAttribute('aria-pressed',t==='dark'?'true':'false'); }
+    const saved = localStorage.getItem('theme-pref');
+    if (saved) setTheme(saved); else setTheme(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+
+    // NAV
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a=document.createElement('a'); a.href='#'+s.id; a.textContent=s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur=secs[0]; secs.forEach(s => { if(s.getBoundingClientRect().top<=130) cur=s; }); navLinks.forEach(a => a.classList.toggle('active',a.getAttribute('href')==='#'+cur.id)); }
+    window.addEventListener('scroll', markNav, {passive:true}); markNav();
+
+    // COPY
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el=document.getElementById(btn.dataset.copy); if(!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent='Copied!'; setTimeout(() => btn.textContent='Copy',1200); }); }); });
+
+    // HIGHLIGHT
+    try { hljs.registerLanguage('java', hljs.getLanguage('java')); document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch(e) { console.warn('hljs:',e); }
+
+    // INTEGER CACHE EXPLORER
+    const cacheInput = document.getElementById('cache-val'), cacheBtn = document.getElementById('cache-check'), cacheOut = document.getElementById('cache-output');
+    cacheBtn.addEventListener('click', () => {
+      const v = parseInt(cacheInput.value);
+      if (isNaN(v)) { cacheOut.textContent = 'Please enter a valid number.'; return; }
+      const cached = v >= -128 && v <= 127;
+      if (cached) {
+        cacheOut.textContent = `Integer a = ${v}, b = ${v};\n\n` +
+          `a == b  →  TRUE ✓\n\n` +
+          `Why: ${v} is in the cache range (−128 to +127).\n` +
+          `Integer.valueOf(${v}) returns the SAME cached object both times.\n` +
+          `So a and b point to the same object → == is true.\n\n` +
+          `But still use .equals() — don't rely on this!`;
+      } else {
+        cacheOut.textContent = `Integer a = ${v}, b = ${v};\n\n` +
+          `a == b  →  FALSE ✗\n\n` +
+          `Why: ${v} is OUTSIDE the cache range (−128 to +127).\n` +
+          `Integer.valueOf(${v}) creates a NEW object each time.\n` +
+          `a and b point to different objects → == is false.\n\n` +
+          `a.equals(b)  →  TRUE ✓  ← always use this!`;
+      }
+    });
+
+    // AUTOBOXING VISUALIZER
+    const boxOut = document.getElementById('box-output');
+    const boxData = {
+      'autobox': '── int → Integer (Autoboxing) ──\n\n  Your code:    Integer y = 10;\n  Compiler:     Integer y = Integer.valueOf(10);\n\n  What happens:\n  1. Primitive 10 lives on the stack\n  2. valueOf(10) checks the cache: 10 is in −128..127 ✓\n  3. Returns the cached Integer object from the pool\n  4. y now points to that heap object\n\n  Stack: y ──→ Heap: [Integer: 10] (cached)',
+      'unbox':   '── Integer → int (Unboxing) ──\n\n  Your code:    int q = p;        // p is an Integer\n  Compiler:     int q = p.intValue();\n\n  What happens:\n  1. p points to an Integer object on the heap\n  2. intValue() extracts the raw int from inside\n  3. q gets the raw value on the stack\n\n  Heap: [Integer: 10] → extracted → Stack: q = 10',
+      'null':    '── Integer null → int (NPE!) ──\n\n  Your code:    Integer a = null;\n                int b = a;\n  Compiler:     int b = a.intValue();\n\n  What happens:\n  1. a is null — no object on the heap\n  2. intValue() is called on null\n  3. 💥 NullPointerException at runtime!\n\n  This is the #1 autoboxing trap.\n  Always null-check before unboxing:\n\n  int b = (a != null) ? a : 0;',
+      'list':    '── List<Integer> add(5) ──\n\n  Your code:    List<Integer> list = new ArrayList<>();\n                list.add(5);\n  Compiler:     list.add(Integer.valueOf(5));\n\n  What happens:\n  1. Generics require objects, not primitives\n  2. You write add(5) — a primitive int\n  3. Java autoboxes it to Integer.valueOf(5)\n  4. The Integer object goes into the list\n\n  This is WHY wrappers exist — collections\n  can\'t hold primitives directly.'
+    };
+    document.querySelectorAll('[data-box]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-box]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        boxOut.textContent = boxData[btn.dataset.box];
+      });
+    });
+
+    // FLASHCARDS
+    const cards = [
+      ['What is a wrapper class?', 'An object counterpart for each primitive type. int → Integer, double → Double, etc. It wraps the raw value in a heap object, adding utility methods and null support.'],
+      ['Why do wrapper classes exist?', 'Collections and generics need objects, not primitives — List<Integer> works, List<int> doesn\'t. Wrappers also provide utility methods like parseInt() and constants like MAX_VALUE.'],
+      ['What is autoboxing?', 'Automatic conversion from primitive → wrapper. Integer y = 10; compiles to Integer y = Integer.valueOf(10); behind the scenes.'],
+      ['What is unboxing?', 'Automatic conversion from wrapper → primitive. int q = p; (where p is Integer) compiles to int q = p.intValue(); behind the scenes.'],
+      ['What is the Integer cache range?', '−128 to +127. Integer.valueOf() returns the SAME cached object for values in this range. Outside it, a new object is created each time.'],
+      ['Why does Integer == sometimes return true and sometimes false?', '== compares references. For −128..127, valueOf returns cached (same) objects, so == is true. For values outside, new objects are created, so == is false. Always use .equals().'],
+      ['What happens when you unbox null?', 'NullPointerException. Integer a = null; int b = a; calls a.intValue() on null → crash. Always null-check before unboxing.'],
+      ['What is a POJO?', 'Plain Old Java Object — an ordinary class with private fields, constructor, getters/setters, and no framework dependency. Easy to create, test, and serialize.'],
+      ['Anemic Model vs Rich Domain Model?', 'Anemic = data only (fields + getters/setters). Rich = data + real business logic (markAttendance, isEligible). DTOs are anemic; domain entities should be rich.'],
+      ['Why use Integer.valueOf() instead of new Integer()?', 'valueOf() uses the cache for −128..127, reusing objects and saving memory. new Integer() always creates a new object — deprecated since Java 9.'],
+      ['How does the Integer cache trap appear in DSA?', 'Comparing Integer keys/values in a HashMap with == works for small values (cached) but silently fails above 127. Classic interview trap — always use .equals().'],
+      ['Why use Long/Integer instead of long/int in Spring entities?', 'Nullable database columns need wrapper types. A primitive can\'t be null, so an unboxed null column → NPE. Use Long id, Integer quantity for nullable fields.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent=cards[ci][0]; fcB.textContent=cards[ci][1]; fcP.textContent=`${ci+1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if(e.key===' '||e.key==='Enter'){e.preventDefault();fcEl.classList.toggle('flip');} });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci=(ci-1+cards.length)%cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci=(ci+1)%cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q:'What does autoboxing convert?', opts:['Object to primitive','Primitive to wrapper','String to int','Wrapper to String'], ans:1, why:'Autoboxing converts primitive → wrapper automatically. The reverse (wrapper → primitive) is called unboxing.' },
+      { q:'What does Integer.valueOf(100) return?', opts:['A new Integer object every time','A cached Integer object (since 100 is in −128..127)','A primitive int','null'], ans:1, why:'100 is within the cache range (−128 to +127), so valueOf returns the same cached object — no new allocation.' },
+      { q:'What is the result of: Integer a = 200, b = 200; a == b?', opts:['true','false','Compile error','NullPointerException'], ans:1, why:'200 is outside the cache range. Two separate Integer objects are created, so == (reference comparison) returns false. Use .equals() instead.' },
+      { q:'What happens with: Integer x = null; int y = x;', opts:['y becomes 0','y becomes null','NullPointerException','Compile error'], ans:2, why:'Unboxing calls x.intValue() — but x is null, so it throws NullPointerException at runtime.' },
+      { q:'Why can\'t you write List<int>?', opts:['int is too small','Generics require reference types (objects)','Lists only hold Strings','int is deprecated'], ans:1, why:'Java generics work with reference types only. Primitives aren\'t objects, so you must use the wrapper: List<Integer>.' },
+      { q:'Which is the correct way to compare two Integer values?', opts:['a == b','a.compareTo(b)','a.equals(b)','a > b'], ans:2, why:'.equals() compares the actual values inside wrapper objects. == compares references and is unreliable due to the Integer cache.' },
+      { q:'What is a POJO?', opts:['A class that extends a framework class','A Plain Old Java Object with no framework dependency','A class with only static methods','A class that implements Serializable'], ans:1, why:'POJO = Plain Old Java Object — private fields, constructor, getters/setters, no framework ties. Easy to create, test, and pass around.' },
+      { q:'Anemic Model vs Rich Domain Model?', opts:['Anemic has more logic','Rich has only getters/setters','Anemic is data only, Rich adds business logic','They are the same thing'], ans:2, why:'Anemic = data + getters/setters only. Rich Domain = data + real business methods like markAttendance() or isEligible().' },
+      { q:'Why is new Integer(10) deprecated?', opts:['It doesn\'t work','It\'s slower than valueOf — it always creates a new object, ignoring the cache','Integer class is deprecated','You should use Long instead'], ans:1, why:'new Integer() always allocates a new object. valueOf() reuses cached objects for −128..127, saving memory. Deprecated since Java 9.' },
+      { q:'In a Spring entity, why use Long id instead of long id?', opts:['Long is faster','long can\'t be a primary key','Long can be null — needed for unsaved entities','No difference'], ans:2, why:'Before an entity is persisted, its ID is null (not yet assigned by the DB). A primitive long can\'t be null — it would default to 0, which looks like a real ID. Long allows null.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered=0, correct=0;
+    function renderQuiz() {
+      answered=0; correct=0; quizS.textContent=''; quizR.style.display='none';
+      quizC.innerHTML = quizData.map((q,qi) => `<div class="quiz-card" data-qi="${qi}"><h3>Q${qi+1}. ${q.q}</h3><div class="options">${q.opts.map((o,oi) => `<button type="button" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}</div></div>`).join('');
+      quizC.querySelectorAll('.options button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card=btn.closest('.quiz-card'); if(card.classList.contains('answered')) return; card.classList.add('answered');
+          const qi=+btn.dataset.qi, oi=+btn.dataset.oi, q=quizData[qi];
+          btn.classList.add(oi===q.ans?'right':'wrong');
+          if(oi!==q.ans) card.querySelectorAll('.options button')[q.ans].classList.add('right');
+          const w=document.createElement('p'); w.className='why'; w.textContent=q.why; card.querySelector('.options').after(w);
+          answered++; if(oi===q.ans) correct++;
+          if(answered===quizData.length){ quizS.textContent=`${correct} / ${quizData.length} correct`; quizR.style.display=''; }
+        });
+      });
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
