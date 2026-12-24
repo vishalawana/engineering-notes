@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 23 notes on Java enums: enum as a class, fields and constructors, constant-specific methods, values/valueOf/name/ordinal, switch, EnumMap.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E23%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Enums · Chapter 23</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);color:var(--ink);font-size:14px}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}.demo-input{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.demo-input input{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:180px;font-size:16px}
+    .robot-wrap{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;margin-top:12px}.grid{display:grid;grid-template-columns:repeat(5,44px);grid-template-rows:repeat(5,44px);gap:4px}.cell{border:1px solid var(--line);border-radius:6px;background:var(--bg);display:grid;place-items:center;font-size:20px}.cell.bot{background:var(--violet);color:#fff;border-color:var(--violet)}.cell.trail{background:var(--violet-soft)}.pad{display:grid;grid-template-columns:repeat(3,auto);gap:6px;justify-content:start}.pad button{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);color:var(--ink);font:700 13px/1 ui-monospace,monospace}.pad button:hover{border-color:var(--violet);color:var(--violet)}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.robot-wrap{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Object-Oriented Java · Chapter 23</p>
+      <h1><em>Enums</em></h1>
+      <p class="lead">An enum is a fixed set of named constants, like the days of the week or the four compass directions. Under the hood it's a <b>full class</b>, and each constant is a <code>static final</code> object of that class.</p>
+      <div class="pills"><span class="pill v">enum is a class</span><span class="pill">fields &amp; constructors</span><span class="pill o">abstract methods</span><span class="pill m">values / valueOf</span><span class="pill">name / ordinal</span></div>
+    </section>
+
+    <section id="why" data-label="Why enums">
+      <h2>1. Why Not Just Use int or String?</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag o">Without enums</span><h3>Magic values</h3>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">static final int NORTH = 0, SOUTH = 1;
+void move(int dir) { ... }
+
+move(7);        // compiles! meaningless
+move("NORHT");  // typo, if using Strings</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">With enums</span><h3>Type-safe</h3>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">enum Direction { NORTH, SOUTH, EAST, WEST }
+void move(Direction dir) { ... }
+
+move(Direction.NORTH);  // only valid values
+// move(7);             // ✗ compile error</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="basics" data-label="Basics">
+      <h2>2. The Basics</h2>
+      <div class="code"><button class="copy" type="button" data-copy="basic-code">Copy</button><pre><code id="basic-code" class="language-java">enum Direction { NORTH, SOUTH, EAST, WEST }
+
+Direction d1 = Direction.NORTH;
+Direction d2 = Direction.SOUTH;
+Direction d3 = Direction.NORTH;
+
+System.out.println(d1 == d3);   // true: the SAME object</code></pre></div>
+      <div class="diagram">Stack          Heap
+d1 ─────┐
+        ├────→ NORTH   ← exactly one instance, ever
+d3 ─────┘
+d2 ──────────→ SOUTH</div>
+      <div class="callout mint"><p>Each constant exists exactly once, so comparing enums with <code>==</code> is safe and fast. <code>==</code> also can't throw a <code>NullPointerException</code>, unlike <code>d1.equals(...)</code> when <code>d1</code> is null.</p></div>
+    </section>
+
+    <section id="class" data-label="Enum is a class">
+      <h2>3. Under the Hood: An Enum Is a Class</h2>
+      <p class="section-lead">The compiler turns your enum into a <code>final</code> class extending <code>java.lang.Enum</code>, with each constant as a <code>public static final</code> object and a <code>private</code> constructor.</p>
+      <div class="grid2">
+        <div class="code"><pre><code class="language-java">// You write:
+enum Direction {
+    NORTH,
+    SOUTH,
+    EAST,
+    WEST;
+}</code></pre></div>
+        <div class="code"><pre><code class="language-java">// Compiler generates (roughly):
+final class Direction extends Enum&lt;Direction&gt; {
+    public static final Direction NORTH = new Direction("NORTH", 0);
+    public static final Direction SOUTH = new Direction("SOUTH", 1);
+    public static final Direction EAST  = new Direction("EAST", 2);
+    public static final Direction WEST  = new Direction("WEST", 3);
+    private Direction(String name, int ordinal) { super(name, ordinal); }
+}</code></pre></div>
+      </div>
+      <div class="rule">
+        <div><b>Extends Enum</b><span>So an enum can't extend anything else. It <b>can</b> implement interfaces.</span></div>
+        <div><b>static final constants</b><span>Each constant is one object of the enum type.</span></div>
+        <div class="hot"><b>private constructor</b><span>No <code>new Direction()</code>. The constants are the only instances that will ever exist.</span></div>
+      </div>
+    </section>
+
+    <section id="fields" data-label="Fields">
+      <h2>4. Enums with Fields &amp; Constructors</h2>
+      <p class="section-lead">Since an enum is a class, each constant can carry data. Pass the values as constructor arguments.</p>
+      <div class="code"><button class="copy" type="button" data-copy="field-code">Copy</button><pre><code id="field-code" class="language-java">enum Direction {
+    NORTH(0, -1, 0), SOUTH(180, 1, 0), EAST(90, 0, 1), WEST(270, 0, -1);  // ← semicolon required
+
+    private final int degrees, dr, dc;
+
+    Direction(int degrees, int dr, int dc) {   // implicitly private, runs once per constant
+        this.degrees = degrees;
+        this.dr = dr;
+        this.dc = dc;
+    }
+
+    public int getDegrees() { return degrees; }
+    public int dr() { return dr; }   // row change
+    public int dc() { return dc; }   // column change
+}
+
+Direction.NORTH.getDegrees();   // 0
+Direction.EAST.dc();            // 1</code></pre></div>
+      <div class="callout warn"><p><b>Rules:</b> the constants must come <b>first</b>, followed by a <code>;</code> when anything else follows them. The constructor can only be <code>private</code> (or have no modifier, which means the same thing). <code>public</code> won't compile.</p></div>
+    </section>
+
+    <section id="behaviour" data-label="Abstract methods">
+      <h2>5. Constant-Specific Behaviour</h2>
+      <p class="section-lead">An enum can declare an <code>abstract</code> method that each constant implements in its own way.</p>
+      <div class="code"><button class="copy" type="button" data-copy="abs-code">Copy</button><pre><code id="abs-code" class="language-java">enum Direction {
+    NORTH { public void move() { System.out.println("Moving Up");    } },
+    SOUTH { public void move() { System.out.println("Moving Down");  } },
+    EAST  { public void move() { System.out.println("Moving Right"); } },
+    WEST  { public void move() { System.out.println("Moving Left");  } };
+
+    public abstract void move();
+}
+
+Direction.EAST.move();   // "Moving Right", with no switch statement</code></pre></div>
+      <div class="callout"><p>Behind the scenes the compiler creates an <b>anonymous subclass</b> for each constant, so you get polymorphism without a <code>switch</code>. Every constant <b>must</b> implement the abstract method, or the code won't compile.</p></div>
+    </section>
+
+    <section id="methods" data-label="Built-in methods">
+      <h2>6. Built-in Enum Methods</h2>
+      <table>
+        <thead><tr><th>Method</th><th>Returns</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td><code>values()</code></td><td>Array of all constants, in declaration order</td><td>Compiler-generated</td></tr>
+          <tr><td><code>valueOf(String)</code></td><td>The constant with that exact name</td><td>Compiler-generated</td></tr>
+          <tr><td><code>name()</code></td><td>The constant's name as text</td><td><code>Enum</code></td></tr>
+          <tr><td><code>ordinal()</code></td><td>Its position, starting at 0</td><td><code>Enum</code></td></tr>
+          <tr><td><code>compareTo()</code></td><td>Compares by ordinal</td><td><code>Enum</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="bi-code">Copy</button><pre><code id="bi-code" class="language-java">enum Direction { NORTH, SOUTH, EAST, WEST }
+
+Direction[] all = Direction.values();     // [NORTH, SOUTH, EAST, WEST]
+Direction d = Direction.valueOf("EAST");  // the EAST constant
+d.name();      // "EAST"
+d.ordinal();   // 2
+
+Direction.valueOf("east");    // ✗ IllegalArgumentException: names are case-sensitive
+Direction.valueOf("UP");      // ✗ IllegalArgumentException: no such constant</code></pre></div>
+      <div class="callout mint"><p><b>How <code>values()</code> works:</b> the compiler adds a hidden <code>private static final Direction[] $VALUES</code>, and <code>values()</code> returns <code>$VALUES.clone()</code>. You get a fresh copy on every call, so callers can't corrupt the master array.</p></div>
+      <div class="callout warn"><p><b>Don't rely on <code>ordinal()</code> for stored data.</b> Reorder the constants or insert a new one and every ordinal shifts. This is why JPA should use <code>EnumType.STRING</code>, not <code>ORDINAL</code>.</p></div>
+    </section>
+
+    <section id="switch" data-label="switch & EnumMap">
+      <h2>7. Enums with <code>switch</code>, <code>EnumMap</code> &amp; <code>EnumSet</code></h2>
+      <div class="code"><button class="copy" type="button" data-copy="sw-code">Copy</button><pre><code id="sw-code" class="language-java">enum Status { PENDING, PAID, FAILED }
+
+// Switch expression (Java 14+): no Status. prefix inside the cases
+String label = switch (status) {
+    case PENDING -> "Waiting";
+    case PAID    -> "Done";
+    case FAILED  -> "Retry";
+};   // compiler checks that every constant is covered
+
+// EnumMap / EnumSet: specialised, array-backed and very fast
+Map&lt;Status, Integer&gt; counts = new EnumMap&lt;&gt;(Status.class);
+Set&lt;Status&gt; finished = EnumSet.of(Status.PAID, Status.FAILED);</code></pre></div>
+    </section>
+
+    <section id="when" data-label="When to use">
+      <h2>8. When to Use Enums</h2>
+      <p class="section-lead">Use one wherever a value comes from a <b>small, fixed set</b>.</p>
+      <div class="rule">
+        <div><b>Day of the week</b><span><code>MONDAY … SUNDAY</code></span></div>
+        <div><b>Payment status</b><span><code>PENDING, PAID, FAILED</code></span></div>
+        <div><b>Order status</b><span><code>PLACED, SHIPPED, DELIVERED</code></span></div>
+        <div><b>Log levels</b><span><code>DEBUG, INFO, ERROR</code></span></div>
+        <div class="mint-bg"><b>Singleton</b><span><code>enum Config { INSTANCE; }</code> is a thread-safe singleton.</span></div>
+      </div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Grid robot: <code>Direction</code> with <code>(dr, dc)</code> fields</h3>
+        <p class="section-lead" style="margin-top:6px">Each button calls <code>move(Direction.X)</code>, which adds the constant's <code>dr</code> and <code>dc</code> to the robot's position. This is the standard DSA grid trick.</p>
+        <div class="robot-wrap">
+          <div class="grid" id="grid" aria-label="5 by 5 grid"></div>
+          <div>
+            <div class="pad">
+              <span></span><button type="button" data-dir="NORTH">NORTH</button><span></span>
+              <button type="button" data-dir="WEST">WEST</button><button type="button" data-dir="reset">reset</button><button type="button" data-dir="EAST">EAST</button>
+              <span></span><button type="button" data-dir="SOUTH">SOUTH</button><span></span>
+            </div>
+            <div class="demo-output" id="robot-out" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-panel">
+        <h3><code>Direction.valueOf(…)</code> tester</h3>
+        <p class="section-lead" style="margin-top:6px">Type a name. Try <code>EAST</code>, <code>east</code> and <code>UP</code>.</p>
+        <div class="demo-input">
+          <label for="vo-in" style="font-weight:700">valueOf(</label>
+          <input type="text" id="vo-in" value="EAST" autocomplete="off" spellcheck="false">
+          <span style="font-weight:700">)</span>
+        </div>
+        <div class="demo-output" id="vo-out" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>9. Where It Matters: DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">DSA</span><h3>Grid movement &amp; state machines</h3><p>An enum with <code>(dr, dc)</code> fields models N/S/E/W movement with no magic numbers.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">for (Direction d : Direction.values()) {
+    int nr = r + d.dr(), nc = c + d.dc();
+    if (inBounds(nr, nc) && !seen[nr][nc]) {
+        queue.add(new int[]{nr, nc});
+    }
+}</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Status columns</h3><p>Order and payment status is almost always an enum. Store it by name so reordering constants never corrupts data, and invalid request values are rejected automatically.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">@Entity
+public class Order {
+    @Enumerated(EnumType.STRING)   // stores "PAID"
+    private Status status;          // not 1
+}</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>10. Quick Revision</h2>
+      <div class="rule">
+        <div><b>Is a class</b><span>Extends <code>Enum</code>. Constants are <code>static final</code> objects. Constructor is <code>private</code>.</span></div>
+        <div><b>Can hold</b><span>Fields, constructors, methods, and abstract methods with a body per constant.</span></div>
+        <div class="hot"><b>Built-ins</b><span><code>values()</code>, <code>valueOf()</code> are compiler-generated; <code>name()</code>, <code>ordinal()</code> come from <code>Enum</code>.</span></div>
+        <div class="mint-bg"><b>Compare</b><span>Use <code>==</code>. Store by <code>name</code>, never by ordinal.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of enums.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 23: Enums. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // Matches the declaration order used in the notes: NORTH, SOUTH, EAST, WEST
+    const DIRS = {
+      NORTH: { ordinal: 0, degrees: 0,   dr: -1, dc: 0,  move: 'Moving Up' },
+      SOUTH: { ordinal: 1, degrees: 180, dr: 1,  dc: 0,  move: 'Moving Down' },
+      EAST:  { ordinal: 2, degrees: 90,  dr: 0,  dc: 1,  move: 'Moving Right' },
+      WEST:  { ordinal: 3, degrees: 270, dr: 0,  dc: -1, move: 'Moving Left' },
+    };
+
+    // ROBOT
+    const gridEl = document.getElementById('grid'), robotOut = document.getElementById('robot-out');
+    let pos, trail, last;
+    function resetRobot() { pos = [2, 2]; trail = new Set(['2,2']); last = null; drawRobot(); }
+    function drawRobot() {
+      gridEl.replaceChildren(...Array.from({ length: 25 }, (_, i) => {
+        const r = Math.floor(i / 5), c = i % 5, cell = document.createElement('div');
+        const here = r === pos[0] && c === pos[1];
+        cell.className = 'cell' + (here ? ' bot' : trail.has(r + ',' + c) ? ' trail' : '');
+        if (here) cell.textContent = '●';
+        return cell;
+      }));
+      robotOut.className = 'demo-output' + (last && last.blocked ? ' bad' : '');
+      robotOut.textContent = last
+        ? `Direction d = Direction.${last.name};\n` +
+          `d.ordinal() = ${DIRS[last.name].ordinal}   d.getDegrees() = ${DIRS[last.name].degrees}\n` +
+          `d.dr() = ${DIRS[last.name].dr}, d.dc() = ${DIRS[last.name].dc}\n` +
+          `d.move() → "${DIRS[last.name].move}"\n\n` +
+          (last.blocked ? `(${last.from}) + (${DIRS[last.name].dr}, ${DIRS[last.name].dc}) is outside the grid: blocked by inBounds()` : `(${last.from}) → (${pos.join(', ')})`)
+        : `Robot at (${pos.join(', ')}). Press a direction.`;
+    }
+    document.querySelectorAll('[data-dir]').forEach(btn => btn.addEventListener('click', () => {
+      const name = btn.dataset.dir;
+      if (name === 'reset') return resetRobot();
+      const d = DIRS[name], nr = pos[0] + d.dr, nc = pos[1] + d.dc, from = pos.join(', ');
+      const blocked = nr < 0 || nr > 4 || nc < 0 || nc > 4;
+      if (!blocked) { pos = [nr, nc]; trail.add(nr + ',' + nc); }
+      last = { name, blocked, from };
+      drawRobot();
+    }));
+    resetRobot();
+
+    // valueOf TESTER
+    const voIn = document.getElementById('vo-in'), voOut = document.getElementById('vo-out');
+    function testValueOf() {
+      const s = voIn.value;
+      const d = Object.prototype.hasOwnProperty.call(DIRS, s) ? DIRS[s] : null;
+      if (d) {
+        voOut.className = 'demo-output good';
+        voOut.textContent = `Direction.valueOf("${s}") → ${s}\n\nname()    = "${s}"\nordinal() = ${d.ordinal}\n${s} == Direction.${s} → true (same single instance)`;
+      } else {
+        const hint = DIRS[s.toUpperCase()] ? `\n\nHint: names are case-sensitive. Normalise first with valueOf(input.toUpperCase()).` : `\n\nValid names: ${Object.keys(DIRS).join(', ')}`;
+        voOut.className = 'demo-output bad';
+        voOut.textContent = `Direction.valueOf("${s}")\n→ IllegalArgumentException: No enum constant Direction.${s}` + hint;
+      }
+    }
+    voIn.addEventListener('input', testValueOf); testValueOf();
+
+    // FLASHCARDS
+    const cards = [
+      ['What is an enum?', 'A fixed set of named constants. Under the hood, a final class extending java.lang.Enum, where each constant is a public static final object.'],
+      ['Why is an enum constructor private?', 'So nobody can create new instances. The declared constants are the only objects that will ever exist.'],
+      ['Can an enum extend another class?', 'No. It already extends java.lang.Enum, and Java has single inheritance. It CAN implement interfaces.'],
+      ['Is == safe for comparing enums?', 'Yes. Each constant is a single instance, so == is correct, fast and null-safe.'],
+      ['What does values() return?', 'A new array of all constants in declaration order: a clone of the hidden $VALUES array, so callers cannot corrupt it.'],
+      ['What does valueOf("east") do for enum Direction { EAST }?', 'Throws IllegalArgumentException. Names are case-sensitive and must match exactly.'],
+      ['name() vs ordinal()?', 'name() returns the constant\'s name ("EAST"). ordinal() returns its 0-based position in the declaration.'],
+      ['Why not store ordinal() in a database?', 'Reordering or inserting constants shifts every ordinal and silently corrupts stored data. Use EnumType.STRING.'],
+      ['How does an enum give each constant different behaviour?', 'Declare an abstract method; each constant provides a body { ... }. The compiler makes an anonymous subclass per constant.'],
+      ['Where must enum constants appear?', 'First, before any fields or methods, followed by a semicolon if anything else comes after them.'],
+      ['What are EnumMap and EnumSet?', 'Map and Set implementations specialised for enum keys. Array/bit-vector backed and much faster than HashMap/HashSet.'],
+      ['How do enums help in DSA grid problems?', 'Give each direction (dr, dc) fields and loop over Direction.values() to visit neighbours, with no magic numbers.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'What does every enum implicitly extend?', opts: ['Object only', 'java.lang.Enum', 'Comparable', 'Nothing'], ans: 1, why: 'The compiler makes every enum a final class extending java.lang.Enum (which itself extends Object).' },
+      { q: 'Direction d1 = Direction.NORTH; Direction d3 = Direction.NORTH; d1 == d3?', opts: ['true', 'false', 'Compile error', 'Depends on equals()'], ans: 0, why: 'Each constant is a single static final object, so both references point to the same instance.' },
+      { q: 'Can you write new Direction()?', opts: ['Yes', 'No, the enum constructor is private', 'Only inside the same package', 'Only with reflection'], ans: 1, why: 'Enum constructors are implicitly private. The constants are the only instances that will ever exist (even reflection is blocked).' },
+      { q: 'enum Direction { NORTH, SOUTH, EAST, WEST }. EAST.ordinal()?', opts: ['0', '1', '2', '3'], ans: 2, why: 'ordinal() is the 0-based declaration position: NORTH 0, SOUTH 1, EAST 2, WEST 3.' },
+      { q: 'Direction.valueOf("east") when the constant is EAST?', opts: ['Returns EAST', 'Returns null', 'Throws IllegalArgumentException', 'Compile error'], ans: 2, why: 'valueOf is case-sensitive and throws IllegalArgumentException for any name without an exact match.' },
+      { q: 'Which enum methods are compiler-generated rather than inherited from Enum?', opts: ['name() and ordinal()', 'values() and valueOf(String)', 'toString() and equals()', 'compareTo()'], ans: 1, why: 'values() and the one-argument valueOf(String) are generated per enum. name(), ordinal() and compareTo() come from java.lang.Enum.' },
+      { q: 'Why does values() return a clone of $VALUES?', opts: ['For speed', 'So callers cannot modify the master array', 'To sort the constants', 'It does not; it returns the original'], ans: 1, why: 'Arrays are mutable. Returning a copy means nobody can overwrite the enum\'s internal list of constants.' },
+      { q: 'An enum declares public abstract void move();. What must happen?', opts: ['Nothing', 'Every constant must provide a move() body', 'The enum must be marked abstract', 'Only one constant implements it'], ans: 1, why: 'Each constant becomes an anonymous subclass and must implement the abstract method, or the enum will not compile.' },
+      { q: 'Best JPA mapping for an enum column?', opts: ['@Enumerated(EnumType.ORDINAL)', '@Enumerated(EnumType.STRING)', 'Store it as an int manually', '@Lob'], ans: 1, why: 'STRING stores the name, which survives reordering. ORDINAL breaks silently if constants move.' },
+      { q: 'Can an enum implement an interface?', opts: ['Yes', 'No', 'Only functional interfaces', 'Only if it has no constants'], ans: 0, why: 'Enums cannot extend a class (they already extend Enum), but they can implement any number of interfaces.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((q, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${q.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        q.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === q.ans ? 'right' : 'wrong');
+            if (oi !== q.ans) opts.children[q.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = q.why; opts.after(w);
+            answered++; if (oi === q.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>

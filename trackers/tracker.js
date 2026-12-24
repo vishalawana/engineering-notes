@@ -73,7 +73,7 @@
         episode(20, 'Java I/O Deep Dive | InputStreams, System.in, Scanner vs BufferedReader', 'Re-watch', '1:11:13', '45k', 'DONE', '', '', 'notes/java-oop/episode-20-java-io.html'),
         episode(21, 'Immutable Classes in Java | How to Create Immutable Objects', 'Re-watch', '35:04', '22k', 'DONE', '', '', 'notes/java-oop/episode-21-immutable-classes.html'),
         episode(22, 'Most Important Class in Java | Object Class (equals, hashCode, toString)', 'Watched', '1:07:31', '34k', 'DONE', '', '', 'notes/java-oop/episode-22-object-class.html'),
-        episode(23, 'Java Enums | Why Not Use int/String for Constants?', 'Watched', '1:12:09', '23k', 'DONE'),
+        episode(23, 'Java Enums | Why Not Use int/String for Constants?', 'Watched', '1:12:09', '23k', 'DONE', '', '', 'notes/java-oop/episode-23-enums.html'),
         episode(24, 'Java Interfaces Deep Dive | Default Methods, Functional, Marker Interfaces', 'Watched', '59:55', '33k', 'DONE'),
       ]
     },
