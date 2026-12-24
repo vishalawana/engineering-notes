@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 24 notes on Java interfaces: contracts, diamond problem, default/static/private methods, interface vs abstract class, functional and marker interfaces.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E24%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Interfaces Deep Dive · Chapter 24</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);color:var(--ink);font-size:14px}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Object-Oriented Java · Chapter 24</p>
+      <h1><em>Interfaces</em><br>Deep Dive</h1>
+      <p class="lead">Abstraction has two tools: abstract classes and interfaces. This chapter goes deep on interfaces, the <b>contract</b> that says <b>what</b> an object can do and never <b>how</b>.</p>
+      <div class="pills"><span class="pill v">contract</span><span class="pill o">diamond problem</span><span class="pill">default / static / private</span><span class="pill m">functional interface</span><span class="pill">marker interface</span></div>
+      <div class="callout" style="margin-top:22px"><p>Builds on <a href="episode-17-abstraction-polymorphism.html">Chapter 17 (Abstraction &amp; Polymorphism)</a>, which introduced interfaces and abstract classes.</p></div>
+    </section>
+
+    <section id="contract" data-label="Contract">
+      <h2>1. Interface = Contract, Class = Blueprint</h2>
+      <div class="code"><button class="copy" type="button" data-copy="c-code">Copy</button><pre><code id="c-code" class="language-java">interface Car {
+    void drive();          // WHAT: implicitly public abstract, no body
+}
+
+class Tesla implements Car {
+    @Override
+    public void drive() {  // HOW: must be public
+        System.out.println("Silent electric drive");
+    }
+}
+
+Car c = new Tesla();       // program to the interface
+c.drive();</code></pre></div>
+      <div class="rule">
+        <div><b>Class</b><span>A blueprint of an <b>object</b>: state plus full methods.</span></div>
+        <div class="hot"><b>Interface</b><span>A blueprint of <b>behaviour</b>: a contract that implementing classes must fulfil.</span></div>
+      </div>
+      <div class="callout warn"><p><b>Common compile error:</b> interface methods are implicitly <code>public</code>. Implementing one without <code>public</code> (e.g. <code>void drive() {}</code>) narrows its access and won't compile.</p></div>
+    </section>
+
+    <section id="diamond" data-label="Diamond problem">
+      <h2>2. The Diamond Problem: Why Interfaces Are Safe</h2>
+      <p class="section-lead">With classes, multiple inheritance is ambiguous. If B and C both define <code>fun()</code> and D inherits from both, which body runs? That's why Java forbids it for classes.</p>
+      <div class="diagram">         A   fun(){...}
+        / \
+       B   C   fun(){...}    ← classes: AMBIGUOUS, so it's illegal
+        \ /
+         D</div>
+      <p style="margin-top:16px">With abstract interface methods there are <b>no bodies to clash</b>: A, B and C only declare <code>fun()</code>, and D supplies the single body.</p>
+      <div class="code"><button class="copy" type="button" data-copy="d1-code">Copy</button><pre><code id="d1-code" class="language-java">interface A { void fun(); }
+interface B extends A { }
+interface C extends A { }
+
+class D implements B, C {          // ✓ OK
+    @Override public void fun() { System.out.println("D's fun"); }
+}</code></pre></div>
+
+      <h3 style="margin-top:28px">But default methods bring the diamond back</h3>
+      <p>Since Java 8, interfaces <i>can</i> have bodies. If two interfaces both provide a <code>default</code> with the same signature, the class <b>must</b> override it and choose explicitly:</p>
+      <div class="code"><button class="copy" type="button" data-copy="d2-code">Copy</button><pre><code id="d2-code" class="language-java">interface B { default void fun() { System.out.println("B"); } }
+interface C { default void fun() { System.out.println("C"); } }
+
+class D implements B, C {
+    @Override
+    public void fun() {
+        B.super.fun();              // pick B's version explicitly…
+        C.super.fun();              // …or C's, or both, or neither
+    }
+}
+// Without this override: compile error ("inherits unrelated defaults")</code></pre></div>
+      <table>
+        <thead><tr><th>Conflict resolution rule</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>1. Class wins</td><td>A method from a superclass beats any interface default.</td></tr>
+          <tr><td>2. Most specific interface wins</td><td>If <code>C extends B</code>, C's default beats B's.</td></tr>
+          <tr><td>3. Otherwise you must override</td><td>Unrelated defaults clash, so call <code>X.super.fun()</code> yourself.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="java89" data-label="Java 8/9 additions">
+      <h2>3. Java 8 / 9 Additions</h2>
+      <table>
+        <thead><tr><th>Feature</th><th>Since</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>default</code> methods</td><td>Java 8</td><td>Add a method with a body without breaking existing implementers</td></tr>
+          <tr><td><code>static</code> methods</td><td>Java 8</td><td>Utility methods called on the interface itself</td></tr>
+          <tr><td><code>private</code> methods</td><td>Java 9</td><td>Share helper code between default methods</td></tr>
+          <tr><td>Constants</td><td>Always</td><td>Every field is implicitly <code>public static final</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="j8-code">Copy</button><pre><code id="j8-code" class="language-java">interface Logger {
+    int MAX_LEN = 100;                         // public static final
+
+    void log(String msg);                      // abstract: implementers must write it
+
+    default void info(String msg)  { log(format("INFO", msg)); }   // Java 8
+    default void error(String msg) { log(format("ERROR", msg)); }
+
+    private String format(String level, String msg) {               // Java 9: shared helper
+        return "[" + level + "] " + msg;
+    }
+
+    static Logger console() {                  // Java 8: factory on the interface
+        return msg -> System.out.println(msg);
+    }
+}
+
+Logger.console().info("Started");   // [INFO] Started</code></pre></div>
+      <div class="callout mint"><p><b>Why defaults exist:</b> Java 8 needed to add <code>forEach</code>, <code>stream</code> and similar methods to <code>Collection</code> without breaking every class that already implemented it. Note that <b>static interface methods are not inherited</b>: call <code>Logger.console()</code>, not <code>myLogger.console()</code>.</p></div>
+    </section>
+
+    <section id="vs" data-label="vs Abstract class">
+      <h2>4. Interface vs Abstract Class</h2>
+      <table>
+        <thead><tr><th></th><th>Interface</th><th>Abstract class</th></tr></thead>
+        <tbody>
+          <tr><td>Fields</td><td>Only <code>public static final</code> constants</td><td>Instance fields allowed</td></tr>
+          <tr><td>Constructor</td><td>✗</td><td>✓ (called via <code>super()</code>)</td></tr>
+          <tr><td>Multiple inheritance</td><td>✓ <code>implements A, B, C</code></td><td>✗ <code>extends</code> one class</td></tr>
+          <tr><td>Method access</td><td><code>public</code> / <code>private</code></td><td>Any: <code>public</code>, <code>protected</code>, default, <code>private</code></td></tr>
+          <tr><td>Relationship</td><td><b>Can-do</b> (roles, capabilities)</td><td><b>Is-a</b> (a family)</td></tr>
+          <tr><td>Examples</td><td><code>Runnable</code>, <code>Comparable</code>, <code>Payable</code></td><td><code>Animal</code> → <code>Dog</code>, <code>Duck</code></td></tr>
+        </tbody>
+      </table>
+      <div class="rule">
+        <div class="hot"><b>Interface = can-do</b><span>A Bird <i>can</i> fly, and so can an Aeroplane. They're unrelated but share a role.</span></div>
+        <div class="mint-bg"><b>Abstract class = is-a</b><span>A Dog <i>is an</i> Animal, and shares real state and code with its family.</span></div>
+      </div>
+    </section>
+
+    <section id="functional" data-label="Functional interfaces">
+      <h2>5. Functional Interfaces</h2>
+      <p class="section-lead">An interface with <b>exactly one abstract method</b> (a SAM, single abstract method). It's the foundation of functional programming in Java, and it can be written as a lambda.</p>
+      <div class="code"><button class="copy" type="button" data-copy="f-code">Copy</button><pre><code id="f-code" class="language-java">@FunctionalInterface
+interface Calculator {
+    int apply(int a, int b);                 // exactly ONE abstract method
+
+    default Calculator twice() {             // defaults don't count
+        return (a, b) -> apply(apply(a, b), b);
+    }
+    static Calculator add() { return (a, b) -> a + b; }   // statics don't count
+}
+
+Calculator mul = (a, b) -> a * b;           // lambda implements apply()
+mul.apply(3, 4);                            // 12</code></pre></div>
+      <table>
+        <thead><tr><th>Built-in (java.util.function)</th><th>Abstract method</th><th>Lambda example</th></tr></thead>
+        <tbody>
+          <tr><td><code>Runnable</code></td><td><code>void run()</code></td><td><code>() -&gt; System.out.println("hi")</code></td></tr>
+          <tr><td><code>Predicate&lt;T&gt;</code></td><td><code>boolean test(T)</code></td><td><code>n -&gt; n % 2 == 0</code></td></tr>
+          <tr><td><code>Function&lt;T,R&gt;</code></td><td><code>R apply(T)</code></td><td><code>s -&gt; s.length()</code></td></tr>
+          <tr><td><code>Consumer&lt;T&gt;</code></td><td><code>void accept(T)</code></td><td><code>x -&gt; System.out.println(x)</code></td></tr>
+          <tr><td><code>Supplier&lt;T&gt;</code></td><td><code>T get()</code></td><td><code>() -&gt; new ArrayList&lt;&gt;()</code></td></tr>
+          <tr><td><code>Comparator&lt;T&gt;</code></td><td><code>int compare(T, T)</code></td><td><code>(a, b) -&gt; a.age - b.age</code></td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><p><code>@FunctionalInterface</code> is optional, but the compiler then <b>rejects</b> a second abstract method. Methods inherited from <code>Object</code> (like <code>equals</code>) don't count, which is why <code>Comparator</code> still qualifies even though it declares <code>equals</code>.</p></div>
+    </section>
+
+    <section id="marker" data-label="Marker interfaces">
+      <h2>6. Marker Interfaces</h2>
+      <p class="section-lead">An <b>empty</b> interface with no methods at all. It tags a class so the JVM or a library treats it specially.</p>
+      <div class="code"><button class="copy" type="button" data-copy="m-code">Copy</button><pre><code id="m-code" class="language-java">public interface Cloneable    { }   // safe to clone()
+public interface Serializable { }   // can be turned into bytes
+public interface RandomAccess { }   // a List with fast index access (ArrayList)
+
+// How a marker is checked (simplified Object.clone()):
+if (!(this instanceof Cloneable)) {
+    throw new CloneNotSupportedException();
+}</code></pre></div>
+      <div class="callout mint"><p><b>The "permission slip":</b> the empty interface carries no behaviour, only a yes/no that code checks with <code>instanceof</code>. Modern code often uses <b>annotations</b> (<code>@Entity</code>, <code>@Service</code>) for the same tagging job.</p></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Diamond resolver: <code>class D implements B, C</code></h3>
+        <p class="section-lead" style="margin-top:6px">Choose what B and C declare for <code>fun()</code>, and whether D overrides it. See whether it compiles and what <code>new D().fun()</code> prints.</p>
+        <div class="demo-label">Interface B has</div>
+        <div class="demo-controls" data-group="b">
+          <button type="button" data-v="abstract">abstract fun()</button>
+          <button type="button" data-v="default">default fun() { "B" }</button>
+        </div>
+        <div class="demo-label">Interface C has</div>
+        <div class="demo-controls" data-group="c">
+          <button type="button" data-v="abstract">abstract fun()</button>
+          <button type="button" data-v="default">default fun() { "C" }</button>
+        </div>
+        <div class="demo-label">Class D</div>
+        <div class="demo-controls" data-group="d">
+          <button type="button" data-v="none">doesn't override</button>
+          <button type="button" data-v="own">overrides with its own body</button>
+          <button type="button" data-v="superB">overrides: B.super.fun()</button>
+        </div>
+        <div class="demo-output" id="dia-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Is it a functional interface?</h3>
+        <p class="section-lead" style="margin-top:6px">Pick an interface and see whether it can be used as a lambda target.</p>
+        <div class="demo-controls" id="sam-controls"></div>
+        <div class="demo-output" id="sam-out" aria-live="polite">Pick an interface.</div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>7. Where It Matters: DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Program to an interface</h3><p>Repository and Service interfaces get implementations injected at runtime. Spring Data even writes the implementation for you.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">public interface UserRepository
+        extends JpaRepository&lt;User, Long&gt; {
+    List&lt;User&gt; findByEmail(String email);
+}   // no class needed: Spring generates it
+
+@Service
+class UserService {
+    private final UserRepository repo;
+    UserService(UserRepository repo) {
+        this.repo = repo;
+    }
+}</code></pre></div>
+        </div>
+        <div class="card"><span class="tag v">DSA</span><h3>Comparator one-liners</h3><p><code>Comparable</code>/<code>Comparator</code> drive custom sorting, and lambdas make comparators one line.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">// sort intervals by start time
+Arrays.sort(intervals, (a, b) -> a[0] - b[0]);
+
+// min-heap by distance, then by name
+PriorityQueue&lt;Node&gt; pq = new PriorityQueue&lt;&gt;(
+    Comparator.comparingInt(Node::dist)
+              .thenComparing(Node::name));</code></pre></div>
+        </div>
+      </div>
+      <div class="callout warn"><p><b>Overflow trap:</b> <code>(a, b) -&gt; a - b</code> can overflow with large or negative values. Prefer <code>Integer.compare(a, b)</code> or <code>Comparator.comparingInt(...)</code>.</p></div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>8. Quick Revision</h2>
+      <div class="rule">
+        <div><b>Contract</b><span>An interface says WHAT; the class supplies HOW via <code>implements</code>, with <code>public</code> methods.</span></div>
+        <div><b>Diamond</b><span>Safe with abstract methods. Clashing defaults must be overridden using <code>X.super.fun()</code>.</span></div>
+        <div><b>Java 8/9</b><span><code>default</code>, <code>static</code>, <code>private</code> methods. Fields are <code>public static final</code>.</span></div>
+        <div class="hot"><b>Can-do vs is-a</b><span>Interface = role. Abstract class = family with shared state.</span></div>
+        <div class="mint-bg"><b>Functional</b><span>Exactly one abstract method, so it can be a lambda.</span></div>
+        <div><b>Marker</b><span>Empty tag checked with <code>instanceof</code>: <code>Cloneable</code>, <code>Serializable</code>.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of interfaces.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 24: Interfaces Deep Dive. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // DIAMOND RESOLVER
+    const state = { b: 'abstract', c: 'abstract', d: 'own' };
+    const diaOut = document.getElementById('dia-out');
+    function decl(name, v) { return v === 'default' ? `interface ${name} { default void fun() { print("${name}"); } }` : `interface ${name} { void fun(); }`; }
+    function resolve() {
+      const { b, c, d } = state;
+      const dCode = d === 'none' ? 'class D implements B, C { }'
+        : d === 'own' ? 'class D implements B, C {\n    public void fun() { print("D"); }\n}'
+        : 'class D implements B, C {\n    public void fun() { B.super.fun(); }\n}';
+      let ok, result;
+      if (d === 'superB' && b !== 'default') { ok = false; result = '✗ Compile error: B.fun() is abstract, so there is no B.super.fun() body to call.'; }
+      else if (d !== 'none') { ok = true; result = `✓ Compiles. new D().fun() prints "${d === 'own' ? 'D' : 'B'}". D's override always wins.`; }
+      else if (b === 'abstract' && c === 'abstract') { ok = false; result = '✗ Compile error: D is not abstract and does not implement fun(). Nobody supplied a body.'; }
+      else if (b === 'default' && c === 'default') { ok = false; result = '✗ Compile error: D inherits unrelated defaults for fun() from B and C.\n  Fix: override fun() and pick one with B.super.fun() or C.super.fun().'; }
+      else {
+        ok = false;
+        const dflt = b === 'default' ? 'B' : 'C', abs = b === 'default' ? 'C' : 'B';
+        result = `✗ Compile error: ${abs} re-declares fun() as abstract, which conflicts with ${dflt}'s default.\n  B and C are unrelated, so neither wins. D must override fun().`;
+      }
+      diaOut.className = 'demo-output ' + (ok ? 'good' : 'bad');
+      diaOut.textContent = `${decl('B', b)}\n${decl('C', c)}\n${dCode}\n\n${result}`;
+    }
+    document.querySelectorAll('[data-group]').forEach(group => {
+      const key = group.dataset.group;
+      group.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+        group.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+        state[key] = btn.dataset.v; resolve();
+      }));
+      group.querySelector(`[data-v="${state[key]}"]`).classList.add('active');
+    });
+    resolve();
+
+    // FUNCTIONAL INTERFACE CHECKER
+    const SAM = [
+      { name: 'Runnable', yes: true, why: 'One abstract method: void run().', lambda: 'Runnable r = () -> System.out.println("hi");' },
+      { name: 'Comparator<T>', yes: true, why: 'One abstract method: int compare(T, T). It also declares equals(Object), but methods from Object do not count. Its many default/static methods do not count either.', lambda: 'Comparator<String> c = (a, b) -> a.length() - b.length();' },
+      { name: 'Comparable<T>', yes: true, why: 'One abstract method: int compareTo(T). It is technically a SAM (not annotated @FunctionalInterface), but in practice classes implement it rather than using lambdas.', lambda: 'Comparable<Integer> c = other -> 0;   // legal but unusual' },
+      { name: 'Predicate<T>', yes: true, why: 'One abstract method: boolean test(T). and(), or() and negate() are defaults.', lambda: 'Predicate<Integer> even = n -> n % 2 == 0;' },
+      { name: 'Cloneable', yes: false, why: 'Zero abstract methods: it is a marker interface. A lambda needs exactly one method to implement.' },
+      { name: 'Iterator<T>', yes: false, why: 'Two abstract methods: hasNext() and next(). (remove() is a default.) Too many for a lambda.' },
+      { name: 'List<T>', yes: false, why: 'Dozens of abstract methods (size, get, add, …). Definitely not a lambda target.' },
+    ];
+    const samC = document.getElementById('sam-controls'), samOut = document.getElementById('sam-out');
+    SAM.forEach(s => {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = s.name;
+      btn.addEventListener('click', () => {
+        samC.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+        samOut.className = 'demo-output ' + (s.yes ? 'good' : 'bad');
+        samOut.textContent = `${s.name}: ${s.yes ? '✓ Functional interface' : '✗ Not functional'}\n\n${s.why}` + (s.lambda ? `\n\n${s.lambda}` : '');
+      });
+      samC.appendChild(btn);
+    });
+
+    // FLASHCARDS
+    const cards = [
+      ['What is an interface?', 'A contract: it declares WHAT an object can do. Implementing classes supply the HOW.'],
+      ['What modifiers do interface methods have by default?', 'Abstract methods are implicitly public abstract. Fields are implicitly public static final.'],
+      ['Why must an implementing method be public?', 'Interface methods are public, and an override cannot reduce visibility. Leaving out public is a compile error.'],
+      ['Why is multiple inheritance safe with abstract interface methods?', 'There are no bodies to clash. The implementing class provides the single body.'],
+      ['Two interfaces have the same default method. What happens?', 'Compile error unless the class overrides it. Inside, call B.super.fun() or C.super.fun() to pick one.'],
+      ['Default-method conflict rules?', '1) A superclass method wins. 2) The more specific sub-interface wins. 3) Otherwise the class must override.'],
+      ['Why were default methods added in Java 8?', 'To add methods such as forEach and stream to existing interfaces like Collection without breaking every implementer.'],
+      ['What are private interface methods for (Java 9)?', 'Sharing helper code between default methods without exposing it.'],
+      ['Are static interface methods inherited?', 'No. Call them on the interface: Logger.console(), not via an instance or implementing class.'],
+      ['Interface vs abstract class in one line?', 'Interface = can-do role, no state, many allowed. Abstract class = is-a family, has state and constructors, only one.'],
+      ['What is a functional interface?', 'An interface with exactly one abstract method (SAM). It can be implemented with a lambda. Defaults, statics and Object methods do not count.'],
+      ['What is a marker interface?', 'An empty interface (Cloneable, Serializable, RandomAccess) that tags a class. Code checks it with instanceof.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'A field declared in an interface is implicitly…', opts: ['private', 'protected', 'public static final', 'an instance variable'], ans: 2, why: 'Interfaces cannot hold instance state. Every field is a public static final constant.' },
+      { q: 'class Tesla implements Car { void drive() {} } where Car declares void drive();', opts: ['Compiles fine', 'Compile error: drive() must be public', 'Runtime error', 'drive() becomes default'], ans: 1, why: 'Interface methods are public. Implementing without public reduces visibility, which is not allowed.' },
+      { q: 'Why can a class implement many interfaces but extend only one class?', opts: ['Interfaces are faster', 'Abstract interface methods have no bodies to clash', 'Interfaces use less memory', 'It is just convention'], ans: 1, why: 'The diamond problem comes from conflicting bodies. Abstract methods have none, so the class provides the single body.' },
+      { q: 'B and C both have default void fun(). class D implements B, C { }', opts: ['Uses B\'s', 'Uses C\'s', 'Compile error: D must override fun()', 'Runtime error'], ans: 2, why: 'Unrelated defaults conflict. D must override and can call B.super.fun() or C.super.fun().' },
+      { q: 'Which was added to interfaces in Java 9?', opts: ['default methods', 'static methods', 'private methods', 'constructors'], ans: 2, why: 'Java 8 added default and static methods; Java 9 added private methods to share code between defaults.' },
+      { q: 'How do you call a static method run() declared in interface Util?', opts: ['new Util().run()', 'Util.run()', 'implementingObj.run()', 'super.run()'], ans: 1, why: 'Static interface methods are not inherited. Call them through the interface name.' },
+      { q: 'Which is NOT allowed in an interface?', opts: ['default methods', 'static methods', 'constructors', 'private methods'], ans: 2, why: 'Interfaces have no instance state to initialise, so they have no constructors.' },
+      { q: 'Which is a functional interface?', opts: ['Iterator', 'Cloneable', 'Runnable', 'List'], ans: 2, why: 'Runnable has exactly one abstract method, run(). Iterator has two, Cloneable has none, List has many.' },
+      { q: 'What does @FunctionalInterface do?', opts: ['Makes the interface faster', 'Makes the compiler reject a second abstract method', 'Is required for lambdas', 'Adds a default method'], ans: 1, why: 'It is optional, but it asks the compiler to enforce the single-abstract-method rule.' },
+      { q: 'What is Serializable?', opts: ['A functional interface', 'A marker interface', 'An abstract class', 'An annotation'], ans: 1, why: 'Serializable has no methods. It marks a class as allowed to be converted to bytes.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((q, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${q.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        q.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === q.ans ? 'right' : 'wrong');
+            if (oi !== q.ans) opts.children[q.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = q.why; opts.after(w);
+            answered++; if (oi === q.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
