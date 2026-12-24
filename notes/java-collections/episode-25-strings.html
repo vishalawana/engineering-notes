@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 25 notes on Java Strings: String Pool, literal vs new, compile-time constants, immutability, intern, compact strings (Latin1 vs UTF-16), hash caching.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E25%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Strings: Pool &amp; Internals · Chapter 25</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);color:var(--ink);font-size:14px}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}.demo-input{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.demo-input input{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:220px;font-size:16px}
+    .mem{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.mem-box{padding:12px;border-radius:10px;border:1px dashed var(--line);background:var(--bg);min-height:90px}.mem-box h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.obj{display:inline-block;margin:3px 4px 3px 0;padding:5px 9px;border-radius:7px;font:700 13px/1.3 ui-monospace,monospace;background:var(--violet-soft);color:var(--violet)}.obj.heap{background:var(--orange-soft);color:var(--orange)}.obj small{display:block;font-weight:500;opacity:.8}
+    .bytes{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.byte-cell{min-width:44px;padding:7px 5px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center;font:700 15px/1.2 ui-monospace,monospace}.byte-cell small{display:block;margin-top:4px;color:var(--muted);font-size:11px;font-weight:600}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.mem{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Strings, Generics &amp; Collections · Chapter 25</p>
+      <h1><em>Strings</em><br>Pool &amp; Internals</h1>
+      <p class="lead">A <code>String</code> is a sequence of characters, but it's much more than a <code>char[]</code>. It's an <b>immutable</b> class with three built-in optimizations: the <b>String Pool</b>, a compact <code>byte[]</code> store, and a <b>cached hash</b>.</p>
+      <div class="pills"><span class="pill v">String Pool</span><span class="pill o">== vs equals</span><span class="pill">immutability</span><span class="pill m">compact strings</span><span class="pill">hash caching</span></div>
+    </section>
+
+    <section id="char" data-label="char vs String">
+      <h2>1. <code>char</code> vs <code>String</code></h2>
+      <div class="grid2">
+        <div class="card"><span class="tag">char</span><h3>One character</h3><p>A primitive in single quotes: <code>'A'</code>. 2 bytes, stored by value.</p></div>
+        <div class="card"><span class="tag m">String</span><h3>A sequence of characters</h3><p>An object in double quotes: <code>"Apple"</code>. Like a <code>char[]</code> with extra powers (comparison, concat, substring), the same way <code>Integer</code> wraps <code>int</code>.</p></div>
+      </div>
+    </section>
+
+    <section id="create" data-label="Literal vs new">
+      <h2>2. Creating a String: Literal vs <code>new</code></h2>
+      <div class="code"><button class="copy" type="button" data-copy="cr-code">Copy</button><pre><code id="cr-code" class="language-java">String s1 = "Hello";               // literal → String Pool
+String s2 = new String("Hello");   // new     → a separate heap object</code></pre></div>
+      <div class="callout warn"><p><b>Interview favourite:</b> <code>new String("Hello")</code> can create <b>two</b> objects: the literal <code>"Hello"</code> in the pool (if it isn't there yet) and a new heap object copied from it. That's why <code>new String("...")</code> is almost never what you want.</p></div>
+      <div class="callout"><p><b>Why immutable?</b> Once created, a String never changes. That makes it safe for passwords, URLs, file paths and hash keys, and it's what makes the String Pool possible: sharing is only safe when nobody can change the shared object.</p></div>
+    </section>
+
+    <section id="pool" data-label="String Pool">
+      <h2>3. The String Pool</h2>
+      <p class="section-lead">String literals live in a special area called the <b>String Pool</b> (part of the heap since Java 7). Identical literals share one object.</p>
+      <div class="code"><button class="copy" type="button" data-copy="pool-code">Copy</button><pre><code id="pool-code" class="language-java">String s1 = "Hello";
+String s2 = "Hello";              // s1 and s2 → the SAME pooled object
+String a  = new String("Hello");
+String b  = new String("Hello");  // TWO separate heap objects
+
+s1 == s2;        // true   (same pooled object)
+a == b;          // false  (different heap objects)
+s1 == a;         // false  (pool vs heap)
+a.equals(b);     // true   (same characters) ← use this
+a.intern() == s1;  // true   (intern() returns the pooled copy)</code></pre></div>
+      <div class="diagram">Stack           Heap
+                ┌─ String Pool ──────────┐
+s1 ──────┐      │                        │
+         ├─────→│  "Hello"               │
+s2 ──────┘      └────────────────────────┘
+a  ────────────→  "Hello"   (heap object 1)
+b  ────────────→  "Hello"   (heap object 2)</div>
+    </section>
+
+    <section id="golden" data-label="Golden rule">
+      <h2>4. The Golden Rule</h2>
+      <div class="rule">
+        <div class="hot"><b>Compile-time constants</b><span>Go to the String Pool automatically.</span></div>
+        <div><b>Runtime-built strings</b><span>Go to the ordinary heap as new objects.</span></div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy="g1-code">Copy</button><pre><code id="g1-code" class="language-java">String s1 = "Ja" + "va";   // both literals → folded at COMPILE time into "Java"
+String s2 = "Java";
+s1 == s2;                  // true: same pooled "Java"
+
+String x = "Ja";
+String y = x + "va";       // x is a variable → built at RUNTIME
+String z = "Java";
+y == z;                    // false: y is a new heap object
+
+final String fx = "Ja";    // final + literal = a compile-time constant
+String fy = fx + "va";     // folded at compile time again
+fy == z;                   // true</code></pre></div>
+      <div class="callout mint"><p><b>References and reassignment:</b> <code>String s2 = s1;</code> copies the reference, so <code>s1 == s2</code> is true. And <code>s = "World"</code> doesn't edit <code>"Hello"</code>; it points <code>s</code> at a different object.</p></div>
+    </section>
+
+    <section id="loop" data-label="Loop cost">
+      <h2>5. Immutability in Loops: the Hidden Cost</h2>
+      <p class="section-lead">Every "change" creates a new String, so concatenating in a loop is wasteful.</p>
+      <div class="code"><button class="copy" type="button" data-copy="loop-code">Copy</button><pre><code id="loop-code" class="language-java">String s = "";
+for (int i = 0; i < 5; i++) {
+    s = s + i;      // NEW String each time: "0", "01", "012", "0123", "01234"
+}
+// 6 String objects in total (counting the starting ""), and each copy
+// re-copies every character so far → O(n²) for n iterations
+
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < 5; i++) {
+    sb.append(i);   // ONE mutable buffer, grown in place
+}
+String result = sb.toString();   // "01234"</code></pre></div>
+      <div class="callout"><p>A single expression like <code>"a" + b + "c"</code> is fine: the compiler optimises it. The cost comes from repeated <code>+=</code> <b>inside a loop</b>. <code>StringBuilder</code> is covered in the next chapter.</p></div>
+    </section>
+
+    <section id="internals" data-label="Internals">
+      <h2>6. Inside a String: the Real Fields</h2>
+      <p class="section-lead">Since Java 9, <code>String</code> is backed by a <code>byte[]</code> rather than a <code>char[]</code>, plus a <code>coder</code> flag and a cached hash.</p>
+      <div class="code"><button class="copy" type="button" data-copy="int-code">Copy</button><pre><code id="int-code" class="language-java">public final class String {          // final: nobody can subclass and break immutability
+    private final byte[] value;      // the characters, as bytes
+    private final byte   coder;      // 0 = LATIN1, 1 = UTF16
+    private int hash;                // cached hashCode, computed on first call
+}</code></pre></div>
+      <div class="rule">
+        <div><b><code>final</code> class</b><span>No subclass can add mutable behaviour.</span></div>
+        <div><b><code>private final byte[]</code></b><span>The array is never exposed or replaced.</span></div>
+        <div class="mint-bg"><b>Cached <code>hash</code></b><span>Computed once, then reused. That's what makes Strings fast <code>HashMap</code> keys.</span></div>
+      </div>
+    </section>
+
+    <section id="compact" data-label="Compact strings">
+      <h2>7. Compact Strings: Latin1 vs UTF-16</h2>
+      <p class="section-lead">The old <code>char[]</code> always used 2 bytes per character. Most text is plain ASCII, so half that memory was wasted. Compact Strings (Java 9) fix this with the <code>coder</code> flag.</p>
+      <table>
+        <thead><tr><th>coder</th><th>Encoding</th><th>Bytes per char</th><th>Used when</th></tr></thead>
+        <tbody>
+          <tr><td><code>0</code></td><td>Latin1 (ISO-8859-1)</td><td>1</td><td>Every character fits in 0–255, e.g. <code>"java"</code></td></tr>
+          <tr><td><code>1</code></td><td>UTF-16</td><td>2</td><td>Any character above 255, e.g. Hindi, ₹, emoji</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="cs-code">Copy</button><pre><code id="cs-code" class="language-java">String s = "java";
+// value = [106, 97, 118, 97]   coder = 0 (LATIN1)
+// 4 bytes instead of 8: 50% saved</code></pre></div>
+      <div class="callout warn"><p>One non-Latin1 character switches the <b>whole</b> string to UTF-16. <code>"java₹"</code> takes 10 bytes, not 5.</p></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Pool or heap? Predict <code>==</code></h3>
+        <p class="section-lead" style="margin-top:6px">Pick a snippet, guess the result, then check the memory picture.</p>
+        <div class="demo-controls" id="pool-controls"></div>
+        <div class="mem">
+          <div class="mem-box"><h4>String Pool</h4><div id="mem-pool"></div></div>
+          <div class="mem-box"><h4>Heap (outside the pool)</h4><div id="mem-heap"></div></div>
+        </div>
+        <div class="demo-output" id="pool-out" aria-live="polite">Pick a snippet.</div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Compact strings: what's inside <code>value</code>?</h3>
+        <p class="section-lead" style="margin-top:6px">Type any text to see the coder Java picks and the bytes it stores. Try <code>java</code>, then add <code>₹</code> or <code>नमस्ते</code>.</p>
+        <div class="demo-input">
+          <label for="cs-in" style="font-weight:700">String s =</label>
+          <input type="text" id="cs-in" value="java" maxlength="30" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="bytes" id="cs-bytes"></div>
+        <div class="demo-output" id="cs-out" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>8. Where It Matters: DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">DSA</span><h3>Builders and keys</h3><p>Never build a string with <code>+</code> in a loop (O(n²)); use <code>StringBuilder</code>. The cached hash makes <code>String</code> an ideal <code>HashMap</code> key.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">// group anagrams: sorted string as key
+Map&lt;String, List&lt;String&gt;&gt; groups = new HashMap&lt;&gt;();
+for (String w : words) {
+    char[] c = w.toCharArray();
+    Arrays.sort(c);
+    groups.computeIfAbsent(new String(c),
+        k -> new ArrayList&lt;&gt;()).add(w);
+}</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Safe to share, compare with equals</h3><p>Immutability is why Strings are safe to share across request threads and to cache. Comparing config or request values with <code>==</code> is a classic bug.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">@Value("${app.mode}") String mode;
+
+if (mode == "prod") { }          // ✗ compares references
+if ("prod".equals(mode)) { }     // ✓ null-safe, compares text</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>9. Quick Revision</h2>
+      <div class="rule">
+        <div><b>Immutable</b><span>A <code>final</code> class whose value never changes after creation.</span></div>
+        <div><b>Pool vs heap</b><span>Literals are pooled and shared. <code>new String()</code> always makes a separate heap object.</span></div>
+        <div class="hot"><b>Golden rule</b><span>Compile-time constants are pooled; strings built at runtime are not (unless you <code>intern()</code>).</span></div>
+        <div class="hot"><b>Compare</b><span>Always <code>.equals()</code>, never <code>==</code>.</span></div>
+        <div class="mint-bg"><b>Internals</b><span><code>byte[] value</code> + <code>coder</code> (Latin1 / UTF-16) + cached <code>hash</code>.</span></div>
+        <div><b>Loops</b><span>Use <code>StringBuilder</code>, not repeated <code>+=</code>.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of Strings.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 25: Strings. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // POOL OR HEAP
+    // pool/heap: [label, value] objects; result: the == outcome
+    const SNIPPETS = [
+      { name: 'two literals', code: 'String a = "Hi";\nString b = "Hi";\na == b', pool: [['a, b', '"Hi"']], heap: [], result: true, why: 'Both literals resolve to the one pooled "Hi".' },
+      { name: 'two new String', code: 'String a = new String("Hi");\nString b = new String("Hi");\na == b', pool: [['(literal)', '"Hi"']], heap: [['a', '"Hi"'], ['b', '"Hi"']], result: false, why: 'Each new creates its own heap object. The literal "Hi" also sits in the pool, unused by a or b.' },
+      { name: 'literal vs new', code: 'String a = "Hi";\nString b = new String("Hi");\na == b', pool: [['a', '"Hi"']], heap: [['b', '"Hi"']], result: false, why: 'a points into the pool; b points to a separate heap copy.' },
+      { name: '"Ja" + "va"', code: 'String a = "Ja" + "va";\nString b = "Java";\na == b', pool: [['a, b', '"Java"']], heap: [], result: true, why: 'Both parts are literals, so the compiler folds them into "Java" before the program runs.' },
+      { name: 'variable + "va"', code: 'String x = "Ja";\nString a = x + "va";\nString b = "Java";\na == b', pool: [['x', '"Ja"'], ['b', '"Java"']], heap: [['a', '"Java"']], result: false, why: 'x is a variable, so the concatenation happens at runtime and produces a new heap object.' },
+      { name: 'final + "va"', code: 'final String x = "Ja";\nString a = x + "va";\nString b = "Java";\na == b', pool: [['x', '"Ja"'], ['a, b', '"Java"']], heap: [], result: true, why: 'A final variable holding a literal is a compile-time constant, so the expression is folded and pooled.' },
+      { name: 'intern()', code: 'String a = new String("Hi").intern();\nString b = "Hi";\na == b', pool: [['a, b', '"Hi"']], heap: [['(discarded)', '"Hi"']], result: true, why: 'intern() returns the pooled copy, so a now points into the pool. The temporary heap object becomes garbage.' },
+      { name: 'equals()', code: 'String a = new String("Hi");\nString b = "Hi";\na.equals(b)', pool: [['b', '"Hi"']], heap: [['a', '"Hi"']], result: true, why: 'equals() compares characters, not references, so it is true no matter where the objects live.' },
+    ];
+    const poolC = document.getElementById('pool-controls'), memPool = document.getElementById('mem-pool'), memHeap = document.getElementById('mem-heap'), poolOut = document.getElementById('pool-out');
+    const objs = (list, heap) => list.map(([lbl, val]) => { const o = document.createElement('span'); o.className = 'obj' + (heap ? ' heap' : ''); o.textContent = val; const s = document.createElement('small'); s.textContent = '← ' + lbl; o.appendChild(s); return o; });
+    SNIPPETS.forEach(sn => {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = sn.name;
+      btn.addEventListener('click', () => {
+        poolC.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+        memPool.replaceChildren(...objs(sn.pool, false));
+        memHeap.replaceChildren(...objs(sn.heap, true));
+        poolOut.className = 'demo-output ' + (sn.result ? 'good' : 'bad');
+        poolOut.textContent = `${sn.code}  →  ${sn.result}\n\n${sn.why}`;
+      });
+      poolC.appendChild(btn);
+    });
+
+    // COMPACT STRINGS
+    const csIn = document.getElementById('cs-in'), csBytes = document.getElementById('cs-bytes'), csOut = document.getElementById('cs-out');
+    function renderCompact() {
+      const s = csIn.value;
+      const units = [...Array(s.length)].map((_, i) => s.charCodeAt(i));   // UTF-16 code units, like Java chars
+      const latin1 = units.every(u => u <= 255);
+      const cells = [];
+      if (latin1) units.forEach(u => cells.push([String.fromCharCode(u), u]));
+      else units.forEach(u => { const ch = String.fromCharCode(u); cells.push([ch, u >> 8], ['', u & 255]); });   // big-endian UTF-16 for display
+      csBytes.replaceChildren(...cells.map(([ch, b]) => { const d = document.createElement('div'); d.className = 'byte-cell'; d.textContent = ch === ' ' ? '␣' : (ch || '·'); const sm = document.createElement('small'); sm.textContent = b; d.appendChild(sm); return d; }));
+      const bytes = latin1 ? units.length : units.length * 2;
+      csOut.className = 'demo-output ' + (latin1 ? 'good' : '');
+      csOut.textContent = `s.length() = ${units.length}\ncoder = ${latin1 ? '0 (LATIN1): every char is ≤ 255' : '1 (UTF16): at least one char is > 255'}\nvalue.length = ${bytes} bytes\n` +
+        `Old char[] (pre-Java 9) = ${units.length * 2} bytes` + (latin1 && units.length ? `  →  ${units.length} bytes saved (50%)` : '');
+    }
+    csIn.addEventListener('input', renderCompact); renderCompact();
+
+    // FLASHCARDS
+    const cards = [
+      ['char vs String?', 'char is a primitive single character in single quotes. String is an immutable object holding a sequence of characters.'],
+      ['Where do string literals live?', 'In the String Pool, a special area inside the heap (since Java 7). Identical literals share one object.'],
+      ['How many objects can new String("Hi") create?', 'Up to two: the literal "Hi" in the pool (if not already there) and a new heap object.'],
+      ['What is the golden rule of the String Pool?', 'Compile-time constants are pooled automatically. Strings built at runtime go to the normal heap.'],
+      ['"Ja" + "va" == "Java"?', 'true. Both parts are literals, so the compiler folds them into one pooled "Java".'],
+      ['x + "va" == "Java" where x = "Ja"?', 'false. x is a variable, so the result is built at runtime as a new heap object. (true if x is final.)'],
+      ['What does intern() do?', 'Returns the pooled copy of the string, adding it to the pool first if needed. Afterwards == with the literal is true.'],
+      ['How should you compare Strings?', 'With .equals() (or "literal".equals(var) for null safety). == only compares references.'],
+      ['Why is String immutable?', 'Safety (passwords, keys, URLs), thread safety, safe sharing in the pool, and a hash that can be cached.'],
+      ['Why is s += x in a loop slow?', 'Each += creates a new String and copies all previous characters, so the total is O(n²). Use StringBuilder.'],
+      ['What fields back a String since Java 9?', 'private final byte[] value, a byte coder (0 = LATIN1, 1 = UTF16), and a cached int hash.'],
+      ['What are compact strings?', 'If every char fits in 0–255, Java stores 1 byte per char (LATIN1) instead of 2 (UTF-16), roughly halving memory for ASCII text.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'String a = "Hi"; String b = "Hi"; a == b?', opts: ['true', 'false', 'Compile error', 'Depends on the JVM'], ans: 0, why: 'Both literals resolve to the same pooled object.' },
+      { q: 'String a = new String("Hi"); String b = new String("Hi"); a == b?', opts: ['true', 'false'], ans: 1, why: 'Each new creates a separate heap object, so the references differ.' },
+      { q: 'String s1 = "Ja" + "va"; String s2 = "Java"; s1 == s2?', opts: ['true', 'false'], ans: 0, why: 'Both operands are literals, so the compiler folds them into "Java" and it is pooled.' },
+      { q: 'String x = "Ja"; String s1 = x + "va"; s1 == "Java"?', opts: ['true', 'false'], ans: 1, why: 'x is a non-final variable, so the concatenation happens at runtime and creates a new heap object.' },
+      { q: 'How many objects can new String("Java") create?', opts: ['Exactly 1', 'Up to 2', 'Exactly 3', '0'], ans: 1, why: 'The literal goes into the pool if it is not there already, plus one new heap object.' },
+      { q: 'What does "Java".intern() return?', opts: ['A new copy', 'The pooled instance of "Java"', 'Its hash code', 'null'], ans: 1, why: 'intern() returns the canonical pooled copy, adding it to the pool if needed.' },
+      { q: 'What does String store internally since Java 9?', opts: ['char[] value', 'byte[] value plus a coder flag', 'int[] codepoints', 'A StringBuilder'], ans: 1, why: 'Compact strings use a byte[] with a coder: LATIN1 (1 byte/char) or UTF16 (2 bytes/char).' },
+      { q: 'How many bytes does "java" use in value?', opts: ['4', '8', '2', '16'], ans: 0, why: 'All characters fit in Latin1, so each takes 1 byte: [106, 97, 118, 97].' },
+      { q: 'Why is String a fast HashMap key?', opts: ['It is short', 'Its hash code is computed once and cached', 'It is stored on the stack', 'It is final'], ans: 1, why: 'String caches its hash in a field after the first hashCode() call. Immutability makes this safe.' },
+      { q: 'Best way to build a long string in a loop?', opts: ['s += x', 's = s.concat(x)', 'StringBuilder.append', 'new String(s + x)'], ans: 2, why: 'StringBuilder mutates one buffer. The others create a new String every iteration (O(n²) total).' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((q, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${q.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        q.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === q.ans ? 'right' : 'wrong');
+            if (oi !== q.ans) opts.children[q.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = q.why; opts.after(w);
+            answered++; if (oi === q.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
