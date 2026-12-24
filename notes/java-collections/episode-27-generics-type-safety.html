@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 27 notes on Java generics part 1: typed language, upcasting, downcasting, ClassCastException, compile-time vs runtime errors, Object as a universal type, Box<T>.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E27%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Generics I: Type Safety &amp; Casting · Chapter 27</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-controls button:disabled{opacity:.4;cursor:not-allowed}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Strings, Generics &amp; Collections · Chapter 27</p>
+      <h1><em>Generics</em> I<br>Type Safety &amp; Casting</h1>
+      <p class="lead">Java is a <b>typed</b> language: every type comes with rules the compiler enforces. This chapter works through casting and the limits of using <code>Object</code> as a "hold anything" type. That's exactly the problem generics solve.</p>
+      <div class="pills"><span class="pill v">typed language</span><span class="pill m">upcasting</span><span class="pill o">downcasting</span><span class="pill">ClassCastException</span><span class="pill v">Box&lt;T&gt;</span></div>
+    </section>
+
+    <section id="typed" data-label="Typed language">
+      <h2>1. Java Is a Typed Language</h2>
+      <p class="section-lead">Every value has a type, and each type comes with its own rules: <code>Integer</code> supports arithmetic, <code>String</code> has string methods, <code>Student</code> has student methods.</p>
+      <div class="code"><button class="copy" type="button" data-copy="typed-code">Copy</button><pre><code id="typed-code" class="language-java">int x = 10;
+String s = "Hello";
+
+int y = s;             // ✗ compile error: incompatible types: String cannot be converted to int
+int z = "Hello" + 5;   // ✗ compile error: "Hello" + 5 is the String "Hello5", not an int
+s.length();            // ✓ String rule
+x.length();            // ✗ compile error: int has no methods</code></pre></div>
+      <div class="callout"><p>The compiler rejects nonsense <b>before the program ever runs</b>. Generics are about keeping that protection even when a class has to work with many different types.</p></div>
+    </section>
+
+    <section id="upcast" data-label="Upcasting">
+      <h2>2. Upcasting: Specific to General</h2>
+      <p class="section-lead">Assigning a child object to a parent reference. It's <b>implicit</b> and <b>always safe</b>, because a Dog <i>is an</i> Animal.</p>
+      <div class="code"><button class="copy" type="button" data-copy="up-code">Copy</button><pre><code id="up-code" class="language-java">class Animal { void eat() { } }
+class Dog extends Animal { void bark() { } }
+
+Dog d = new Dog();
+Animal a = d;          // UPCAST: implicit, safe
+a.eat();               // ✓ Animal method
+a.bark();              // ✗ compile error: the reference type Animal has no bark()
+
+Object obj = "Hello";  // also an upcast: String → Object
+long l = 42;           // primitive "widening": int → long, automatic</code></pre></div>
+      <div class="diagram">            Object              ↑ upcast: implicit, always safe
+           /      \
+       Animal    String
+          |
+         Dog                ↓ downcast: explicit (Type), can fail at runtime</div>
+      <div class="callout mint"><p><b>Upcasting narrows the view, not the object.</b> The object is still a <code>Dog</code> on the heap, but through an <code>Animal</code> reference you can only call <code>Animal</code> methods. Overridden methods still run the <code>Dog</code> version (polymorphism, Chapter 17).</p></div>
+    </section>
+
+    <section id="downcast" data-label="Downcasting">
+      <h2>3. Downcasting: General to Specific</h2>
+      <p class="section-lead">Going the other way (parent → child) is <b>explicit</b> and <b>risky</b>. You must write the cast, and it can fail at runtime.</p>
+      <div class="code"><button class="copy" type="button" data-copy="down-code">Copy</button><pre><code id="down-code" class="language-java">Object obj = "Hello";
+String s1 = obj;            // ✗ compile error: needs a cast
+String s2 = (String) obj;   // ✓ explicit downcast: obj really is a String
+
+Object o2 = 10;             // autoboxed to Integer
+String bad = (String) o2;   // compiles… but ClassCastException at RUNTIME
+
+long big = 3_000_000_000L;
+int i = (int) big;          // primitive "narrowing": explicit, loses data → -1294967296</code></pre></div>
+
+      <h3 style="margin-top:26px">Downcast safely with <code>instanceof</code></h3>
+      <div class="code"><button class="copy" type="button" data-copy="inst-code">Copy</button><pre><code id="inst-code" class="language-java">Object o = getSomething();
+
+// Classic
+if (o instanceof String) {
+    String s = (String) o;
+    System.out.println(s.length());
+}
+
+// Java 16+ pattern matching: test and cast in one step
+if (o instanceof String s) {
+    System.out.println(s.length());
+}</code></pre></div>
+    </section>
+
+    <section id="errors" data-label="Compile vs runtime">
+      <h2>4. Compile-time vs Runtime Errors</h2>
+      <p class="section-lead">The earlier a bug is caught, the cheaper it is to fix. A typed language catches most of them at compile time.</p>
+      <table>
+        <thead><tr><th></th><th>Compile-time</th><th>Runtime</th></tr></thead>
+        <tbody>
+          <tr><td>Example</td><td><code>int x = "Hello";</code></td><td><code>(String) anInteger</code></td></tr>
+          <tr><td>When caught</td><td>Before the program runs</td><td>While it's running</td></tr>
+          <tr><td>Who sees it</td><td>You, in the IDE</td><td>Your users, as a crash</td></tr>
+          <tr><td>Impact</td><td>Safe and easy to fix</td><td>Production incident (<code>ClassCastException</code>)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="object" data-label="The Object problem">
+      <h2>5. The Problem with <code>Object</code> as a Universal Type</h2>
+      <p class="section-lead">Before generics (Java 5), "hold anything" meant using <code>Object</code>. It works, but it's dangerous.</p>
+      <div class="code"><button class="copy" type="button" data-copy="obj-code">Copy</button><pre><code id="obj-code" class="language-java">class ObjectBox {
+    private Object value;
+    void set(Object v) { value = v; }
+    Object get()       { return value; }
+}
+
+ObjectBox box = new ObjectBox();
+box.set("Hello");
+box.set(42);                       // ✗ no warning: anything goes in
+
+String s = (String) box.get();     // cast needed on every read
+                                   // 💥 ClassCastException at runtime: it holds an Integer
+
+// The same problem with pre-Java-5 raw collections:
+List names = new ArrayList();
+names.add("Aditya");
+names.add(42);                     // accepted
+String n = (String) names.get(1);  // 💥 ClassCastException</code></pre></div>
+      <div class="rule">
+        <div><b>Type info is lost</b><span>The compiler only knows "some Object".</span></div>
+        <div><b>Wrong inserts allowed</b><span>Nothing stops an Integer going into a box meant for Strings.</span></div>
+        <div><b>Casts everywhere</b><span>Every read needs <code>(String)</code>.</span></div>
+        <div class="hot"><b>Errors move to runtime</b><span>Exactly what a typed language is meant to prevent.</span></div>
+      </div>
+    </section>
+
+    <section id="generics" data-label="Generics">
+      <h2>6. Generics to the Rescue</h2>
+      <p class="section-lead">Generics let a class work with <b>any type you choose</b> while keeping full compile-time type safety. The type becomes a <b>parameter</b>, <code>T</code>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="box-code">Copy</button><pre><code id="box-code" class="language-java">class Box&lt;T&gt; {                      // T = a type parameter
+    private T value;
+    void set(T v) { value = v; }
+    T get()       { return value; }
+}
+
+Box&lt;String&gt; b1 = new Box&lt;&gt;();       // T = String; &lt;&gt; = "diamond", type inferred
+b1.set("Hello");
+b1.set(42);                          // ✗ compile error: int cannot be converted to String
+String s = b1.get();                 // ✓ no cast needed
+
+Box&lt;Integer&gt; b2 = new Box&lt;&gt;();      // T = Integer
+// Box&lt;int&gt; b3;                     // ✗ type arguments must be reference types: use Integer</code></pre></div>
+
+      <h3 style="margin-top:26px">More than one type parameter, and generic methods</h3>
+      <div class="code"><button class="copy" type="button" data-copy="pair-code">Copy</button><pre><code id="pair-code" class="language-java">class Pair&lt;K, V&gt; {
+    private final K key;
+    private final V value;
+    Pair(K key, V value) { this.key = key; this.value = value; }
+    K getKey()   { return key; }
+    V getValue() { return value; }
+}
+Pair&lt;String, Integer&gt; age = new Pair&lt;&gt;("Aditya", 28);
+
+// A generic METHOD declares its own &lt;T&gt; before the return type
+static &lt;T&gt; T firstOf(List&lt;T&gt; list) {
+    return list.get(0);
+}
+String first = firstOf(List.of("a", "b"));   // T inferred as String</code></pre></div>
+      <table>
+        <thead><tr><th>Convention</th><th>Meaning</th><th>Seen in</th></tr></thead>
+        <tbody>
+          <tr><td><code>T</code></td><td>Type</td><td><code>Box&lt;T&gt;</code>, <code>Optional&lt;T&gt;</code></td></tr>
+          <tr><td><code>E</code></td><td>Element</td><td><code>List&lt;E&gt;</code>, <code>Set&lt;E&gt;</code></td></tr>
+          <tr><td><code>K</code>, <code>V</code></td><td>Key, Value</td><td><code>Map&lt;K, V&gt;</code></td></tr>
+          <tr><td><code>R</code></td><td>Return type</td><td><code>Function&lt;T, R&gt;</code></td></tr>
+        </tbody>
+      </table>
+      <div class="callout mint"><p><b>The win:</b> <code>T</code> can be <code>Integer</code>, <code>String</code>, <code>Student</code>, any reference type. You get no casts on read, no wrong-type inserts, and mistakes are caught <b>at compile time</b>. Bounded types (<code>&lt;T extends Number&gt;</code>) and wildcards come in the next chapter.</p></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Cast checker</h3>
+        <p class="section-lead" style="margin-top:6px">Build <code>Declared ref = value; Target t = (Target) ref;</code> and see whether it compiles and whether it survives at runtime.</p>
+        <div class="demo-label">Declared type of ref</div>
+        <div class="demo-controls" data-cg="decl">
+          <button type="button" data-v="Object">Object</button>
+          <button type="button" data-v="Animal">Animal</button>
+        </div>
+        <div class="demo-label">Actual object</div>
+        <div class="demo-controls" data-cg="val">
+          <button type="button" data-v="String">"Hello"</button>
+          <button type="button" data-v="Integer">10</button>
+          <button type="button" data-v="Animal">new Animal()</button>
+          <button type="button" data-v="Dog">new Dog()</button>
+        </div>
+        <div class="demo-label">Cast to</div>
+        <div class="demo-controls" data-cg="target">
+          <button type="button" data-v="Object">Object</button>
+          <button type="button" data-v="Animal">Animal</button>
+          <button type="button" data-v="Dog">Dog</button>
+          <button type="button" data-v="String">String</button>
+          <button type="button" data-v="Integer">Integer</button>
+        </div>
+        <div class="demo-output" id="cast-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3><code>ObjectBox</code> vs <code>Box&lt;String&gt;</code></h3>
+        <p class="section-lead" style="margin-top:6px">Run the same operations on both boxes and compare when each mistake is caught.</p>
+        <div class="demo-controls">
+          <button type="button" data-bx="hello">set("Hello")</button>
+          <button type="button" data-bx="num">set(42)</button>
+          <button type="button" data-bx="read">String s = get()</button>
+          <button type="button" data-bx="reset">Reset</button>
+        </div>
+        <div class="boxes">
+          <div class="box-col"><h4>ObjectBox</h4><div class="demo-output" id="bx-obj"></div></div>
+          <div class="box-col"><h4>Box&lt;String&gt;</h4><div class="demo-output" id="bx-gen"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>7. Where It Matters: DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">DSA</span><h3>Every collection is generic</h3><p>No casts and no runtime surprises, however nested the types get.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">List&lt;Integer&gt; nums = new ArrayList&lt;&gt;();
+Map&lt;String, List&lt;Integer&gt;&gt; graph = new HashMap&lt;&gt;();
+PriorityQueue&lt;int[]&gt; pq =
+    new PriorityQueue&lt;&gt;((a, b) -> a[1] - b[1]);
+
+int top = pq.poll()[0];   // no cast: compiler knows int[]</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>The whole API is generic</h3><p><code>ResponseEntity&lt;T&gt;</code>, <code>Optional&lt;T&gt;</code> and <code>JpaRepository&lt;Entity, ID&gt;</code> all rely on generics.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">interface UserRepo
+    extends JpaRepository&lt;User, Long&gt; { }
+
+@GetMapping("/users/{id}")
+ResponseEntity&lt;User&gt; get(@PathVariable Long id) {
+    Optional&lt;User&gt; u = repo.findById(id);
+    return ResponseEntity.of(u);
+}</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>8. Quick Revision</h2>
+      <div class="rule">
+        <div><b>Typed language</b><span>Types carry rules, and the compiler checks them.</span></div>
+        <div class="mint-bg"><b>Upcast</b><span>Child → parent. Implicit, always safe, narrows the view.</span></div>
+        <div><b>Downcast</b><span>Parent → child. Explicit <code>(Type)</code>; can throw <code>ClassCastException</code>. Guard with <code>instanceof</code>.</span></div>
+        <div><b>Compile &gt; runtime</b><span>Errors caught at compile time are safer and cheaper.</span></div>
+        <div><b>Object as "anything"</b><span>Loses type info, allows wrong inserts, forces casts.</span></div>
+        <div class="hot"><b>Generics</b><span><code>Box&lt;T&gt;</code>: type-safe, no casts, reference types only.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of casting and generics.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 27: Generics. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // CAST CHECKER
+    // Each type's chain of supertypes (itself first).
+    const SUPERS = { Object: ['Object'], Animal: ['Animal', 'Object'], Dog: ['Dog', 'Animal', 'Object'], String: ['String', 'Object'], Integer: ['Integer', 'Number', 'Object'] };
+    const isA = (sub, sup) => SUPERS[sub].includes(sup);
+    const LIT = { String: '"Hello"', Integer: '10', Animal: 'new Animal()', Dog: 'new Dog()' };
+    const cs = { decl: 'Object', val: 'String', target: 'String' };
+    const castOut = document.getElementById('cast-out');
+    function check() {
+      // Only values assignable to the declared type are allowed.
+      document.querySelectorAll('[data-cg="val"] button').forEach(b => { b.disabled = !isA(b.dataset.v, cs.decl); });
+      if (!isA(cs.val, cs.decl)) cs.val = cs.decl === 'Animal' ? 'Dog' : cs.val;
+      document.querySelectorAll('[data-cg]').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === cs[g.dataset.cg])));
+      const { decl, val, target } = cs;
+      const code = `${decl} ref = ${LIT[val]};\n${target} t = (${target}) ref;`;
+      let verdict, cls;
+      if (isA(decl, target)) {
+        cls = 'good';
+        verdict = `✓ Compiles. ✓ Runs.\nThis is an UPCAST (or no-op): ${decl} is already a ${target}, so the cast is unnecessary. You could write ${target} t = ref;`;
+      } else if (!isA(target, decl)) {
+        cls = 'bad';
+        verdict = `✗ Compile error: incompatible types: ${decl} cannot be converted to ${target}.\n${target} and ${decl} are unrelated classes, so the compiler knows the cast can never succeed.`;
+      } else if (isA(val, target)) {
+        cls = 'good';
+        verdict = `✓ Compiles. ✓ Runs.\nDOWNCAST from ${decl} to ${target}. The object really is a ${val}, which is-a ${target}.`;
+      } else {
+        cls = 'bad';
+        verdict = `✓ Compiles…  💥 ClassCastException at RUNTIME:\nclass ${val} cannot be cast to class ${target}.\nThe compiler only sees "${decl}", which might be a ${target}, so it allows the cast. At runtime the object is a ${val}.\nGuard it: if (ref instanceof ${target} t) { … }`;
+      }
+      castOut.className = 'demo-output ' + cls;
+      castOut.textContent = `${code}\n\n${verdict}`;
+    }
+    document.querySelectorAll('[data-cg]').forEach(g => g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { cs[g.dataset.cg] = b.dataset.v; check(); })));
+    check();
+
+    // BOX COMPARISON
+    const objOut = document.getElementById('bx-obj'), genOut = document.getElementById('bx-gen');
+    let objVal, genVal, objLog, genLog;
+    function resetBoxes() { objVal = genVal = null; objLog = ['ObjectBox box = new ObjectBox();']; genLog = ['Box<String> box = new Box<>();']; renderBoxes(null, null); }
+    function renderBoxes(objCls, genCls) {
+      objOut.className = 'demo-output' + (objCls ? ' ' + objCls : ''); objOut.textContent = objLog.join('\n');
+      genOut.className = 'demo-output' + (genCls ? ' ' + genCls : ''); genOut.textContent = genLog.join('\n');
+    }
+    document.querySelectorAll('[data-bx]').forEach(btn => btn.addEventListener('click', () => {
+      const a = btn.dataset.bx; let oc = null, gc = null;
+      if (a === 'reset') return resetBoxes();
+      if (a === 'hello') { objVal = 'String'; genVal = 'String'; objLog.push('box.set("Hello");  ✓ stored'); genLog.push('box.set("Hello");  ✓ stored'); }
+      if (a === 'num') {
+        objVal = 'Integer'; objLog.push('box.set(42);       ✓ stored (no warning!)'); oc = '';
+        genLog.push('box.set(42);       ✗ COMPILE ERROR: int cannot be converted to String\n                    (caught before the program runs; value unchanged)'); gc = 'good';
+      }
+      if (a === 'read') {
+        if (objVal === null) objLog.push('String s = (String) box.get();  → null');
+        else if (objVal === 'String') { objLog.push('String s = (String) box.get();  ✓ "Hello" (cast required)'); oc = 'good'; }
+        else { objLog.push('String s = (String) box.get();\n💥 ClassCastException at RUNTIME: Integer cannot be cast to String'); oc = 'bad'; }
+        genLog.push(genVal === null ? 'String s = box.get();  → null' : 'String s = box.get();  ✓ "Hello" (no cast)');
+        gc = gc || 'good';
+      }
+      renderBoxes(oc, gc);
+    }));
+    resetBoxes();
+
+    // FLASHCARDS
+    const cards = [
+      ['What does "Java is a typed language" mean?', 'Every value has a type with rules, and the compiler rejects code that breaks them before the program runs.'],
+      ['What is upcasting?', 'Assigning a child object to a parent reference (Animal a = new Dog()). Implicit and always safe.'],
+      ['After Animal a = new Dog(), can you call a.bark()?', 'No. The reference type Animal decides which methods you can call. Overridden methods still run Dog\'s version.'],
+      ['What is downcasting?', 'Converting a parent reference to a child type with an explicit cast: Dog d = (Dog) a. It can fail at runtime.'],
+      ['When does a downcast throw ClassCastException?', 'At runtime, when the actual object is not an instance of the target type, e.g. (String) on an Integer.'],
+      ['When is a cast a COMPILE error instead?', 'When the two types are unrelated, so the cast could never succeed, e.g. (String) on an Animal reference.'],
+      ['How do you downcast safely?', 'Check first: if (o instanceof String s) { … } (Java 16+ pattern matching), or instanceof plus a cast.'],
+      ['Why are compile-time errors better than runtime errors?', 'They are caught in the IDE before shipping. Runtime errors crash in front of users.'],
+      ['What goes wrong with Object as a universal type?', 'Type info is lost, wrong types can be inserted, every read needs a cast, and errors move to runtime.'],
+      ['What is a type parameter?', 'A placeholder like T in class Box<T>, replaced by a real type when used: Box<String>.'],
+      ['Can you write Box<int>?', 'No. Type arguments must be reference types: use Box<Integer>.'],
+      ['What does <> (the diamond) do?', 'Lets the compiler infer the type arguments from the declaration: Box<String> b = new Box<>();'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'Animal a = new Dog(); is an example of…', opts: ['Downcasting', 'Upcasting', 'Autoboxing', 'A compile error'], ans: 1, why: 'Child object, parent reference: an upcast. Implicit and always safe.' },
+      { q: 'Object o = "Hello"; String s = o; compiles?', opts: ['Yes', 'No, a downcast needs an explicit cast'], ans: 1, why: 'Going from Object to String is a downcast; you must write (String) o.' },
+      { q: 'Object o = 10; String s = (String) o; what happens?', opts: ['s is "10"', 'Compile error', 'ClassCastException at runtime', 's is null'], ans: 2, why: 'It compiles because an Object might be a String, but at runtime the object is an Integer.' },
+      { q: 'Animal a = new Dog(); String s = (String) a;', opts: ['Compiles and runs', 'Compile error: inconvertible types', 'ClassCastException at runtime', 'Returns null'], ans: 1, why: 'Animal and String are unrelated classes, so the compiler knows the cast can never succeed.' },
+      { q: 'After Animal a = new Dog(); which call compiles?', opts: ['a.bark()', 'a.eat()', 'Both', 'Neither'], ans: 1, why: 'The reference type Animal only exposes Animal\'s methods. bark() needs a downcast.' },
+      { q: 'Safest way to downcast an Object to String in Java 16+?', opts: ['(String) o', 'if (o instanceof String s) { … }', 'String.valueOf(o)', 'o.toString()'], ans: 1, why: 'Pattern matching checks the type and casts in one step, so it can never throw ClassCastException.' },
+      { q: 'Main problem with storing values as Object?', opts: ['Uses more memory', 'Type info is lost and errors move to runtime', 'Slower to access', 'Cannot store null'], ans: 1, why: 'The compiler cannot check what goes in or comes out, so you cast everywhere and fail at runtime.' },
+      { q: 'Box<String> b = new Box<>(); b.set(42);', opts: ['Stores 42', 'Stores "42"', 'Compile error', 'ClassCastException'], ans: 2, why: 'T is String, so set() only accepts Strings. The mistake is caught at compile time.' },
+      { q: 'Which is NOT valid?', opts: ['Box<Integer>', 'Box<String>', 'Box<int>', 'Box<Student>'], ans: 2, why: 'Generics need reference types. Use the wrapper Integer instead of int.' },
+      { q: 'In Map<K, V>, what do K and V conventionally stand for?', opts: ['Kind and Value', 'Key and Value', 'Kernel and Variable', 'Nothing'], ans: 1, why: 'Conventions: T = Type, E = Element, K = Key, V = Value, R = Return type.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>

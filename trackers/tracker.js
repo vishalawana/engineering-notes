@@ -83,7 +83,7 @@
       chapters: [
         episode(25, 'Java Strings | String Pool, Immutability, Internals', 'To Do', '1:08:59', '33k', 'DONE', '', '', 'notes/java-collections/episode-25-strings.html'),
         episode(26, 'Java Strings Part 2 | All String Methods + StringBuilder vs StringBuffer', 'To Do', '1:15:55', '26k', 'DONE', '', '', 'notes/java-collections/episode-26-string-methods-builder.html'),
-        episode(27, 'Java Generics Deep Dive | Bounded Types using extends', 'Watched', '1:05:08', '127k', 'DONE'),
+        episode(27, 'Java Generics Deep Dive | Bounded Types using extends', 'Watched', '1:05:08', '127k', 'DONE', '', '', 'notes/java-collections/episode-27-generics-type-safety.html'),
         episode(28, 'Wildcards in Generics | ?, ? extends, ? super', 'Watched', '1:22:24', '31k', 'DONE'),
         episode(29, 'Java Collection Framework Explained | Data Structures + Complete Hierarchy', 'Watched', '1:15:58', '55k', 'DONE'),
         episode(30, 'Iterable Interface in Java | Why Iterator Exists? | For-Each Loop', 'Watched', '1:16:01', '29k', 'DONE'),
