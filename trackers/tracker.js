@@ -82,7 +82,7 @@
       detail: 'Episodes 25–36 · strings, generic types, collection APIs, and heaps',
       chapters: [
         episode(25, 'Java Strings | String Pool, Immutability, Internals', 'To Do', '1:08:59', '33k', 'DONE', '', '', 'notes/java-collections/episode-25-strings.html'),
-        episode(26, 'Java Strings Part 2 | All String Methods + StringBuilder vs StringBuffer', 'To Do', '1:15:55', '26k', 'DONE'),
+        episode(26, 'Java Strings Part 2 | All String Methods + StringBuilder vs StringBuffer', 'To Do', '1:15:55', '26k', 'DONE', '', '', 'notes/java-collections/episode-26-string-methods-builder.html'),
         episode(27, 'Java Generics Deep Dive | Bounded Types using extends', 'Watched', '1:05:08', '127k', 'DONE'),
         episode(28, 'Wildcards in Generics | ?, ? extends, ? super', 'Watched', '1:22:24', '31k', 'DONE'),
         episode(29, 'Java Collection Framework Explained | Data Structures + Complete Hierarchy', 'Watched', '1:15:58', '55k', 'DONE'),

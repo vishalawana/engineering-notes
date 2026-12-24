@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 26 notes on Java String methods, StringBuilder and StringBuffer: the string API, mutability, capacity growth, equals gotcha and thread safety.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E26%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>String Methods &amp; StringBuilder · Chapter 26</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}.demo-input{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.demo-input input{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:240px;font:16px ui-monospace,monospace}
+    .cap-bar{position:relative;display:flex;flex-wrap:wrap;gap:3px;margin-top:14px}.slot{width:22px;height:30px;border:1px solid var(--line);border-radius:4px;background:var(--bg);display:grid;place-items:center;font:700 12px/1 ui-monospace,monospace;color:var(--violet)}.slot.used{background:var(--violet-soft);border-color:var(--violet)}.slot.new{animation:pop .4s}@keyframes pop{from{background:var(--mint-soft)}}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}.slot.new{animation:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Strings, Generics &amp; Collections · Chapter 26</p>
+      <h1>String <em>Methods</em>,<br><em>StringBuilder</em> &amp; StringBuffer</h1>
+      <p class="lead">The full <code>String</code> method toolkit, why immutability forces a mutable helper, and the two builders: <code>StringBuilder</code> (fast) and <code>StringBuffer</code> (thread-safe).</p>
+      <div class="pills"><span class="pill v">String API</span><span class="pill o">returns a new String</span><span class="pill m">StringBuilder</span><span class="pill">StringBuffer</span><span class="pill">capacity growth</span></div>
+      <div class="callout" style="margin-top:22px"><p>Builds on <a href="episode-25-strings.html">Chapter 25 (Strings: Pool &amp; Internals)</a>.</p></div>
+    </section>
+
+    <section id="constructors" data-label="Constructors">
+      <h2>1. String Constructors</h2>
+      <div class="code"><button class="copy" type="button" data-copy="ctor-code">Copy</button><pre><code id="ctor-code" class="language-java">new String();                                   // ""
+new String("Hello");                            // copy of another string
+new String(new char[]{'H', 'i'});               // "Hi" from a char[]
+new String(bytes, StandardCharsets.UTF_8);      // from raw bytes: always pass a charset
+new String(new StringBuilder("Hi"));            // from a builder
+new String(new StringBuffer("Hi"));             // from a buffer</code></pre></div>
+      <div class="callout warn"><p><code>new String(byte[])</code> without a charset uses the platform default, so the same bytes can decode differently on different machines. Pass <code>StandardCharsets.UTF_8</code>. For everyday code, prefer literals or <code>String.valueOf(...)</code> over <code>new String(...)</code>.</p></div>
+    </section>
+
+    <section id="methods" data-label="String methods">
+      <h2>2. String Methods by Category</h2>
+      <table>
+        <thead><tr><th>Category</th><th>Methods</th><th>Example → result (s = "Hello World")</th></tr></thead>
+        <tbody>
+          <tr><td>Length / emptiness</td><td><code>length()</code>, <code>isEmpty()</code>, <code>isBlank()</code> (Java 11)</td><td><code>s.length()</code> → 11 · <code>"  ".isBlank()</code> → true</td></tr>
+          <tr><td>Character access</td><td><code>charAt(i)</code>, <code>toCharArray()</code>, <code>chars()</code></td><td><code>s.charAt(4)</code> → 'o'</td></tr>
+          <tr><td>Comparison</td><td><code>equals()</code>, <code>equalsIgnoreCase()</code>, <code>compareTo()</code></td><td><code>"apple".compareTo("banana")</code> → -1</td></tr>
+          <tr><td>Searching</td><td><code>contains()</code>, <code>indexOf()</code>, <code>lastIndexOf()</code>, <code>startsWith()</code>, <code>endsWith()</code></td><td><code>s.indexOf("o")</code> → 4 · <code>s.lastIndexOf("o")</code> → 7</td></tr>
+          <tr><td>Extraction</td><td><code>substring(begin)</code>, <code>substring(begin, end)</code></td><td><code>s.substring(0, 5)</code> → "Hello" (end is exclusive)</td></tr>
+          <tr><td>Transform</td><td><code>toUpperCase()</code>, <code>toLowerCase()</code>, <code>trim()</code>, <code>strip()</code> (11), <code>repeat(n)</code> (11), <code>replace()</code>, <code>replaceAll()</code></td><td><code>"ab".repeat(3)</code> → "ababab"</td></tr>
+          <tr><td>Split / join</td><td><code>split(regex)</code>, <code>String.join(sep, ...)</code></td><td><code>String.join("-", "a", "b")</code> → "a-b"</td></tr>
+          <tr><td>Conversion</td><td><code>String.valueOf()</code>, <code>getBytes()</code></td><td><code>String.valueOf(42)</code> → "42"</td></tr>
+          <tr><td>Advanced</td><td><code>intern()</code>, <code>String.format()</code>, <code>formatted()</code> (15)</td><td><code>String.format("%s is %d", "Ada", 36)</code></td></tr>
+        </tbody>
+      </table>
+      <div class="grid2" style="margin-top:16px">
+        <div class="callout warn" style="margin-top:0"><p><b>Regex traps:</b> <code>split()</code> and <code>replaceAll()</code> take a <b>regex</b>. <code>"a.b.c".split(".")</code> returns an <b>empty array</b>, because <code>.</code> means "any character". Write <code>split("\\.")</code>. For plain-text replacement, use <code>replace()</code>.</p></div>
+        <div class="callout mint" style="margin-top:0"><p><b><code>trim()</code> vs <code>strip()</code>:</b> <code>trim()</code> only removes characters ≤ space (ASCII). <code>strip()</code> uses <code>Character.isWhitespace</code>, so it also removes Unicode spaces such as the em space (U+2003). Neither removes the non-breaking space (U+00A0). Prefer <code>strip()</code> and <code>isBlank()</code> in new code.</p></div>
+      </div>
+    </section>
+
+    <section id="new-string" data-label="Returns new">
+      <h2>3. Every Method Returns a NEW String</h2>
+      <p class="section-lead">Because <code>String</code> is immutable, methods never change the original. They return a new object.</p>
+      <div class="code"><button class="copy" type="button" data-copy="ns-code">Copy</button><pre><code id="ns-code" class="language-java">String s = "Hello";
+s.toUpperCase();         // returns "HELLO", but the result is thrown away
+System.out.println(s);   // still "Hello"
+
+s = s.toUpperCase();     // reassign to keep the result
+System.out.println(s);   // "HELLO"</code></pre></div>
+      <div class="callout warn"><p>Calling <code>s.trim();</code> or <code>s.replace("a", "b");</code> on its own line and expecting <code>s</code> to change is a very common bug. Always assign the result.</p></div>
+    </section>
+
+    <section id="why-builder" data-label="Why a builder">
+      <h2>4. Why We Need StringBuilder</h2>
+      <p class="section-lead">Immutability makes repeated edits wasteful: each <code>+</code> creates a new String and copies everything so far. <code>StringBuilder</code> and <code>StringBuffer</code> are <b>mutable</b>, so they edit one buffer in place.</p>
+      <div class="grid2">
+        <div class="code"><pre><code class="language-java">// ✗ O(n²): n new Strings, each a full copy
+String out = "";
+for (int i = 0; i < n; i++) {
+    out += i + ",";
+}</code></pre></div>
+        <div class="code"><pre><code class="language-java">// ✓ O(n): one buffer, appended in place
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < n; i++) {
+    sb.append(i).append(',');
+}
+String out = sb.toString();</code></pre></div>
+      </div>
+    </section>
+
+    <section id="vs" data-label="Builder vs Buffer">
+      <h2>5. StringBuilder vs StringBuffer</h2>
+      <p class="section-lead">Both extend <code>AbstractStringBuilder</code> and have the same methods. The real difference is thread safety.</p>
+      <table>
+        <thead><tr><th></th><th>StringBuilder (Java 5)</th><th>StringBuffer (Java 1.0)</th></tr></thead>
+        <tbody>
+          <tr><td>Mutable</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Thread-safe</td><td>✗ not synchronized</td><td>✓ every method is <code>synchronized</code></td></tr>
+          <tr><td>Speed</td><td>Faster</td><td>Slower: pays for locking on every call</td></tr>
+          <tr><td>Use when</td><td>Single thread (almost always)</td><td>One buffer is genuinely shared across threads</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="capacity" data-label="Capacity">
+      <h2>6. Inside a Builder: Capacity &amp; Growth</h2>
+      <div class="code"><button class="copy" type="button" data-copy="cap-code">Copy</button><pre><code id="cap-code" class="language-java">abstract class AbstractStringBuilder {
+    byte[] value;   // the characters (+ a coder, like String)
+    int    count;   // how many slots are actually used
+}
+
+new StringBuilder();          // capacity 16
+new StringBuilder("java");    // capacity 16 + 4 = 20
+new StringBuilder(100);       // capacity 100: pre-size if you know the final length</code></pre></div>
+      <div class="rule">
+        <div class="hot"><b>Growth formula</b><span><code>newCapacity = oldCapacity × 2 + 2</code>. For example 34 → 70. If even that isn't enough, it grows straight to the length needed.</span></div>
+        <div class="mint-bg"><b>Amortised O(1)</b><span>Doubling means copies are rare, so appends stay cheap on average.</span></div>
+        <div><b>length vs capacity</b><span><code>length()</code> = characters used. <code>capacity()</code> = slots reserved.</span></div>
+      </div>
+    </section>
+
+    <section id="builder-methods" data-label="Builder methods">
+      <h2>7. Builder / Buffer Methods</h2>
+      <div class="code"><button class="copy" type="button" data-copy="bm-code">Copy</button><pre><code id="bm-code" class="language-java">StringBuilder sb = new StringBuilder("Java");
+sb.append(" rocks");       // "Java rocks"     (returns sb, so calls chain)
+sb.insert(0, "I think ");  // "I think Java rocks"
+sb.replace(0, 7, "Yes,");  // "Yes, Java rocks"   (start inclusive, end exclusive)
+sb.delete(0, 5);           // "Java rocks"
+sb.deleteCharAt(4);        // "Javarocks"
+sb.setCharAt(0, 'j');      // "javarocks"
+sb.reverse();              // "skcoravaj"
+sb.length();               // 9
+sb.capacity();             // 20
+String result = sb.toString();   // back to an immutable String</code></pre></div>
+      <div class="callout mint"><p>Builder methods <b>mutate and return <code>this</code></b>, which is why <code>sb.append(a).append(b)</code> chains. String methods <b>return a new String</b> instead.</p></div>
+    </section>
+
+    <section id="equals" data-label="equals gotcha">
+      <h2>8. The <code>equals()</code> Gotcha</h2>
+      <p class="section-lead"><code>StringBuilder</code> does <b>not</b> override <code>equals()</code>, so it compares references, not contents.</p>
+      <div class="code"><button class="copy" type="button" data-copy="eq-code">Copy</button><pre><code id="eq-code" class="language-java">StringBuilder sb1 = new StringBuilder("Aditya");
+StringBuilder sb2 = new StringBuilder("Aditya");
+
+sb1.equals(sb2);                        // false (reference compare)
+sb1.toString().equals(sb2.toString());  // true  (compare as Strings)
+sb1.compareTo(sb2) == 0;                // true  (Java 11+: StringBuilder is Comparable)
+"Aditya".contentEquals(sb1);            // true  (String vs any CharSequence)</code></pre></div>
+      <div class="callout warn"><p>For the same reason, don't use a <code>StringBuilder</code> as a <code>HashMap</code> key or put it in a <code>HashSet</code>: it uses identity, and its contents can change. Convert to <code>String</code> first.</p></div>
+    </section>
+
+    <section id="threads" data-label="Thread safety">
+      <h2>9. Thread Safety &amp; Race Conditions</h2>
+      <p class="section-lead"><code>StringBuilder</code> isn't synchronized. If two threads append to the same builder at the same time, they can interfere with each other.</p>
+      <div class="code"><button class="copy" type="button" data-copy="race-code">Copy</button><pre><code id="race-code" class="language-java">StringBuilder sb = new StringBuilder();
+Runnable task = () -> { for (int i = 0; i < 1000; i++) sb.append('x'); };
+
+Thread t1 = new Thread(task), t2 = new Thread(task);
+t1.start(); t2.start();
+t1.join();  t2.join();
+
+System.out.println(sb.length());
+// StringBuilder: often LESS than 2000, sometimes ArrayIndexOutOfBoundsException
+// StringBuffer:  always exactly 2000</code></pre></div>
+      <div class="callout"><p><b>What synchronization does and doesn't promise:</b> <code>StringBuffer</code> makes each call <b>atomic</b>, so no characters are lost or garbled. It does <b>not</b> fix the <b>order</b>: with two threads appending "A" and "B" you can still get "AB" or "BA". If order matters, you need your own coordination.</p></div>
+    </section>
+
+    <section id="which" data-label="Which to use">
+      <h2>10. Which One to Use</h2>
+      <div class="rule">
+        <div><b>String</b><span>Fixed text, keys, constants, anything shared or passed around.</span></div>
+        <div class="hot"><b>StringBuilder</b><span>Heavy editing in one thread. This is the 99% case: loops, output, reversing.</span></div>
+        <div><b>StringBuffer</b><span>Only when one buffer is really shared across threads. That's rare: usually each thread builds its own.</span></div>
+      </div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>String method playground</h3>
+        <p class="section-lead" style="margin-top:6px">Edit <code>s</code>, then call methods on it. Notice that <code>s</code> never changes.</p>
+        <div class="demo-input">
+          <label for="sm-in" style="font-weight:700">String s =</label>
+          <input type="text" id="sm-in" value="  Hello World  " autocomplete="off" spellcheck="false">
+        </div>
+        <div class="demo-controls" id="sm-controls"></div>
+        <div class="demo-output" id="sm-out" aria-live="polite">Pick a method.</div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>StringBuilder capacity: watch it grow</h3>
+        <p class="section-lead" style="margin-top:6px">Each square is one reserved slot; filled squares are used. Append until it runs out of room.</p>
+        <div class="demo-controls">
+          <button type="button" data-sb="new">new StringBuilder()</button>
+          <button type="button" data-sb="newjava">new StringBuilder("java")</button>
+          <button type="button" data-sb="a1">append("x")</button>
+          <button type="button" data-sb="a5">append("hello")</button>
+          <button type="button" data-sb="a20">append(20 chars)</button>
+        </div>
+        <div class="cap-bar" id="cap-bar" aria-hidden="true"></div>
+        <div class="demo-output" id="cap-out" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>11. Where It Matters: DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">DSA (essential)</span><h3>Build output with StringBuilder</h3><p>Building output, reversing strings or collecting results: always use <code>StringBuilder</code>. <code>+</code> in a loop is O(n²) and causes TLE.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">// is palindrome?
+String clean = s.toLowerCase()
+                .replaceAll("[^a-z0-9]", "");
+boolean ok = new StringBuilder(clean)
+                .reverse().toString()
+                .equals(clean);</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Validation and messages</h3><p><code>isBlank()</code>, <code>strip()</code> and <code>String.format()</code> appear constantly in controllers and services.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">if (req.name() == null || req.name().isBlank()) {
+    throw new IllegalArgumentException(
+        String.format("Invalid name for user %d", id));
+}
+String email = req.email().strip().toLowerCase();</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>12. Quick Revision</h2>
+      <div class="rule">
+        <div><b>String methods</b><span>Always return a new String. Assign the result.</span></div>
+        <div><b>Regex methods</b><span><code>split</code> and <code>replaceAll</code> use regex: escape <code>.</code>, <code>|</code>, <code>$</code>.</span></div>
+        <div class="hot"><b>Builders</b><span>Mutable; both extend <code>AbstractStringBuilder</code>. Methods return <code>this</code>.</span></div>
+        <div><b>Builder vs Buffer</b><span>Builder is fast, not thread-safe. Buffer is synchronized and slower.</span></div>
+        <div><b>Capacity</b><span>Starts at 16 (+ initial length). Grows to old × 2 + 2.</span></div>
+        <div class="mint-bg"><b>equals()</b><span>Builders compare references. Use <code>toString().equals()</code> or <code>compareTo()</code>.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of String methods and builders.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 26: String Methods, StringBuilder &amp; StringBuffer. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // STRING METHOD PLAYGROUND (mirrors Java semantics)
+    const q = v => typeof v === 'string' ? `"${v}"` : Array.isArray(v) ? `[${v.map(x => `"${x}"`).join(', ')}]  (length ${v.length})` : (v && v.ch !== undefined) ? `'${v.ch}'` : String(v);
+    const javaTrim = s => s.replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, '');
+    // Character.isWhitespace: excludes the no-break spaces U+00A0, U+2007, U+202F
+    const WS = '\\t\\n\\u000B\\f\\r\\u001C-\\u001F \\u1680\\u2000-\\u2006\\u2008-\\u200A\\u2028\\u2029\\u205F\\u3000';
+    const javaStrip = s => s.replace(new RegExp(`^[${WS}]+|[${WS}]+$`, 'g'), '');
+    const javaSplit = (s, sep) => { if (s === '') return ['']; const parts = s.split(sep); while (parts.length && parts[parts.length - 1] === '') parts.pop(); return parts; };
+    class JEx extends Error {}
+    const METHODS = [
+      ['length()', s => s.length],
+      ['isEmpty()', s => s.length === 0],
+      ['isBlank()', s => javaStrip(s).length === 0],
+      ['charAt(4)', s => { if (s.length <= 4) throw new JEx(`StringIndexOutOfBoundsException: index 4, length ${s.length}`); return { ch: s[4] }; }],
+      ['indexOf("o")', s => s.indexOf('o')],
+      ['lastIndexOf("o")', s => s.lastIndexOf('o')],
+      ['contains("World")', s => s.includes('World')],
+      ['substring(2, 7)', s => { if (s.length < 7) throw new JEx(`StringIndexOutOfBoundsException: begin 2, end 7, length ${s.length}`); return s.slice(2, 7); }],
+      ['toUpperCase()', s => s.toUpperCase()],
+      ['trim()', s => javaTrim(s)],
+      ['strip()', s => javaStrip(s)],
+      ['replace("l", "L")', s => s.split('l').join('L')],
+      ['repeat(2)', s => s.repeat(2)],
+      ['split(" ")', s => javaSplit(s, ' ')],
+      ['split(".")', s => s === '' ? [''] : []],
+    ];
+    const smIn = document.getElementById('sm-in'), smC = document.getElementById('sm-controls'), smOut = document.getElementById('sm-out');
+    let lastMethod = null;
+    function runMethod() {
+      if (!lastMethod) return;
+      const [label, fn] = lastMethod, s = smIn.value;
+      try {
+        const r = fn(s);
+        const note = label === 'split(".")' ? '\n\nWhy empty? split() takes a regex and "." matches every character. Every piece is empty, and trailing empty strings are dropped. Use split("\\\\.").'
+          : label.startsWith('split(" ")') && s.startsWith(' ') ? '\n\nLeading spaces give leading "" entries; trailing ones are dropped. Use s.strip().split("\\\\s+") for clean words.'
+          : '';
+        smOut.className = 'demo-output good';
+        smOut.textContent = `s.${label}  →  ${q(r)}\n\ns is still ${q(s)}  (Strings are immutable)` + note;
+      } catch (e) {
+        smOut.className = 'demo-output bad';
+        smOut.textContent = `s.${label}  →  ${e.message}\n\nIndexes run from 0 to length() - 1.`;
+      }
+    }
+    METHODS.forEach(m => {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = m[0];
+      btn.addEventListener('click', () => { smC.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn)); lastMethod = m; runMethod(); });
+      smC.appendChild(btn);
+    });
+    smIn.addEventListener('input', runMethod);
+
+    // CAPACITY SIMULATOR
+    const capBar = document.getElementById('cap-bar'), capOut = document.getElementById('cap-out');
+    let content = '', cap = 16, log = [];
+    function draw(added) {
+      const start = content.length - added;
+      capBar.replaceChildren(...Array.from({ length: cap }, (_, i) => {
+        const d = document.createElement('div');
+        d.className = 'slot' + (i < content.length ? ' used' : '') + (i >= start && i < content.length && added ? ' new' : '');
+        d.textContent = i < content.length ? content[i] : '';
+        return d;
+      }));
+      capOut.textContent = `length() = ${content.length}   capacity() = ${cap}\n\n` + log.slice(-4).join('\n');
+    }
+    function append(str) {
+      const need = content.length + str.length;
+      if (need > cap) {
+        let next = cap * 2 + 2;
+        const old = cap;
+        if (next < need) next = need;
+        cap = next;
+        log.push(`append("${str.length > 8 ? str.slice(0, 8) + '…' : str}"): needs ${need} > ${old} → grow to ${old} × 2 + 2 = ${old * 2 + 2}${cap !== old * 2 + 2 ? `, still too small → ${cap}` : ''} (copy into a new array)`);
+      } else {
+        log.push(`append("${str.length > 8 ? str.slice(0, 8) + '…' : str}"): fits, no copy (${need}/${cap})`);
+      }
+      content += str;
+      draw(str.length);
+    }
+    document.querySelectorAll('[data-sb]').forEach(btn => btn.addEventListener('click', () => {
+      const a = btn.dataset.sb;
+      if (a === 'new') { content = ''; cap = 16; log = ['new StringBuilder(): capacity 16']; draw(0); }
+      else if (a === 'newjava') { content = 'java'; cap = 20; log = ['new StringBuilder("java"): capacity 16 + 4 = 20']; draw(4); }
+      else if (a === 'a1') append('x');
+      else if (a === 'a5') append('hello');
+      else append('abcdefghijklmnopqrst');
+    }));
+    log = ['new StringBuilder(): capacity 16']; draw(0);
+
+    // FLASHCARDS
+    const cards = [
+      ['Does s.toUpperCase() change s?', 'No. Strings are immutable: it returns a new String. Write s = s.toUpperCase() to keep it.'],
+      ['substring(2, 7): which indexes?', 'From 2 inclusive to 7 exclusive, so 5 characters (indexes 2–6).'],
+      ['isEmpty() vs isBlank()?', 'isEmpty() is true only for "". isBlank() (Java 11) is also true for whitespace-only strings like "   ".'],
+      ['trim() vs strip()?', 'trim() removes characters ≤ U+0020 (ASCII). strip() (Java 11) removes anything Character.isWhitespace() accepts, including Unicode spaces like U+2003.'],
+      ['Why does "a.b".split(".") return an empty array?', 'split takes a regex and "." matches any character, so every piece is empty and trailing empties are dropped. Use split("\\\\.").'],
+      ['replace() vs replaceAll()?', 'replace() works on plain text. replaceAll() treats the first argument as a regex.'],
+      ['StringBuilder vs StringBuffer?', 'Same API, both mutable. StringBuilder is not synchronized (faster). StringBuffer synchronizes every method (thread-safe, slower).'],
+      ['Initial capacity of new StringBuilder("java")?', '16 + 4 = 20.'],
+      ['How does a StringBuilder grow?', 'newCapacity = old × 2 + 2 (or the needed length if that is bigger). Amortised O(1) appends.'],
+      ['sb1.equals(sb2) with the same contents?', 'false. StringBuilder does not override equals(). Compare sb1.toString().equals(sb2.toString()) or sb1.compareTo(sb2) == 0.'],
+      ['Does StringBuffer guarantee append order across threads?', 'No. Each call is atomic (no lost or garbled characters) but the order between threads is still unpredictable.'],
+      ['Why is + in a loop O(n²)?', 'Each + creates a new String and copies all characters so far: 1 + 2 + … + n copies.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'String s = "java"; s.toUpperCase(); System.out.println(s); prints?', opts: ['JAVA', 'java', 'Java', 'Compile error'], ans: 1, why: 'toUpperCase() returns a new String; the result is discarded and s is unchanged.' },
+      { q: '"Hello World".substring(0, 5) returns?', opts: ['"Hello "', '"Hello"', '"Hell"', '"ello "'], ans: 1, why: 'The end index is exclusive: characters 0–4.' },
+      { q: '"a.b.c".split(".").length is?', opts: ['3', '5', '0', '1'], ans: 2, why: '"." is a regex matching every character. All pieces are empty and trailing empties are removed, leaving 0.' },
+      { q: 'Which is true for "   " (three spaces)?', opts: ['isEmpty() is true', 'isBlank() is true', 'length() is 0', 'trim() returns null'], ans: 1, why: 'isBlank() is true for whitespace-only strings. isEmpty() is only true for "".' },
+      { q: 'Main difference between StringBuilder and StringBuffer?', opts: ['Only one is mutable', 'StringBuffer is synchronized (thread-safe)', 'StringBuilder is immutable', 'They extend different classes'], ans: 1, why: 'Same API and parent; StringBuffer synchronizes every method, StringBuilder does not.' },
+      { q: 'Capacity of new StringBuilder("hello")?', opts: ['5', '16', '21', '32'], ans: 2, why: 'Default 16 plus the initial length 5 = 21.' },
+      { q: 'A StringBuilder with capacity 34 needs one more char. New capacity?', opts: ['35', '68', '70', '50'], ans: 2, why: 'Growth is old × 2 + 2 = 70.' },
+      { q: 'new StringBuilder("a").equals(new StringBuilder("a"))?', opts: ['true', 'false'], ans: 1, why: 'StringBuilder inherits Object.equals(), which compares references.' },
+      { q: 'Two threads append to one shared StringBuffer. What is guaranteed?', opts: ['The order of appends', 'No characters are lost or corrupted', 'It runs faster than StringBuilder', 'Nothing'], ans: 1, why: 'Each method is synchronized, so every append is atomic. Ordering between threads is still not guaranteed.' },
+      { q: 'Best choice for building a large result in a single-threaded loop?', opts: ['String with +=', 'StringBuffer', 'StringBuilder', 'String.concat'], ans: 2, why: 'StringBuilder is mutable and has no locking overhead.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
