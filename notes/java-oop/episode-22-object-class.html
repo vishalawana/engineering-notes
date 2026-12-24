@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 22 notes on the Java Object class: toString, equals, hashCode and their contract, getClass, clone and Cloneable, finalize.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E22%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>The Object Class · Chapter 22</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);color:var(--ink);font-size:14px}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .buckets{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:14px}.bucket{min-height:92px;padding:6px;border:1px dashed var(--line);border-radius:8px;background:var(--bg);font:12px/1.3 ui-monospace,monospace}.bucket b{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.entry{margin-top:4px;padding:4px 5px;border-radius:5px;background:var(--violet-soft);color:var(--violet);font-weight:700;word-break:break-all}.entry.dup{background:var(--orange-soft);color:var(--orange)}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2{grid-template-columns:1fr}.buckets{grid-template-columns:repeat(4,1fr)}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Object-Oriented Java · Chapter 22</p>
+      <h1>The <em>Object</em> Class</h1>
+      <p class="lead"><code>java.lang.Object</code> is the ancestor of every class in Java. Write <code>class Student {}</code> and it quietly extends <code>Object</code>, so every object inherits a handful of built-in methods.</p>
+      <div class="pills"><span class="pill v">toString</span><span class="pill o">equals</span><span class="pill o">hashCode</span><span class="pill">getClass</span><span class="pill m">clone</span><span class="pill">finalize</span></div>
+    </section>
+
+    <section id="root" data-label="Root class">
+      <h2>1. Every Class Inherits Object</h2>
+      <div class="code"><button class="copy" type="button" data-copy="root-code">Copy</button><pre><code id="root-code" class="language-java">class Student { }                  // you write this
+class Student extends Object { }   // the compiler treats it as this
+
+Object obj = new Student();        // works for ANY class: polymorphism</code></pre></div>
+      <div class="diagram">            Object          ← always the root
+              │
+            Human
+              │
+           Student         (Student extends Human extends Object)</div>
+      <div class="callout"><p>Because everything is an <code>Object</code>, methods like <code>println(Object x)</code> and collections like <code>List&lt;Object&gt;</code> can accept anything. <b>Arrays are objects too:</b> <code>int[] a = new int[5];</code> lives on the heap, even though <code>int</code> is a primitive.</p></div>
+    </section>
+
+    <section id="methods" data-label="Methods">
+      <h2>2. The Methods Object Gives You</h2>
+      <table>
+        <thead><tr><th>Category</th><th>Methods</th><th>Override?</th></tr></thead>
+        <tbody>
+          <tr><td>Core</td><td><code>toString()</code>, <code>equals()</code>, <code>hashCode()</code></td><td>Yes, very often</td></tr>
+          <tr><td>Runtime type</td><td><code>getClass()</code></td><td>No (it's <code>final</code>)</td></tr>
+          <tr><td>Cloning</td><td><code>clone()</code></td><td>Sometimes</td></tr>
+          <tr><td>Garbage collection</td><td><code>finalize()</code></td><td>No (deprecated)</td></tr>
+          <tr><td>Threads</td><td><code>wait()</code>, <code>notify()</code>, <code>notifyAll()</code></td><td>No (<code>final</code>)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="tostring" data-label="toString">
+      <h2>3. <code>toString()</code></h2>
+      <p class="section-lead">Returns a String version of the object. The default isn't much use: <code>ClassName@hexHashCode</code>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="ts-code">Copy</button><pre><code id="ts-code" class="language-java">Student s1 = new Student("Aditya", 28);
+System.out.println(s1);           // default → Student@1b6d3586
+
+class Student {
+    private String name;
+    private int age;
+
+    @Override
+    public String toString() {
+        return "Student(name=" + name + ", age=" + age + ")";
+    }
+}
+System.out.println(s1);           // → Student(name=Aditya, age=28)</code></pre></div>
+      <div class="callout mint"><p><code>println(obj)</code> and string concatenation (<code>"x" + obj</code>) call <code>toString()</code> automatically. The default is <code>getClass().getName() + "@" + Integer.toHexString(hashCode())</code>.</p></div>
+    </section>
+
+    <section id="equals" data-label="equals">
+      <h2>4. <code>equals()</code></h2>
+      <p class="section-lead">Compares two objects. By default it compares <b>references</b> (are they the same object?), not values.</p>
+      <div class="code"><button class="copy" type="button" data-copy="eq1-code">Copy</button><pre><code id="eq1-code" class="language-java">Student s1 = new Student("Aditya", 28);
+Student s2 = new Student("Aditya", 28);
+
+s1.equals(s2);   // false!  default equals is just  s1 == s2</code></pre></div>
+      <p style="margin-top:16px">Override it to compare the fields you care about:</p>
+      <div class="code"><button class="copy" type="button" data-copy="eq2-code">Copy</button><pre><code id="eq2-code" class="language-java">@Override
+public boolean equals(Object o) {
+    if (this == o) return true;                          // same object
+    if (o == null || getClass() != o.getClass()) return false;  // null / different type
+    Student other = (Student) o;
+    return age == other.age && Objects.equals(name, other.name);  // null-safe compare
+}</code></pre></div>
+      <table>
+        <thead><tr><th>equals() must be…</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Reflexive</td><td><code>x.equals(x)</code> is true</td></tr>
+          <tr><td>Symmetric</td><td><code>x.equals(y)</code> ⇔ <code>y.equals(x)</code></td></tr>
+          <tr><td>Transitive</td><td>x = y and y = z ⇒ x = z</td></tr>
+          <tr><td>Consistent</td><td>Same answer every call, if nothing changed</td></tr>
+          <tr><td>Null-safe</td><td><code>x.equals(null)</code> is false, never an exception</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn"><p><b>Common mistake:</b> writing <code>public boolean equals(Student o)</code>. That <b>overloads</b> rather than overrides, so collections still call the default version. The parameter must be <code>Object</code>. Always add <code>@Override</code> so the compiler catches it.</p></div>
+    </section>
+
+    <section id="hashcode" data-label="hashCode">
+      <h2>5. <code>hashCode()</code> and the Contract</h2>
+      <p class="section-lead">Returns an <code>int</code> that hash-based collections (<code>HashMap</code>, <code>HashSet</code>) use to pick a bucket.</p>
+      <div class="rule">
+        <div class="hot"><b>Rule 1 (must)</b><span>If <code>a.equals(b)</code>, then <code>a.hashCode() == b.hashCode()</code>.</span></div>
+        <div><b>Not guaranteed</b><span>Equal hash codes can belong to unequal objects. That's a <b>collision</b>, and it's allowed.</span></div>
+        <div class="mint-bg"><b>So</b><span>Override <code>equals()</code> ⇒ <b>always</b> override <code>hashCode()</code>, using the same fields.</span></div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy="hc-code">Copy</button><pre><code id="hc-code" class="language-java">@Override
+public int hashCode() {
+    return Objects.hash(name, age);   // same fields as equals()
+}</code></pre></div>
+      <h3 style="margin-top:26px">Why HashMap breaks without it</h3>
+      <div class="diagram">map.put(s1, "A")   → s1.hashCode() = 1234 → bucket 2
+map.get(s2)        → s2.hashCode() = 9876 → bucket 4   ← looks in the WRONG bucket
+                                                        → returns null, even though s1.equals(s2)</div>
+      <div class="callout"><p>A <code>HashMap</code> first uses <code>hashCode()</code> to find the bucket, <b>then</b> <code>equals()</code> to find the entry inside it. Break the contract and lookups fail silently.</p></div>
+    </section>
+
+    <section id="getclass" data-label="getClass">
+      <h2>6. <code>getClass()</code></h2>
+      <p class="section-lead">Returns the <b>runtime</b> class of an object, even when the reference type is a parent.</p>
+      <div class="code"><button class="copy" type="button" data-copy="gc-code">Copy</button><pre><code id="gc-code" class="language-java">Object obj = new Student();
+obj.getClass().getName();         // "com.school.Student"  (fully qualified)
+obj.getClass().getSimpleName();   // "Student"</code></pre></div>
+      <div class="callout mint"><p><code>getName()</code> includes the package. You only get plain <code>"Student"</code> when the class is in the default package. Use <code>getSimpleName()</code> for just the class name.</p></div>
+    </section>
+
+    <section id="clone" data-label="clone">
+      <h2>7. <code>clone()</code> and the <code>Cloneable</code> Marker</h2>
+      <p class="section-lead">Creates a copy of an object: a <b>shallow</b> copy by default. It only works if the class implements <code>Cloneable</code>; otherwise it throws <code>CloneNotSupportedException</code>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="cl-code">Copy</button><pre><code id="cl-code" class="language-java">class Student implements Cloneable {
+    String name;
+    College college;                 // mutable reference
+
+    @Override
+    public Student clone() {         // public + covariant return type
+        try {
+            Student copy = (Student) super.clone();   // shallow: shares college
+            copy.college = new College(college.name); // deep-copy mutable fields
+            return copy;
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);              // can't happen: we implement Cloneable
+        }
+    }
+}</code></pre></div>
+      <div class="callout"><p><b><code>Cloneable</code> is a marker interface:</b> it has no methods. It only marks a class as allowed to be cloned. Not every object should be cloneable (database connections, threads).</p></div>
+      <div class="callout warn"><p><b>In practice:</b> <code>clone()</code> is awkward (protected, checked exception, shallow by default). Most modern code uses a <b>copy constructor</b> instead: <code>new Student(other)</code>.</p></div>
+    </section>
+
+    <section id="finalize" data-label="finalize & threads">
+      <h2>8. <code>finalize()</code> and the Thread Methods</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag o">Deprecated</span><h3><code>finalize()</code></h3><p>Used to run before garbage collection. Deprecated since Java 9: it's unpredictable, slow and unsafe. Use try-with-resources and <code>AutoCloseable</code> to clean up.</p></div>
+        <div class="card"><span class="tag">Concurrency</span><h3><code>wait()</code> / <code>notify()</code> / <code>notifyAll()</code></h3><p>Low-level thread coordination on an object's monitor. Must be called inside <code>synchronized</code>. Covered in the concurrency chapters.</p></div>
+      </div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it: HashSet with Two "Equal" Students</h2>
+      <p class="section-lead">Pick which methods <code>Student</code> overrides, then add <code>s1</code> and <code>s2</code> (both <code>"Aditya", 28</code>) and look one up.</p>
+      <div class="demo-panel">
+        <div class="demo-label">1. Student overrides…</div>
+        <div class="demo-controls">
+          <button type="button" data-mode="none">Nothing</button>
+          <button type="button" data-mode="eq">equals() only</button>
+          <button type="button" data-mode="hc">hashCode() only</button>
+          <button type="button" data-mode="both">equals() + hashCode()</button>
+        </div>
+        <div class="demo-label">2. Run</div>
+        <div class="demo-controls">
+          <button type="button" data-act="add1">set.add(s1)</button>
+          <button type="button" data-act="add2">set.add(s2)</button>
+          <button type="button" data-act="contains">set.contains(new Student("Aditya", 28))</button>
+          <button type="button" data-act="reset">Reset</button>
+        </div>
+        <div class="buckets" id="buckets" aria-label="HashSet buckets"></div>
+        <div class="demo-output" id="hs-out" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>9. Where It Matters: DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag o">DSA (huge)</span><h3>Custom keys in HashMap / HashSet</h3><p>A custom object used as a key <b>must</b> override <code>equals</code> and <code>hashCode</code>. Forgetting this is the #1 silent bug in graph and DP problems keyed by state.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">record Point(int r, int c) {}   // equals + hashCode for free
+
+Set&lt;Point&gt; visited = new HashSet&lt;&gt;();
+visited.add(new Point(0, 0));
+visited.contains(new Point(0, 0));   // true</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Entities, Lombok, records</h3><p>JPA entities rely on well-behaved <code>equals</code>/<code>hashCode</code>. Lombok's <code>@EqualsAndHashCode</code> / <code>@Data</code> and Java records generate them for you.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">@Data   // generates getters, setters,
+        // equals, hashCode, toString
+public class UserDto {
+    private String name;
+    private String email;
+}</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>10. Quick Revision</h2>
+      <div class="rule">
+        <div><b>Root</b><span>Every class extends <code>Object</code> implicitly.</span></div>
+        <div><b>toString / getClass</b><span>Readable text / runtime type.</span></div>
+        <div class="hot"><b>equals</b><span>Default compares references. Override for value equality, with an <code>Object</code> parameter.</span></div>
+        <div class="hot"><b>hashCode</b><span>Override <code>equals</code> ⇒ override <code>hashCode</code> with the same fields.</span></div>
+        <div><b>clone</b><span>Needs the <code>Cloneable</code> marker. Shallow by default.</span></div>
+        <div><b>finalize</b><span>Deprecated. Don't use it.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of the Object class.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 22: The Object Class. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // HASHSET DEMO
+    // Identity hash codes are fixed per object; the value hash is shared by equal objects.
+    const ID = { s1: 1520, s2: 2753, probe: 3971 }, VALUE_HASH = 4418, N = 8;
+    const labels = { none: 'Nothing overridden', eq: 'equals() only', hc: 'hashCode() only', both: 'equals() + hashCode()' };
+    const bucketsEl = document.getElementById('buckets'), out = document.getElementById('hs-out');
+    let mode = 'none', set, log;
+    const hashOf = name => (mode === 'hc' || mode === 'both') ? VALUE_HASH : ID[name];
+    const eq = (a, b) => a === b || ((mode === 'eq' || mode === 'both'));
+    function reset() { set = Array.from({ length: N }, () => []); log = []; render(); }
+    function add(name) {
+      const h = hashOf(name), b = h % N;
+      const hit = set[b].find(x => eq(x, name));
+      if (hit) log.push(`set.add(${name}): hash ${h} → bucket ${b}, found equal ${hit} → NOT added (false)`);
+      else { set[b].push(name); log.push(`set.add(${name}): hash ${h} → bucket ${b}, no equal entry → added (true)`); }
+    }
+    function contains() {
+      const h = hashOf('probe'), b = h % N;
+      const hit = set[b].find(x => eq(x, 'probe'));
+      log.push(`set.contains(new Student): hash ${h} → bucket ${b} → ${hit ? 'equals() matches ' + hit + ' → TRUE' : set[b].length ? 'equals() finds no match → FALSE' : 'bucket empty → FALSE'}`);
+    }
+    function render() {
+      bucketsEl.replaceChildren(...set.map((items, i) => {
+        const d = document.createElement('div'); d.className = 'bucket';
+        const t = document.createElement('b'); t.textContent = 'bucket ' + i; d.appendChild(t);
+        items.forEach(x => { const e = document.createElement('div'); e.className = 'entry' + (set.flat().length > 1 ? ' dup' : ''); e.textContent = x; d.appendChild(e); });
+        return d;
+      }));
+      const size = set.flat().length;
+      const verdict = mode === 'both'
+        ? 'Both overridden: equal students share a bucket and equals() matches. Correct.'
+        : mode === 'eq' ? 'equals() alone: different hash codes put equal students in different buckets, so equals() is never even called.'
+        : mode === 'hc' ? 'hashCode() alone: same bucket, but default equals() compares references, so they still look different.'
+        : 'Default methods: every object is unique by identity.';
+      out.className = 'demo-output' + (log.length ? (mode === 'both' ? ' good' : ' bad') : '');
+      out.textContent = `Student overrides: ${labels[mode]}\n\n` + (log.length ? log.join('\n') : 'Run an operation.') + `\n\nset.size() = ${size}${size > 1 ? '   ← duplicate "equal" students!' : ''}\n${verdict}`;
+    }
+    document.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b === btn));
+      mode = btn.dataset.mode; reset();
+    }));
+    document.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', () => {
+      const a = btn.dataset.act;
+      if (a === 'reset') return reset();
+      if (a === 'add1') add('s1'); else if (a === 'add2') add('s2'); else contains();
+      render();
+    }));
+    document.querySelector('[data-mode="none"]').classList.add('active');
+    reset();
+
+    // FLASHCARDS
+    const cards = [
+      ['What is the root class of every Java class?', 'java.lang.Object. Every class extends it implicitly, even through a chain of parents.'],
+      ['What does the default toString() return?', 'ClassName@hexHashCode, e.g. Student@1b6d3586. Override it for readable output.'],
+      ['What does the default equals() compare?', 'References: it is the same as ==. Two separate objects with identical fields are NOT equal by default.'],
+      ['What is the equals/hashCode contract?', 'If a.equals(b) then a.hashCode() == b.hashCode(). The reverse is not required: equal hash codes can be a collision.'],
+      ['Why override hashCode when you override equals?', 'HashMap/HashSet find the bucket by hashCode first. Equal objects with different hash codes land in different buckets and are never compared.'],
+      ['What is wrong with equals(Student o)?', 'It overloads instead of overriding. The parameter must be Object, or collections keep using the default. Use @Override.'],
+      ['Easiest correct hashCode()?', 'return Objects.hash(field1, field2); using the same fields as equals().'],
+      ['getClass().getName() vs getSimpleName()?', 'getName() returns the fully-qualified name (com.school.Student). getSimpleName() returns just Student.'],
+      ['What is Cloneable?', 'A marker interface with no methods. It marks a class as allowed to be cloned; without it, clone() throws CloneNotSupportedException.'],
+      ['Is clone() a deep or shallow copy?', 'Shallow by default: reference fields are shared. Deep-copy mutable fields yourself, or prefer a copy constructor.'],
+      ['Why is finalize() deprecated?', 'It runs unpredictably (or never), slows GC and is unsafe. Use try-with-resources / AutoCloseable for cleanup.'],
+      ['Are arrays objects in Java?', 'Yes. int[] a = new int[5] is a heap object that extends Object, even though int is a primitive.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'class Student {} extends which class implicitly?', opts: ['Nothing', 'Object', 'Class', 'Serializable'], ans: 1, why: 'Every class without an explicit extends clause extends java.lang.Object.' },
+      { q: 'Two Students with identical fields, no overrides. s1.equals(s2)?', opts: ['true', 'false', 'Compile error', 'Depends on hashCode'], ans: 1, why: 'Default equals() compares references (s1 == s2). They are two different objects, so false.' },
+      { q: 'If a.equals(b) is true, which MUST also be true?', opts: ['a == b', 'a.hashCode() == b.hashCode()', 'a.toString().equals(b.toString())', 'a.getClass() == Object.class'], ans: 1, why: 'That is the contract: equal objects must have equal hash codes.' },
+      { q: 'Two objects have the same hashCode. Are they equal?', opts: ['Always', 'Never', 'Not necessarily, it may be a collision', 'Only if they are Strings'], ans: 2, why: 'Different objects can share a hash code (a collision). HashMap then uses equals() to tell them apart.' },
+      { q: 'You override equals() but not hashCode(), then add two equal Students to a HashSet. Size?', opts: ['1', '2 (most likely)', '0', 'Exception'], ans: 1, why: 'Different default hash codes send them to different buckets, so equals() is never called and both are stored.' },
+      { q: 'What is wrong with public boolean equals(Student o)?', opts: ['Nothing', 'It overloads instead of overriding equals(Object)', 'It must be static', 'It must return int'], ans: 1, why: 'The parameter type must be Object to override. Otherwise HashSet and others still call the default equals.' },
+      { q: 'What happens if a class does NOT implement Cloneable and calls super.clone()?', opts: ['Deep copy', 'Shallow copy', 'CloneNotSupportedException', 'Returns null'], ans: 2, why: 'Object.clone() checks for the Cloneable marker and throws CloneNotSupportedException without it.' },
+      { q: 'Default clone() makes a…', opts: ['Deep copy', 'Shallow copy', 'Reference copy (same object)', 'Serialized copy'], ans: 1, why: 'Fields are copied as-is, so reference fields still point to the same objects. Deep copy is up to you.' },
+      { q: 'Which Object method is deprecated?', opts: ['toString()', 'hashCode()', 'finalize()', 'getClass()'], ans: 2, why: 'finalize() is deprecated (Java 9+) because it is unpredictable and unsafe. Use AutoCloseable instead.' },
+      { q: 'Easiest way to get correct equals/hashCode for a DSA state key?', opts: ['Use a record', 'Use clone()', 'Use toString() as the key', 'Make it static'], ans: 0, why: 'A record like record Point(int r, int c) {} generates equals and hashCode over all components.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((q, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${q.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        q.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === q.ans ? 'right' : 'wrong');
+            if (oi !== q.ans) opts.children[q.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = q.why; opts.after(w);
+            answered++; if (oi === q.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
