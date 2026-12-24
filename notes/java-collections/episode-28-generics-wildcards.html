@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 28 notes on Java generics part 2: invariance, covariant arrays, bounded type parameters, wildcards, ? extends and ? super, PECS, type erasure.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E28%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Generics II: Wildcards, PECS &amp; Erasure · Chapter 28</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Strings, Generics &amp; Collections · Chapter 28</p>
+      <h1><em>Generics</em> II<br>Wildcards, PECS &amp; Erasure</h1>
+      <p class="lead">Three deep ideas: why <code>List&lt;Dog&gt;</code> is <b>not</b> a <code>List&lt;Animal&gt;</code> (invariance), how wildcards (<code>?</code>) bring back flexibility through the <b>PECS</b> rule, and what the JVM actually sees at runtime (<b>type erasure</b>).</p>
+      <div class="pills"><span class="pill o">invariance</span><span class="pill">bounded &lt;T extends&gt;</span><span class="pill v">? extends</span><span class="pill m">? super</span><span class="pill">PECS</span><span class="pill">type erasure</span></div>
+      <div class="callout" style="margin-top:22px"><p>Builds on <a href="episode-27-generics-type-safety.html">Chapter 27 (Generics I: Type Safety &amp; Casting)</a>.</p></div>
+    </section>
+
+    <section id="invariance" data-label="Invariance">
+      <h2>1. Generics Are Invariant</h2>
+      <p class="section-lead">A Dog is an Animal, so <code>Animal a = new Dog();</code> works. That relationship does <b>not</b> carry over to generic types.</p>
+      <div class="code"><button class="copy" type="button" data-copy="inv-code">Copy</button><pre><code id="inv-code" class="language-java">class Animal { }
+class Dog extends Animal { void bark() { } }
+class Cat extends Animal { }
+
+Animal a = new Dog();            // ✓ Dog is-a Animal
+
+List&lt;Dog&gt; dogs = new ArrayList&lt;&gt;();
+List&lt;Animal&gt; animals = dogs;     // ✗ COMPILE ERROR
+// Dog is-a Animal, but List&lt;Dog&gt; is NOT a List&lt;Animal&gt;</code></pre></div>
+      <div class="callout"><p><b>The rule:</b> if A is a subtype of B, <code>Generic&lt;A&gt;</code> is <b>not</b> a subtype of <code>Generic&lt;B&gt;</code>. Generics are <b>invariant</b>.</p></div>
+    </section>
+
+    <section id="why" data-label="Why invariant">
+      <h2>2. Why? Type Safety Would Break</h2>
+      <p class="section-lead">If <code>List&lt;Animal&gt; animals = dogs;</code> were allowed, you could slip a Cat into the dog list.</p>
+      <div class="code"><button class="copy" type="button" data-copy="why-code">Copy</button><pre><code id="why-code" class="language-java">List&lt;Animal&gt; animals = dogs;   // suppose this were allowed…
+animals.add(new Cat());         // it's really the dog list, so a Cat is now inside it
+
+for (Dog d : dogs) {
+    d.bark();                   // 💥 a Cat can't bark()
+}</code></pre></div>
+      <div class="callout mint"><p>Invariance rules out this whole class of bug <b>at compile time</b>.</p></div>
+    </section>
+
+    <section id="arrays" data-label="Covariant arrays">
+      <h2>3. Arrays Are Covariant, but Unsafe</h2>
+      <p class="section-lead">Arrays <b>do</b> allow it (they're <b>covariant</b>). That's exactly why they're dangerous: the error just moves to runtime.</p>
+      <div class="code"><button class="copy" type="button" data-copy="arr-code">Copy</button><pre><code id="arr-code" class="language-java">Dog[] dogs = new Dog[10];
+Animal[] animals = dogs;     // ✓ allowed: arrays are covariant
+animals[0] = new Cat();      // 💥 ArrayStoreException at RUNTIME</code></pre></div>
+      <div class="callout warn"><p>Arrays remember their element type at runtime and check every store. Generics chose invariance so this mistake is caught <b>at compile time</b> instead.</p></div>
+    </section>
+
+    <section id="bounded" data-label="Bounded types">
+      <h2>4. Bounded Type Parameters: <code>&lt;T extends X&gt;</code></h2>
+      <p class="section-lead">A plain <code>T</code> could be anything, so you can only call <code>Object</code> methods on it. A <b>bound</b> limits what T can be, which lets you call that type's methods.</p>
+      <div class="code"><button class="copy" type="button" data-copy="bound-code">Copy</button><pre><code id="bound-code" class="language-java">class Calculator&lt;T extends Number&gt; {      // T must be Number or a subclass
+    private final T value;
+    Calculator(T value) { this.value = value; }
+    double doubled() { return value.doubleValue() * 2; }   // ✓ Number method
+}
+new Calculator&lt;Integer&gt;(5);   // ✓
+new Calculator&lt;Double&gt;(2.5);  // ✓
+new Calculator&lt;String&gt;("x");  // ✗ compile error: String is not a Number
+
+// Generic method with a bound: works for anything comparable to itself
+static &lt;T extends Comparable&lt;T&gt;&gt; T max(List&lt;T&gt; list) {
+    T best = list.get(0);
+    for (T x : list) if (x.compareTo(best) &gt; 0) best = x;   // ✓ compareTo available
+    return best;
+}
+
+// Multiple bounds: a class first (if any), then interfaces, joined with &amp;
+static &lt;T extends Number &amp; Comparable&lt;T&gt;&gt; T clampMax(T a, T b) { … }</code></pre></div>
+      <div class="callout"><p><b><code>extends</code> means "is a subtype of" here, for classes <i>and</i> interfaces.</b> There's no <code>&lt;T implements X&gt;</code>. Also note the difference: <code>&lt;T extends X&gt;</code> <b>declares</b> a type parameter you can name and reuse, while <code>? extends X</code> (below) is an <b>unnamed</b> wildcard used at a single use site.</p></div>
+    </section>
+
+    <section id="wildcard" data-label="Wildcard ?">
+      <h2>5. Wildcards: the <code>?</code> Type</h2>
+      <p class="section-lead">A wildcard <code>?</code> means "a list of <b>some specific</b> type, but we don't know which". It lets one method accept many list types.</p>
+      <div class="code"><button class="copy" type="button" data-copy="wild-code">Copy</button><pre><code id="wild-code" class="language-java">void printAll(List&lt;?&gt; list) {           // accepts List&lt;String&gt;, List&lt;Dog&gt;, …
+    Object obj = list.get(0);            // ✓ read as Object
+    list.add("Hello");                   // ✗ compile error: unknown element type
+    list.add(null);                      // ✓ the only thing you can add
+    list.size(); list.clear();           // ✓ methods that don't depend on the type
+}</code></pre></div>
+      <div class="callout warn"><p><code>List&lt;?&gt;</code> is <b>not</b> the same as <code>List&lt;Object&gt;</code>. <code>List&lt;Object&gt;</code> accepts adds of anything but only matches an actual <code>List&lt;Object&gt;</code> argument. <code>List&lt;?&gt;</code> matches any list but accepts no adds.</p></div>
+    </section>
+
+    <section id="extends" data-label="? extends">
+      <h2>6. Upper Bound: <code>? extends T</code> (Producer / Read)</h2>
+      <p class="section-lead"><code>&lt;? extends Animal&gt;</code> means "Animal or any subtype". Good for <b>reading</b>: everything is at least an Animal. You can't add, because the exact type is unknown.</p>
+      <div class="code"><button class="copy" type="button" data-copy="ext-code">Copy</button><pre><code id="ext-code" class="language-java">void feedAll(List&lt;? extends Animal&gt; list) {
+    Animal a = list.get(0);       // ✓ safe to read as Animal
+    list.add(new Dog());          // ✗ could be a List&lt;Cat&gt;
+    list.add(new Animal());       // ✗ could be a List&lt;Dog&gt;
+}
+feedAll(dogs);      // ✓ List&lt;Dog&gt;
+feedAll(cats);      // ✓ List&lt;Cat&gt;
+feedAll(animals);   // ✓ List&lt;Animal&gt;</code></pre></div>
+      <div class="callout mint"><p>This is <b>covariance</b>: the list <b>produces</b> values that you read out.</p></div>
+    </section>
+
+    <section id="super" data-label="? super">
+      <h2>7. Lower Bound: <code>? super T</code> (Consumer / Write)</h2>
+      <p class="section-lead"><code>&lt;? super Animal&gt;</code> means "Animal or any supertype". Good for <b>writing</b>: an Animal (or a Dog or Cat) fits in any of those lists. Reads come back only as <code>Object</code>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="sup-code">Copy</button><pre><code id="sup-code" class="language-java">void addPets(List&lt;? super Animal&gt; list) {
+    list.add(new Animal());       // ✓
+    list.add(new Dog());          // ✓ a Dog is an Animal, so it fits too
+    list.add(new Object());       // ✗ might be a List&lt;Animal&gt;
+    Animal a = list.get(0);       // ✗ could be a List&lt;Object&gt;
+    Object o = list.get(0);       // ✓ everything is an Object
+}
+addPets(animals);   // ✓ List&lt;Animal&gt;
+addPets(objects);   // ✓ List&lt;Object&gt;
+addPets(dogs);      // ✗ List&lt;Dog&gt; can't hold an Animal</code></pre></div>
+      <div class="callout mint"><p>This is <b>contravariance</b>: the list <b>consumes</b> values that you write in.</p></div>
+    </section>
+
+    <section id="pecs" data-label="PECS">
+      <h2>8. The PECS Rule</h2>
+      <table>
+        <thead><tr><th>Declaration</th><th>Variance</th><th>Read as T?</th><th>Write T?</th><th>Use for</th></tr></thead>
+        <tbody>
+          <tr><td><code>List&lt;? extends T&gt;</code></td><td>Covariant</td><td>✓</td><td>✗</td><td>Reading (Producer)</td></tr>
+          <tr><td><code>List&lt;? super T&gt;</code></td><td>Contravariant</td><td>✗ (only Object)</td><td>✓</td><td>Writing (Consumer)</td></tr>
+          <tr><td><code>List&lt;T&gt;</code></td><td>Invariant</td><td>✓</td><td>✓</td><td>Both, for exactly T</td></tr>
+          <tr><td><code>List&lt;?&gt;</code></td><td>Unknown</td><td>✗ (only Object)</td><td>✗</td><td>Type-independent work: size, clear, print</td></tr>
+        </tbody>
+      </table>
+      <div class="rule">
+        <div class="hot"><b>PECS</b><span><b>P</b>roducer <b>E</b>xtends, <b>C</b>onsumer <b>S</b>uper. If a structure <i>gives</i> you values, use <code>extends</code>. If it <i>receives</i> values, use <code>super</code>.</span></div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy="copy-code">Copy</button><pre><code id="copy-code" class="language-java">// The textbook example from java.util.Collections:
+public static &lt;T&gt; void copy(List&lt;? super T&gt; dest,      // consumer → super
+                            List&lt;? extends T&gt; src)     // producer → extends
+
+List&lt;Number&gt; nums = new ArrayList&lt;&gt;(List.of(0, 0));
+List&lt;Integer&gt; ints = List.of(1, 2);
+Collections.copy(nums, ints);   // ✓ T = Integer: copy Integers into a Number list</code></pre></div>
+    </section>
+
+    <section id="erasure" data-label="Type erasure">
+      <h2>9. Type Erasure: Does the JVM Know About Generics?</h2>
+      <p class="section-lead"><b>No.</b> Generics exist only at compile time. The compiler checks the types, then <b>erases</b> the type parameters, so at runtime the JVM sees plain non-generic classes.</p>
+      <div class="grid2">
+        <div class="code"><pre><code class="language-java">// Compile time
+class Box&lt;T&gt; {
+    T value;
+}
+class Pair&lt;T, U&gt; {
+    T first; U second;
+}
+class NumBox&lt;T extends Number&gt; {
+    T value;
+}</code></pre></div>
+        <div class="code"><pre><code class="language-java">// Runtime, after erasure
+class Box {
+    Object value;
+}
+class Pair {
+    Object first; Object second;
+}
+class NumBox {
+    Number value;
+}</code></pre></div>
+      </div>
+      <h3 style="margin-top:26px">The three erasure rules</h3>
+      <div class="rule">
+        <div><b>1. No bound → Object</b><span><code>&lt;T&gt;</code> becomes <code>Object</code>.</span></div>
+        <div><b>2. Bounded → the (first) bound</b><span><code>&lt;T extends Number&gt;</code> becomes <code>Number</code>. With <code>Number &amp; Comparable</code>, the first bound is used.</span></div>
+        <div class="hot"><b>3. Casts inserted</b><span><code>Integer x = b.get();</code> becomes <code>Integer x = (Integer) b.get();</code></span></div>
+      </div>
+      <div class="callout mint"><p>Why erasure? Generics arrived in Java 5. Erasing them let new generic code run alongside old non-generic code and libraries on the same JVM (backward compatibility).</p></div>
+    </section>
+
+    <section id="consequences" data-label="Consequences">
+      <h2>10. Consequences of Erasure</h2>
+      <p class="section-lead">Because the type argument is gone at runtime, anything that needs it at runtime is impossible.</p>
+      <div class="code"><button class="copy" type="button" data-copy="cons-code">Copy</button><pre><code id="cons-code" class="language-java">List&lt;String&gt; strs = new ArrayList&lt;&gt;();
+List&lt;Integer&gt; ints = new ArrayList&lt;&gt;();
+strs.getClass() == ints.getClass();         // true: both are just ArrayList
+
+if (strs instanceof List&lt;String&gt;) { }       // ✗ compile error: type is erased
+if (strs instanceof List&lt;?&gt;) { }            // ✓ the unbounded wildcard is fine
+
+class Box&lt;T&gt; {
+    T make()     { return new T(); }        // ✗ can't instantiate T
+    T[] arr()    { return new T[10]; }      // ✗ can't create a generic array
+    static T shared;                        // ✗ static field can't use T
+}
+
+void handle(List&lt;String&gt; l)  { }
+void handle(List&lt;Integer&gt; l) { }           // ✗ same erasure: both are handle(List)</code></pre></div>
+      <div class="callout"><p><b>Workaround for <code>new T()</code>:</b> pass the class or a factory in: <code>Box(Class&lt;T&gt; type)</code> then <code>type.getDeclaredConstructor().newInstance()</code>, or <code>Box(Supplier&lt;T&gt; factory)</code> then <code>factory.get()</code>.</p></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Wildcard checker</h3>
+        <p class="section-lead" style="margin-top:6px">Pick a parameter type, the list you pass in, and an operation inside the method. Hierarchy: <code>Object</code> ← <code>Animal</code> ← <code>Dog</code>, <code>Cat</code>.</p>
+        <div class="demo-label">Method parameter</div>
+        <div class="demo-controls" data-wg="param">
+          <button type="button" data-v="exact">List&lt;Animal&gt;</button>
+          <button type="button" data-v="extends">List&lt;? extends Animal&gt;</button>
+          <button type="button" data-v="super">List&lt;? super Animal&gt;</button>
+          <button type="button" data-v="any">List&lt;?&gt;</button>
+        </div>
+        <div class="demo-label">Argument passed in</div>
+        <div class="demo-controls" data-wg="arg">
+          <button type="button" data-v="Object">List&lt;Object&gt;</button>
+          <button type="button" data-v="Animal">List&lt;Animal&gt;</button>
+          <button type="button" data-v="Dog">List&lt;Dog&gt;</button>
+          <button type="button" data-v="Cat">List&lt;Cat&gt;</button>
+        </div>
+        <div class="demo-label">Operation inside the method</div>
+        <div class="demo-controls" data-wg="op">
+          <button type="button" data-v="readAnimal">Animal a = list.get(0)</button>
+          <button type="button" data-v="readObject">Object o = list.get(0)</button>
+          <button type="button" data-v="addDog">list.add(new Dog())</button>
+          <button type="button" data-v="addAnimal">list.add(new Animal())</button>
+          <button type="button" data-v="addObject">list.add(new Object())</button>
+        </div>
+        <div class="demo-output" id="wc-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Poison the dog list: array vs <code>List</code></h3>
+        <p class="section-lead" style="margin-top:6px">Run the same three steps on an array and on a generic list, and compare when each mistake is caught.</p>
+        <div class="demo-controls">
+          <button type="button" data-pz="alias">1. view as Animals</button>
+          <button type="button" data-pz="cat">2. store a Cat</button>
+          <button type="button" data-pz="bark">3. make every dog bark()</button>
+          <button type="button" data-pz="reset">Reset</button>
+        </div>
+        <div class="boxes">
+          <div class="box-col"><h4>Dog[] (covariant)</h4><div class="demo-output" id="pz-arr"></div></div>
+          <div class="box-col"><h4>List&lt;Dog&gt; (invariant)</h4><div class="demo-output" id="pz-list"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>11. Where It Matters: DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">DSA</span><h3>Bounds in the standard library</h3><p>Generic methods like <code>max</code> and <code>Collections.sort</code> use exactly these bounds; PECS explains their signatures.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">// java.util.Collections
+static &lt;T extends Comparable&lt;? super T&gt;&gt;
+    void sort(List&lt;T&gt; list);
+
+// ? super T: a Dog list can be sorted with
+// a Comparable&lt;Animal&gt; defined on the parent
+static double sum(List&lt;? extends Number&gt; xs) {
+    double s = 0;
+    for (Number n : xs) s += n.doubleValue();
+    return s;   // works for Integer, Double, Long lists
+}</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Recovering erased types</h3><p>Because of erasure, <code>List&lt;User&gt;.class</code> doesn't exist. Spring uses <code>ParameterizedTypeReference</code> (and Jackson uses <code>TypeReference</code>) to capture the full type in an anonymous subclass.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">List&lt;User&gt; users = restTemplate.exchange(
+    "/users", HttpMethod.GET, null,
+    new ParameterizedTypeReference&lt;List&lt;User&gt;&gt;() {}
+).getBody();
+
+ResponseEntity&lt;?&gt; any = ResponseEntity.ok(body);</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>12. Quick Revision</h2>
+      <div class="rule">
+        <div><b>Invariant</b><span><code>List&lt;Dog&gt;</code> is not a <code>List&lt;Animal&gt;</code>. Arrays are covariant but throw <code>ArrayStoreException</code>.</span></div>
+        <div><b>Bounded T</b><span><code>&lt;T extends Number&gt;</code> restricts T and unlocks its methods.</span></div>
+        <div class="hot"><b>? extends T</b><span>Read as T, can't add. Producer, covariant.</span></div>
+        <div class="mint-bg"><b>? super T</b><span>Add T, read only as Object. Consumer, contravariant.</span></div>
+        <div><b>PECS</b><span>Producer Extends, Consumer Super.</span></div>
+        <div><b>Erasure</b><span>Types vanish at runtime (Object or the bound, plus casts). No <code>new T()</code>, <code>new T[]</code> or <code>instanceof List&lt;String&gt;</code>.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of wildcards, PECS and erasure.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 28: Wildcards in Generics. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // WILDCARD CHECKER
+    const SUPERS = { Object: ['Object'], Animal: ['Animal', 'Object'], Dog: ['Dog', 'Animal', 'Object'], Cat: ['Cat', 'Animal', 'Object'] };
+    const isA = (sub, sup) => SUPERS[sub].includes(sup);
+    const PARAM = { exact: 'List<Animal>', extends: 'List<? extends Animal>', super: 'List<? super Animal>', any: 'List<?>' };
+    const OPS = { readAnimal: 'Animal a = list.get(0);', readObject: 'Object o = list.get(0);', addDog: 'list.add(new Dog());', addAnimal: 'list.add(new Animal());', addObject: 'list.add(new Object());' };
+    const ws = { param: 'extends', arg: 'Dog', op: 'readAnimal' };
+    const wcOut = document.getElementById('wc-out');
+    function accepts(p, a) {
+      if (p === 'exact') return a === 'Animal';
+      if (p === 'extends') return isA(a, 'Animal');
+      if (p === 'super') return isA('Animal', a);
+      return true;
+    }
+    function opResult(p, op) {
+      if (op === 'readObject') return [true, 'Every element is at least an Object, whatever the list type.'];
+      if (op === 'readAnimal') {
+        if (p === 'exact') return [true, 'The list holds exactly Animals.'];
+        if (p === 'extends') return [true, 'Whatever the subtype, every element is at least an Animal. This is the "producer" side of PECS.'];
+        if (p === 'super') return [false, 'The list might be a List<Object>, whose elements are not guaranteed to be Animals. Reads come back only as Object.'];
+        return [false, 'The element type is unknown, so reads come back only as Object.'];
+      }
+      const item = op === 'addDog' ? 'Dog' : op === 'addAnimal' ? 'Animal' : 'Object';
+      if (p === 'extends') return [false, `The list might really be a List<${item === 'Dog' ? 'Cat' : 'Dog'}>, so the compiler can't allow adding a ${item}. You can't write to "? extends" (except null).`];
+      if (p === 'any') return [false, 'The element type is unknown, so nothing except null can be added.'];
+      if (isA(item, 'Animal')) return [true, p === 'super' ? `Whatever the real list is (Animal or Object), a ${item} fits in it. This is the "consumer" side of PECS.` : `A ${item} is an Animal.`];
+      return [false, `The list might be a List<Animal>, and a plain Object is not an Animal.`];
+    }
+    function renderWc() {
+      document.querySelectorAll('[data-wg]').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === ws[g.dataset.wg])));
+      const { param, arg, op } = ws;
+      const call = accepts(param, arg);
+      const [ok, why] = opResult(param, op);
+      const callWhy = call
+        ? `✓ The call compiles: List<${arg}> matches ${PARAM[param]}.`
+        : `✗ The call does NOT compile: List<${arg}> is not a ${PARAM[param]}.` + (param === 'exact' ? ' (Generics are invariant.)' : param === 'extends' ? ' Object is not a subtype of Animal.' : param === 'super' ? ` ${arg} is not a supertype of Animal.` : '');
+      wcOut.className = 'demo-output ' + (call && ok ? 'good' : 'bad');
+      wcOut.textContent =
+        `void m(${PARAM[param]} list) {\n    ${OPS[op]}   ${ok ? '// ✓ compiles' : '// ✗ compile error'}\n}\nm(new ArrayList<${arg}>());\n\n` +
+        `${callWhy}\n${ok ? '✓' : '✗'} Inside the method: ${why}`;
+    }
+    document.querySelectorAll('[data-wg]').forEach(g => g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { ws[g.dataset.wg] = b.dataset.v; renderWc(); })));
+    renderWc();
+
+    // POISON DEMO
+    const arrOut = document.getElementById('pz-arr'), listOut = document.getElementById('pz-list');
+    let arrLog, listLog, arrState, listState;
+    function resetPz() {
+      arrLog = ['Dog[] dogs = { new Dog() };']; listLog = ['List<Dog> dogs = new ArrayList<>(List.of(new Dog()));'];
+      arrState = { alias: false }; listState = { alias: false, blocked: false };
+      paintPz(null, null);
+    }
+    function paintPz(ac, lc) {
+      arrOut.className = 'demo-output' + (ac ? ' ' + ac : ''); arrOut.textContent = arrLog.join('\n');
+      listOut.className = 'demo-output' + (lc ? ' ' + lc : ''); listOut.textContent = listLog.join('\n');
+    }
+    document.querySelectorAll('[data-pz]').forEach(btn => btn.addEventListener('click', () => {
+      const a = btn.dataset.pz; let ac = null, lc = null;
+      if (a === 'reset') return resetPz();
+      if (a === 'alias') {
+        if (!arrState.alias) { arrState.alias = true; arrLog.push('Animal[] animals = dogs;   ✓ compiles (arrays are covariant)'); }
+        if (!listState.alias) { listState.alias = true; listState.blocked = true; listLog.push('List<Animal> animals = dogs;\n✗ COMPILE ERROR: incompatible types\n  (caught before the program runs; nothing below can execute)'); lc = 'good'; }
+      }
+      if (a === 'cat') {
+        if (!arrState.alias) arrLog.push('(do step 1 first)');
+        else { arrLog.push('animals[0] = new Cat();\n💥 ArrayStoreException at RUNTIME: Cat'); ac = 'bad'; }
+        listLog.push(listState.blocked ? '(never runs: step 1 did not compile)' : '(do step 1 first)'); lc = listState.blocked ? 'good' : null;
+      }
+      if (a === 'bark') {
+        arrLog.push(arrState.alias ? 'for (Dog d : dogs) d.bark();\n(the program already crashed at step 2)' : 'for (Dog d : dogs) d.bark();   ✓ Woof');
+        ac = arrState.alias ? 'bad' : null;
+        listLog.push(listState.blocked ? '(never runs: step 1 did not compile)' : 'for (Dog d : dogs) d.bark();   ✓ Woof');
+        lc = listState.blocked ? 'good' : null;
+      }
+      paintPz(ac, lc);
+    }));
+    resetPz();
+
+    // FLASHCARDS
+    const cards = [
+      ['Is List<Dog> a subtype of List<Animal>?', 'No. Generics are invariant: Dog extends Animal does not make List<Dog> a List<Animal>.'],
+      ['Why are generics invariant?', 'Otherwise you could add a Cat through a List<Animal> view of a List<Dog>, and the dog list would be corrupted.'],
+      ['Arrays vs generics: covariance?', 'Arrays are covariant (Animal[] a = new Dog[1] compiles) but a wrong store throws ArrayStoreException at runtime. Generics catch it at compile time.'],
+      ['What does <T extends Number> do?', 'Restricts T to Number or its subclasses, and lets you call Number methods (like doubleValue()) on T.'],
+      ['<T extends X> vs ? extends X?', '<T extends X> declares a named type parameter you can reuse. ? extends X is an unnamed wildcard at one use site.'],
+      ['What can you add to a List<?>?', 'Only null. Reads come back as Object.'],
+      ['List<? extends Animal>: read or write?', 'Read as Animal. You cannot add (except null): it might be a List<Cat>. Producer, covariant.'],
+      ['List<? super Animal>: read or write?', 'Add Animal (or Dog, Cat). Reads come back only as Object: it might be a List<Object>. Consumer, contravariant.'],
+      ['What does PECS stand for?', 'Producer Extends, Consumer Super. Collections.copy(List<? super T> dest, List<? extends T> src) is the classic example.'],
+      ['What is type erasure?', 'The compiler checks generic types, then removes them: T becomes Object (or its bound) and casts are inserted. The JVM sees no generics.'],
+      ['Why did Java choose erasure?', 'Backward compatibility: generic code (Java 5+) runs on the same JVM and alongside old non-generic libraries.'],
+      ['Name three things erasure forbids.', 'new T(), new T[n], instanceof List<String>. Also static fields of type T, and overloads that differ only in type arguments.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'List<Animal> animals = new ArrayList<Dog>();', opts: ['Compiles', 'Compile error', 'Runtime error'], ans: 1, why: 'Generics are invariant: ArrayList<Dog> is not a List<Animal>.' },
+      { q: 'Animal[] a = new Dog[2]; a[0] = new Cat(); what happens?', opts: ['Works fine', 'Compile error', 'ArrayStoreException at runtime', 'ClassCastException'], ans: 2, why: 'Arrays are covariant so it compiles, but the runtime check on the store fails.' },
+      { q: 'In List<? extends Number> nums, which line compiles?', opts: ['nums.add(1)', 'nums.add(1.5)', 'Number n = nums.get(0)', 'nums.add(new Object())'], ans: 2, why: 'You can read as Number. You cannot add: it might be a List<Double> or a List<Integer>.' },
+      { q: 'In List<? super Integer> list, which line compiles?', opts: ['Integer i = list.get(0)', 'list.add(42)', 'Number n = list.get(0)', 'list.add("x")'], ans: 1, why: 'Any List<Integer>, List<Number> or List<Object> can accept an Integer. Reads only come back as Object.' },
+      { q: 'A method that only READS elements from a collection should take…', opts: ['List<? super T>', 'List<? extends T>', 'List<Object>', 'Object[]'], ans: 1, why: 'The collection produces values: Producer Extends.' },
+      { q: 'Which can accept List<Object>?', opts: ['List<? extends Animal>', 'List<? super Animal>', 'List<Animal>', 'None'], ans: 1, why: '? super Animal means Animal or a supertype, and Object is a supertype of Animal.' },
+      { q: 'After erasure, class Box<T extends Number> { T v; } becomes…', opts: ['class Box { Object v; }', 'class Box { Number v; }', 'class Box { T v; }', 'class Box<Number> { … }'], ans: 1, why: 'A bounded type parameter erases to its (first) bound.' },
+      { q: 'new ArrayList<String>().getClass() == new ArrayList<Integer>().getClass()?', opts: ['true', 'false', 'Compile error'], ans: 0, why: 'Erasure: at runtime both are plain ArrayList.' },
+      { q: 'Which compiles?', opts: ['if (x instanceof List<String>)', 'T t = new T();', 'if (x instanceof List<?>)', 'T[] a = new T[5];'], ans: 2, why: 'The unbounded wildcard needs no runtime type info. The others need the erased type argument.' },
+      { q: 'Valid way to require T to be both a Number and Comparable?', opts: ['<T extends Number, Comparable<T>>', '<T extends Number & Comparable<T>>', '<T implements Comparable<T> extends Number>', '<T super Number>'], ans: 1, why: 'Multiple bounds are joined with &, with the class (if any) first.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
