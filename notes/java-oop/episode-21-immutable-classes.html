@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 21 notes on Java immutable classes: final class, private final fields, no setters, defensive copying, records, thread safety.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E21%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Immutable Classes · Chapter 21</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);color:var(--ink);font-size:14px}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card h3{font-size:17px;line-height:1.4}.quiz-card{padding:16px}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Object-Oriented Java · Chapter 21</p>
+      <h1><em>Immutable</em> Classes<br>&amp; Defensive Copying</h1>
+      <p class="lead">An immutable object's state can <b>never change</b> after it is created. Once it's built, its fields are fixed for good. <code>String</code> and the wrapper classes work this way.</p>
+      <div class="pills"><span class="pill v">final class</span><span class="pill v">private final fields</span><span class="pill o">no setters</span><span class="pill m">defensive copy</span><span class="pill">thread safety</span></div>
+    </section>
+
+    <section id="mutable" data-label="Mutable vs Immutable">
+      <h2>1. Mutable vs Immutable</h2>
+      <p class="section-lead">A normal class with setters is <b>mutable</b>: anyone holding a reference can change it later.</p>
+      <div class="code"><button class="copy" type="button" data-copy="mut-code">Copy</button><pre><code id="mut-code" class="language-java">class Student {
+    int age;
+    String name;
+
+    Student(int age, String name) { this.age = age; this.name = name; }
+
+    void setName(String n) { this.name = n; }   // mutable!
+}
+
+Student s1 = new Student(28, "Aditya");
+s1.setName("Rohit");   // state changed after creation</code></pre></div>
+      <div class="callout"><p>An immutable class takes that ability away entirely. To get a "changed" version you create a <b>new object</b>, the same way <code>"abc".toUpperCase()</code> returns a new String instead of changing the original.</p></div>
+    </section>
+
+    <section id="rules" data-label="The rules">
+      <h2>2. Rules of an Immutable Class</h2>
+      <table>
+        <thead><tr><th>Rule</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Mark the class <code>final</code></td><td>No subclass can add mutable behaviour or override getters</td></tr>
+          <tr><td>Make fields <code>private final</code></td><td>Can't be reassigned, and can't be reached directly</td></tr>
+          <tr><td>No setters</td><td>No way to change state after construction</td></tr>
+          <tr><td>Set every field in the constructor</td><td>The single point where state is fixed</td></tr>
+          <tr><td><b>Defensively copy mutable fields</b></td><td>Copy on the way in <i>and</i> the way out (section 4)</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="rules-code">Copy</button><pre><code id="rules-code" class="language-java">public final class Student {            // 1. final class
+    private final String name;          // 2. private final fields
+    private final int    age;
+
+    public Student(String name, int age) {  // 4. set only here
+        this.name = name;
+        this.age  = age;
+    }
+
+    public String getName() { return name; }   // 3. getters only
+    public int    getAge()  { return age; }
+
+    // "Changing" returns a NEW object
+    public Student withAge(int newAge) {
+        return new Student(name, newAge);
+    }
+}</code></pre></div>
+      <div class="callout mint"><p><b>Why the String field is safe without copying:</b> <code>String</code> is itself immutable, so sharing the reference can't hurt. Copying is only needed for <b>mutable</b> field types.</p></div>
+    </section>
+
+    <section id="leak" data-label="The hidden leak">
+      <h2>3. The Hidden Leak: Mutable Reference Fields</h2>
+      <p class="section-lead">The rules above aren't enough when a field is itself a <b>mutable object</b>. <code>final</code> stops the reference from being reassigned, but it doesn't stop the object it points to from changing.</p>
+      <div class="code"><button class="copy" type="button" data-copy="leak-code">Copy</button><pre><code id="leak-code" class="language-java">class College {                         // mutable
+    String name, address;
+    College(String name, String address) { this.name = name; this.address = address; }
+}
+
+final class Student {
+    private final College college;
+    Student(College c) { this.college = c; }          // stores the SAME reference
+    public College getCollege() { return college; }   // hands it back out
+}
+
+College c = new College("IITG", "Assam");
+Student s = new Student(c);
+
+c.name = "IITB";                  // ✗ leak 1: caller still holds the original
+s.getCollege().name = "IITD";     // ✗ leak 2: getter returned the internal object</code></pre></div>
+      <div class="diagram">Stack                Heap
+c ─────────────┐
+               ├──→ College { name: "IITB" → "IITD" }   ← ONE shared object
+s.college ─────┘
+getCollege() returns the same reference, so anyone can mutate it</div>
+      <div class="callout warn"><p><b>The shallow-copy trap:</b> the constructor stored the caller's reference, and the getter returned it. Everything points at the same heap object, so outsiders can still change it. Real immutability needs <b>defensive copying</b>.</p></div>
+    </section>
+
+    <section id="defensive" data-label="Defensive copy">
+      <h2>4. Defensive Copying</h2>
+      <p class="section-lead">Copy the mutable object on the way <b>in</b> (constructor) and on the way <b>out</b> (getter), so no outside reference ever touches your internal one.</p>
+      <div class="code"><button class="copy" type="button" data-copy="def-code">Copy</button><pre><code id="def-code" class="language-java">public final class Student {
+    private final String  name;
+    private final int     age;
+    private final College college;
+
+    public Student(String name, int age, College college) {
+        this.name = name;
+        this.age  = age;
+        this.college = new College(college.name, college.address);   // copy IN
+    }
+
+    public College getCollege() {
+        return new College(college.name, college.address);           // copy OUT
+    }
+}</code></pre></div>
+      <div class="rule">
+        <div class="hot"><b>Copy in</b><span>Stops the caller changing your state through the reference they passed in.</span></div>
+        <div class="hot"><b>Copy out</b><span>Stops the caller changing your state through the reference you hand back.</span></div>
+        <div class="mint-bg"><b>Result</b><span>Your internal <code>College</code> is private and independent. Nobody outside can reach it.</span></div>
+      </div>
+
+      <h3 style="margin-top:28px">Collections and dates need the same treatment</h3>
+      <div class="code"><button class="copy" type="button" data-copy="coll-code">Copy</button><pre><code id="coll-code" class="language-java">public final class Course {
+    private final List&lt;String&gt; topics;
+    private final Date startDate;               // java.util.Date is mutable
+
+    public Course(List&lt;String&gt; topics, Date startDate) {
+        this.topics = List.copyOf(topics);                   // unmodifiable copy (Java 10+)
+        this.startDate = new Date(startDate.getTime());      // copy in
+    }
+
+    public List&lt;String&gt; getTopics() { return topics; }      // already unmodifiable
+    public Date getStartDate() { return new Date(startDate.getTime()); }  // copy out
+}
+// Better still: use LocalDate. It is immutable, so it needs no copying.</code></pre></div>
+      <div class="callout warn"><p><b>Deep vs shallow:</b> if <code>College</code> held another mutable object (say a <code>List&lt;Department&gt;</code>), copying only the <code>College</code> would be a <b>shallow</b> copy. A deep copy follows every mutable reference down the chain.</p></div>
+    </section>
+
+    <section id="records" data-label="Records">
+      <h2>5. The Modern Shortcut: Records (Java 16+)</h2>
+      <p class="section-lead">A <code>record</code> gives you the immutable recipe in one line: final class, private final fields, constructor, accessors, <code>equals</code>, <code>hashCode</code> and <code>toString</code>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="rec-code">Copy</button><pre><code id="rec-code" class="language-java">public record Student(String name, int age, List&lt;String&gt; subjects) {
+    public Student {                            // compact constructor
+        subjects = List.copyOf(subjects);       // still copy mutable inputs!
+    }
+}
+
+Student s = new Student("Aditya", 28, List.of("DSA", "Java"));
+s.name();      // "Aditya". Accessor is name(), not getName()</code></pre></div>
+      <div class="callout"><p>A record is only <b>shallowly</b> immutable. If a component is a mutable type, you still need a defensive copy in the compact constructor.</p></div>
+    </section>
+
+    <section id="why" data-label="Why it matters">
+      <h2>6. Why Immutability Matters</h2>
+      <div class="rule">
+        <div class="hot"><b>Thread safety</b><span>An object that never changes can be shared across threads with no locks and no race conditions.</span></div>
+        <div><b>Safe map keys</b><span>Its <code>hashCode</code> never changes, so it can't get "lost" inside a <code>HashMap</code>.</span></div>
+        <div><b>Safe to cache &amp; share</b><span>The String Pool and the Integer cache only work because those objects can't change.</span></div>
+        <div><b>Easy to reason about</b><span>No surprise mutations from some other part of the code.</span></div>
+      </div>
+      <div class="callout mint"><p>This leads into the next topic, <b>threads and race conditions</b>: problems that immutable objects never have.</p></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it: Break the "Immutable" Student</h2>
+      <p class="section-lead">Pick a version of <code>Student</code>, then try both attacks. See which ones get through.</p>
+      <div class="demo-panel">
+        <div class="demo-label">1. Pick a version</div>
+        <div class="demo-controls">
+          <button type="button" data-ver="none">No copying (shallow)</button>
+          <button type="button" data-ver="in">Copy in only</button>
+          <button type="button" data-ver="out">Copy out only</button>
+          <button type="button" data-ver="both">Copy in + out</button>
+        </div>
+        <div class="demo-label">2. Attack</div>
+        <div class="demo-controls">
+          <button type="button" data-atk="orig">c.name = "IITB"</button>
+          <button type="button" data-atk="getter">s.getCollege().name = "IITD"</button>
+          <button type="button" data-atk="reset">Reset</button>
+        </div>
+        <div class="demo-output" id="imm-out" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>7. Where It Matters: Core Java &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">Core Java</span><h3>String and wrappers</h3><p><code>String</code>, <code>Integer</code>, <code>LocalDate</code> and <code>BigDecimal</code> are all immutable. That's why the String Pool and the Integer cache can safely hand the same object to everyone.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">String a = "java";
+String b = a.toUpperCase();  // NEW object
+// a is still "java"</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Records + final injection</h3><p>Use immutable DTOs, value objects and records for config and API payloads. Combined with <code>final</code> constructor-injected fields, your beans become thread-safe.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">public record CreateUserRequest(
+    String name, String email) {}
+
+@Service
+public class UserService {
+    private final UserRepository repo;
+    public UserService(UserRepository repo) {
+        this.repo = repo;
+    }
+}</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>8. Quick Revision</h2>
+      <div class="rule">
+        <div><b>Immutable</b><span>State fixed at construction and never changed.</span></div>
+        <div><b>Recipe</b><span><code>final</code> class + <code>private final</code> fields + no setters + set in constructor.</span></div>
+        <div class="hot"><b>Mutable field?</b><span>Defensively copy it in the constructor <b>and</b> in the getter.</span></div>
+        <div class="mint-bg"><b>Payoff</b><span>Thread-safe by default, safe as map keys, safe to cache.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of immutable classes.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 21: Immutable Classes. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // BREAK-THE-STUDENT DEMO
+    const out = document.getElementById('imm-out');
+    const labels = { none: 'No copying (shallow)', in: 'Copy in only', out: 'Copy out only', both: 'Copy in + out' };
+    let ver = 'none', original, internal, log;
+    function reset() {
+      original = { name: 'IITG' };
+      internal = (ver === 'in' || ver === 'both') ? { name: original.name } : original;
+      log = [];
+      render();
+    }
+    function render() {
+      const intact = internal.name === 'IITG';
+      out.className = 'demo-output ' + (log.length ? (intact ? 'good' : 'bad') : '');
+      out.textContent =
+        `Version: ${labels[ver]}\n` +
+        `College c = new College("IITG");  Student s = new Student(c);\n` +
+        `Constructor ${ver === 'in' || ver === 'both' ? 'COPIES c' : 'stores c as-is'}; getter ${ver === 'out' || ver === 'both' ? 'returns a COPY' : 'returns the internal object'}.\n\n` +
+        (log.length ? log.join('\n') + '\n\n' : 'Pick an attack.\n\n') +
+        `Student's internal college.name = "${internal.name}"  ${intact ? '✓ still immutable' : '✗ MUTATED, immutability broken'}`;
+    }
+    document.querySelectorAll('[data-ver]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-ver]').forEach(b => b.classList.toggle('active', b === btn));
+      ver = btn.dataset.ver; reset();
+    }));
+    document.querySelectorAll('[data-atk]').forEach(btn => btn.addEventListener('click', () => {
+      const atk = btn.dataset.atk;
+      if (atk === 'reset') return reset();
+      if (atk === 'orig') {
+        original.name = 'IITB';
+        log.push(internal === original
+          ? '> c.name = "IITB"  → s.college IS c, so the change gets in ✗'
+          : '> c.name = "IITB"  → only the caller\'s object changed; s holds its own copy ✓');
+      } else {
+        const handed = (ver === 'out' || ver === 'both') ? { name: internal.name } : internal;
+        handed.name = 'IITD';
+        log.push(handed === internal
+          ? '> s.getCollege().name = "IITD"  → getter handed out the internal object ✗'
+          : '> s.getCollege().name = "IITD"  → only a throwaway copy changed ✓');
+      }
+      render();
+    }));
+    document.querySelector('[data-ver="none"]').classList.add('active');
+    reset();
+
+    // FLASHCARDS
+    const cards = [
+      ['What is an immutable object?', 'An object whose state can never change after construction. Examples: String, Integer, LocalDate.'],
+      ['The 4 basic rules of an immutable class?', 'final class, private final fields, no setters, every field set in the constructor.'],
+      ['Why mark the class final?', 'So no subclass can add mutable state or override getters to return changing values.'],
+      ['Does final on a field make the object it points to immutable?', 'No. final only stops the reference being reassigned. The object it points to can still be mutated.'],
+      ['What is the hidden leak in immutable classes?', 'A mutable reference field (e.g. College, List, Date) stored or returned as-is. Outsiders can mutate it through the shared reference.'],
+      ['What is defensive copying?', 'Copying a mutable object on the way IN (constructor) and on the way OUT (getter), so no outside reference touches the internal one.'],
+      ['Why copy in AND out?', 'Copy in stops the caller mutating via the reference they passed. Copy out stops them mutating via the reference you return. Either alone leaves a hole.'],
+      ['How do you defensively copy a List?', 'List.copyOf(list) (Java 10+) makes an unmodifiable copy. Return it directly; nobody can change it.'],
+      ['Do String fields need defensive copies?', 'No. String is already immutable, so sharing the reference is safe.'],
+      ['What does a Java record give you?', 'A final class with private final fields, constructor, accessors, equals, hashCode and toString. But it is only shallowly immutable.'],
+      ['Why are immutable objects thread-safe?', 'Nothing can change, so there is nothing to race on. They can be shared across threads with no locking.'],
+      ['Why are immutable objects good HashMap keys?', 'Their hashCode never changes, so the entry can always be found in the bucket it was stored in.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'Which of these is immutable?', opts: ['StringBuilder', 'ArrayList', 'String', 'java.util.Date'], ans: 2, why: 'String is immutable: every "change" returns a new String. StringBuilder, ArrayList and Date are all mutable.' },
+      { q: 'Why should an immutable class be final?', opts: ['For speed', 'So no subclass can add mutable behaviour', 'final classes use less memory', 'It is required to compile'], ans: 1, why: 'A subclass could add setters or override getters, breaking the immutability guarantee.' },
+      { q: 'private final College college; does final make the College object immutable?', opts: ['Yes', 'No, only the reference cannot be reassigned', 'Only if College is public', 'Only inside the constructor'], ans: 1, why: 'final locks the reference, not the object. college.name can still be changed unless you copy defensively.' },
+      { q: 'The constructor stores the caller\'s College as-is. What breaks?', opts: ['Nothing', 'The caller can mutate the Student\'s college through their own reference', 'It will not compile', 'The getter returns null'], ans: 1, why: 'Both references point to the same heap object, so the caller\'s changes show up inside your Student.' },
+      { q: 'You copy in the constructor but return the internal College from the getter. Safe?', opts: ['Yes, fully safe', 'No, callers can mutate it via the getter', 'Only for Strings', 'Only in single-threaded code'], ans: 1, why: 'Copy-in closes one hole; returning the internal reference opens another. You need both copy in and copy out.' },
+      { q: 'Best way to store a List field immutably (Java 10+)?', opts: ['this.list = list;', 'this.list = new ArrayList<>(list); and return it', 'this.list = List.copyOf(list);', 'Mark the list final'], ans: 2, why: 'List.copyOf makes an unmodifiable copy. It is independent of the caller and nobody can modify it, so the getter can return it directly.' },
+      { q: 'Do you need to defensively copy a String field?', opts: ['Yes, always', 'No, String is already immutable', 'Only if it is long', 'Only in records'], ans: 1, why: 'Sharing a reference to an immutable object is harmless: nobody can change it.' },
+      { q: 'Why are immutable objects thread-safe?', opts: ['They use synchronized internally', 'Their state never changes, so there is nothing to race on', 'The JVM locks them', 'They live on the stack'], ans: 1, why: 'Race conditions need shared mutable state. Remove the mutation and the race disappears, with no locks needed.' },
+      { q: 'What does a record NOT do automatically?', opts: ['Generate equals/hashCode', 'Make fields private final', 'Deep-copy mutable components', 'Generate toString'], ans: 2, why: 'Records are shallowly immutable. A List component still needs List.copyOf in the compact constructor.' },
+      { q: 'How do you "change" an immutable object?', opts: ['Use reflection', 'Call a setter', 'Create a new object with the new value (e.g. withAge())', 'You cannot use it after creation'], ans: 2, why: 'Like String.toUpperCase(), you return a new instance with the updated value and leave the original untouched.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((q, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${q.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        q.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === q.ans ? 'right' : 'wrong');
+            if (oi !== q.ans) opts.children[q.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = q.why; opts.after(w);
+            answered++; if (oi === q.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
