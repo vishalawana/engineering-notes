@@ -149,6 +149,43 @@ inner.show();</code></pre></div>
     }
 }</code></pre></div>
       <div class="callout"><p><b>Variable capture:</b> The local class keeps a <b>copy</b> of the captured variable. That's why Java requires it to be <b>effectively final</b> — the value can't change out from under the copy.</p></div>
+
+      <h3 style="margin-top:28px">What is "effectively final"?</h3>
+      <p>A variable assigned <b>exactly once</b> and never reassigned — even without the <code>final</code> keyword. Count the <code>=</code> signs for that variable in the entire method: if it's one, it's effectively final.</p>
+      <div class="code"><button class="copy" type="button" data-copy="ef-code">Copy</button><pre><code id="ef-code" class="language-java">int a = 10;        // effectively final — assigned once
+int b = 10;
+b = 20;            // NOT effectively final — assigned twice
+final int c = 10;  // explicitly final — compiler enforces it</code></pre></div>
+
+      <h3 style="margin-top:28px">Why does Java enforce this?</h3>
+      <p>The local variable lives on the <b>stack</b> — it dies when the method returns. The local class object lives on the <b>heap</b> — it can survive longer. So Java <b>copies</b> the value into the object. If reassignment were allowed, the copy and the original would disagree:</p>
+      <div class="wrong-right"><div class="wrong"><b>✗ If reassignment were allowed</b><p><code>Printer</code> copies <code>count = 3</code>. Then <code>count = 5</code>. Now: copy says 3, original says 5. Which is correct? Confusing and error-prone.</p></div><div class="right"><b>✓ Effectively final prevents this</b><p>One value → one copy → no disagreement. The copy is always correct, even after the method returns and the original is gone.</p></div></div>
+
+      <h3 style="margin-top:28px">The compiler checks the entire method</h3>
+      <p>Order doesn't matter. If a variable is reassigned <b>anywhere</b> in the method — before or after the local class — it's not effectively final, and the capture is refused.</p>
+      <div class="code"><button class="copy" type="button" data-copy="ef-order-code">Copy</button><pre><code id="ef-order-code" class="language-java">void greet() {
+    int count = 3;
+    class Printer {
+        void print() {
+            System.out.println(count);  // COMPILE ERROR
+        }
+    }
+    count = 5;  // even though this is AFTER the class, it breaks effectively final
+}</code></pre></div>
+
+      <h3 style="margin-top:28px">Only matters when captured</h3>
+      <p>"Effectively final" is <b>not</b> a general Java rule — it's only enforced when a local class, anonymous class, or lambda <b>captures</b> the variable. Without capture, reassign freely.</p>
+      <div class="code"><button class="copy" type="button" data-copy="ef-nocapture-code">Copy</button><pre><code id="ef-nocapture-code" class="language-java">void greet() {
+    int count = 3;
+    count = 5;
+    count = 10;    // totally fine — no one captures count
+
+    int other = 10;
+    Runnable r = () -&gt; System.out.println(other);  // only "other" is captured, not "count"
+    // "other" must be effectively final; "count" is irrelevant
+}</code></pre></div>
+
+      <div class="callout"><p><b>Reference vs object:</b> "Effectively final" applies to the <b>variable</b> (the reference), not the object it points to. <code>List&lt;String&gt; names = new ArrayList&lt;&gt;();</code> is effectively final even if you call <code>names.add("x")</code> — because <code>names</code> itself (the reference) is never reassigned. Mutating the object's contents is fine; reassigning the variable is not.</p></div>
     </section>
 
     <!-- ANONYMOUS -->
