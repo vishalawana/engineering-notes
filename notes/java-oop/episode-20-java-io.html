@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 20 notes on Java I/O: streams, System.in/out/err, byte vs character streams, BufferedReader, InputStreamReader, Scanner.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E20%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Java I/O · Chapter 20</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:800px;font-size:clamp(43px,8vw,74px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .pipeline{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:18px}.pipe-step{padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font:700 14px/1.3 ui-monospace,monospace;text-align:center}.pipe-step small{display:block;font:500 12px/1.3 system-ui,sans-serif;color:var(--muted);margin-top:3px}.pipe-step.byte{border-color:var(--orange);background:var(--orange-soft)}.pipe-step.char{border-color:var(--violet);background:var(--violet-soft)}.pipe-step.out{border-color:var(--mint);background:var(--mint-soft)}.pipe-arrow{color:var(--muted);font-size:20px;font-weight:700}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);color:var(--ink);font-size:14px}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-input{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.demo-input input{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:220px;font-size:16px}
+    .bytes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.byte-cell{min-width:48px;padding:8px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center;font:700 15px/1.2 ui-monospace,monospace}.byte-cell small{display:block;margin-top:4px;color:var(--muted);font-size:12px;font-weight:600}.byte-cell.nl{border-color:var(--orange);background:var(--orange-soft)}
+    .counter{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.counter div{padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}.counter b{display:block;font-size:28px}.counter span{color:var(--muted);font-size:14px}.counter .slow b{color:var(--orange)}.counter .fast b{color:var(--mint)}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.counter{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Object-Oriented Java · Chapter 20</p>
+      <h1>Java <em>I/O</em><br>Streams, Readers &amp; <em>Scanner</em></h1>
+      <p class="lead">All Java I/O is <b>stream-based</b>: a stream is a flow of data. The console, files, the network and memory all come down to a stream of bytes. Character streams and <code>Scanner</code> are layers on top that make that stream easier to work with.</p>
+      <div class="pills"><span class="pill o">InputStream / OutputStream</span><span class="pill v">Reader</span><span class="pill">System.in / out / err</span><span class="pill v">BufferedReader</span><span class="pill m">Scanner</span></div>
+    </section>
+
+    <section id="types" data-label="Types of I/O">
+      <h2>1. Types of I/O</h2>
+      <p class="section-lead">Four sources, one model: Java handles every one of them as a stream.</p>
+      <div class="rule">
+        <div class="hot"><b>Console</b><span>Keyboard in, screen out</span></div>
+        <div><b>File</b><span>Reading and writing files</span></div>
+        <div><b>Network</b><span>Data over sockets</span></div>
+        <div><b>Memory</b><span>In-memory byte or char arrays</span></div>
+      </div>
+    </section>
+
+    <section id="streams" data-label="Streams">
+      <h2>2. Streams: a Flow of Data</h2>
+      <table>
+        <thead><tr><th>Stream</th><th>Direction</th><th>Core method</th></tr></thead>
+        <tbody>
+          <tr><td><code>InputStream</code></td><td>Data flows <b>into</b> the program</td><td><code>read()</code></td></tr>
+          <tr><td><code>OutputStream</code></td><td>Data flows <b>out of</b> the program</td><td><code>write()</code></td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><p>Both are <b>abstract classes</b>. Concrete subclasses handle each source: file, console, network or memory.</p></div>
+    </section>
+
+    <section id="system-out" data-label="System.out">
+      <h2>3. Console Output: <code>System.out</code></h2>
+      <p class="section-lead">Here is what each part of the line you've written a thousand times actually is:</p>
+      <div class="code"><button class="copy" type="button" data-copy="sysout-code">Copy</button><pre><code id="sysout-code" class="language-java">System.out.println("Hello");
+//  |     |     |
+//  |     |     +-- method on PrintStream
+//  |     +-------- a static PrintStream field
+//  +-------------- the System class (java.lang)
+
+// Inside java.lang.System (simplified):
+class System {
+    public static final PrintStream out;   // standard output
+    public static final PrintStream err;   // standard error
+    public static final InputStream in;    // standard input
+}</code></pre></div>
+      <table>
+        <thead><tr><th>PrintStream method</th><th>Does</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>println()</code></td><td>Print, then a new line</td><td><code>System.out.println("Hi");</code></td></tr>
+          <tr><td><code>print()</code></td><td>Print, no new line</td><td><code>System.out.print("Hi ");</code></td></tr>
+          <tr><td><code>printf()</code></td><td>Formatted output</td><td><code>System.out.printf("%d + %d = %d%n", 2, 3, 5);</code></td></tr>
+        </tbody>
+      </table>
+      <div class="callout mint"><p><b>Three standard streams:</b> <code>System.in</code> is an <code>InputStream</code> (keyboard). <code>System.out</code> and <code>System.err</code> are <code>PrintStream</code>s (screen). Errors go to <code>err</code> so they can be redirected separately from normal output.</p></div>
+    </section>
+
+    <section id="byte-family" data-label="Byte streams">
+      <h2>4. The Byte-Stream Family</h2>
+      <p class="section-lead">Under the two abstract roots, each concrete class targets one source or adds one feature.</p>
+      <div class="diagram">InputStream  (abstract)  → read()
+   ├── FileInputStream         read from a file
+   ├── ByteArrayInputStream    read from a byte[] in memory
+   ├── BufferedInputStream     adds a buffer (fewer OS calls)
+   └── DataInputStream         read primitives (readInt, readDouble)
+
+OutputStream (abstract)  → write()
+   ├── FileOutputStream        write to a file
+   ├── ByteArrayOutputStream   write into a growable byte[]
+   ├── BufferedOutputStream    adds a buffer
+   └── PrintStream             print/println/printf  ← System.out, System.err</div>
+    </section>
+
+    <section id="read" data-label="read()">
+      <h2>5. Reading Raw Bytes: <code>read()</code></h2>
+      <p class="section-lead"><code>read()</code> pulls <b>one byte</b> at a time and returns it as an <code>int</code>, which is its character code. Typing <code>A</code> gives <code>65</code>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="read-code">Copy</button><pre><code id="read-code" class="language-java">int data = System.in.read();      // reads one byte → 65
+System.out.println((char) data);  // cast back → 'A'</code></pre></div>
+      <p style="margin-top:16px">Typing <code>Aditya</code> and pressing Enter fills the input buffer byte by byte, ending with a newline <code>\n</code>:</p>
+      <div class="bytes" aria-label="Bytes for Aditya followed by newline">
+        <div class="byte-cell">A<small>65</small></div><div class="byte-cell">d<small>100</small></div><div class="byte-cell">i<small>105</small></div><div class="byte-cell">t<small>116</small></div><div class="byte-cell">y<small>121</small></div><div class="byte-cell">a<small>97</small></div><div class="byte-cell nl">\n<small>10</small></div>
+      </div>
+      <p style="margin-top:16px">Reading a whole line this way needs a manual loop. It's the clumsy, low-level route, much like C's <code>getchar()</code>:</p>
+      <div class="code"><button class="copy" type="button" data-copy="loop-code">Copy</button><pre><code id="loop-code" class="language-java">import java.io.IOException;
+
+public class ReadLine {
+    public static void main(String[] args) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        int c;
+        while ((c = System.in.read()) != '\n' && c != -1) {
+            sb.append((char) c);
+        }
+        System.out.println("You typed: " + sb);
+    }
+}</code></pre></div>
+      <div class="callout warn"><p><b>Watch out:</b> <code>read()</code> returns <code>-1</code> at end of stream, which is why the return type is <code>int</code> and not <code>byte</code>. It also throws the checked <code>IOException</code>, so you have to declare or catch it. Prefer <code>StringBuilder</code> over <code>s += c</code> in a loop: each <code>+=</code> creates a new String.</p></div>
+    </section>
+
+    <section id="reader" data-label="Reader">
+      <h2>6. Character Streams: <code>Reader</code></h2>
+      <p class="section-lead">Bytes aren't characters. A character like <code>é</code> or <code>₹</code> can take several bytes in UTF-8. The <code>Reader</code> family deals in <b>characters</b> rather than raw bytes.</p>
+      <div class="diagram">Reader (abstract)  → read() returns one char
+   ├── InputStreamReader    bridge: byte stream → char stream
+   ├── BufferedReader       buffer + readLine()
+   └── FileReader           read characters from a file
+
+Writer (abstract)  → write()
+   ├── OutputStreamWriter   bridge: char stream → byte stream
+   ├── BufferedWriter
+   ├── FileWriter
+   └── PrintWriter</div>
+      <table>
+        <thead><tr><th></th><th>Byte streams</th><th>Character streams</th></tr></thead>
+        <tbody>
+          <tr><td>Unit</td><td>8-bit byte</td><td>16-bit char (decoded text)</td></tr>
+          <tr><td>Roots</td><td><code>InputStream</code> / <code>OutputStream</code></td><td><code>Reader</code> / <code>Writer</code></td></tr>
+          <tr><td>Use for</td><td>Images, audio, any binary data</td><td>Text</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="buffering" data-label="Buffering">
+      <h2>7. Why Buffering Matters</h2>
+      <p class="section-lead">Reading one byte at a time costs one OS call per byte, which is very slow. A buffered reader fetches a big chunk in one call and serves it from memory.</p>
+      <div class="diagram">Without buffer:  Keyboard → OS buffer → program                 (one call per byte)
+With buffer:     Keyboard → OS buffer → Java buffer → program   (one call per chunk)</div>
+      <div class="rule">
+        <div><b>1. Read a chunk</b><span>Pull many characters from the OS in one call (8,192 by default).</span></div>
+        <div><b>2. Store in memory</b><span>Keep them in the Java-side buffer.</span></div>
+        <div class="mint-bg"><b>3. Hand out on demand</b><span>Serve each read from memory. Far fewer OS calls.</span></div>
+      </div>
+    </section>
+
+    <section id="bufferedreader" data-label="BufferedReader">
+      <h2>8. Bridging + <code>BufferedReader</code></h2>
+      <p class="section-lead"><code>BufferedReader</code> wants characters, but <code>System.in</code> supplies bytes. <code>InputStreamReader</code> is the <b>bridge</b> between them.</p>
+      <div class="pipeline" aria-label="System.in to InputStreamReader to BufferedReader to program">
+        <div class="pipe-step byte">System.in<small>bytes</small></div><span class="pipe-arrow">→</span>
+        <div class="pipe-step char">InputStreamReader<small>bytes → chars</small></div><span class="pipe-arrow">→</span>
+        <div class="pipe-step char">BufferedReader<small>buffer + readLine()</small></div><span class="pipe-arrow">→</span>
+        <div class="pipe-step out">String<small>your program</small></div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy="br-code">Copy</button><pre><code id="br-code" class="language-java">import java.io.*;
+
+public class ReadWithBR {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+
+        String name = br.readLine();                  // whole line at once
+        int age = Integer.parseInt(br.readLine());    // parse numbers yourself
+
+        System.out.println(name + " is " + age);
+    }
+}</code></pre></div>
+      <div class="callout warn"><p><b>Limitation:</b> <code>readLine()</code> always returns a <code>String</code>, and returns <code>null</code> at end of input. Numbers must be parsed by hand with <code>Integer.parseInt()</code>, <code>Double.parseDouble()</code> and so on.</p></div>
+
+      <h3 style="margin-top:26px">Several numbers on one line</h3>
+      <div class="code"><button class="copy" type="button" data-copy="br-multi-code">Copy</button><pre><code id="br-multi-code" class="language-java">// input line: "10 20 30"
+String[] parts = br.readLine().trim().split("\\s+");
+int a = Integer.parseInt(parts[0]);   // 10
+int b = Integer.parseInt(parts[1]);   // 20
+int c = Integer.parseInt(parts[2]);   // 30</code></pre></div>
+
+      <h3 style="margin-top:26px">Reading a file: try-with-resources</h3>
+      <div class="code"><button class="copy" type="button" data-copy="file-code">Copy</button><pre><code id="file-code" class="language-java">try (BufferedReader br = new BufferedReader(new FileReader("sample.txt"))) {
+    String line;
+    while ((line = br.readLine()) != null) {   // null = end of file
+        System.out.println(line);
+    }
+} catch (IOException e) {
+    e.printStackTrace();
+}
+// br.close() is called automatically, even if an exception is thrown</code></pre></div>
+    </section>
+
+    <section id="scanner" data-label="Scanner">
+      <h2>9. <code>Scanner</code> (Java 1.5): the Easy Way</h2>
+      <p class="section-lead"><code>Scanner</code> lives in <code>java.util</code>, not <code>java.io</code>. It was added to <b>simplify input</b> and to <b>read typed values directly</b>: <code>int</code>, <code>double</code>, <code>boolean</code>, <code>String</code>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="sc-code">Copy</button><pre><code id="sc-code" class="language-java">import java.util.Scanner;
+import java.io.File;
+
+Scanner sc  = new Scanner(System.in);              // keyboard
+Scanner sc2 = new Scanner(new File("sample.txt")); // file (throws FileNotFoundException)
+Scanner sc3 = new Scanner("10 20 30");             // a String
+
+int    n = sc.nextInt();      // next token as int
+double d = sc.nextDouble();   // next token as double
+String w = sc.next();         // next token (one word)
+String l = sc.nextLine();     // rest of the current line</code></pre></div>
+      <p style="margin-top:16px">Scanner splits input into <b>tokens</b> by whitespace. <code>"Hello I am Aditya"</code> becomes 4 tokens: <code>Hello</code>, <code>I</code>, <code>am</code>, <code>Aditya</code>.</p>
+
+      <div class="callout warn"><p><b>Classic trap: <code>nextInt()</code> then <code>nextLine()</code>.</b> <code>nextInt()</code> reads the number but leaves the <code>\n</code> in the buffer. The next <code>nextLine()</code> reads that leftover empty line and returns <code>""</code> straight away.</p></div>
+      <div class="code"><button class="copy" type="button" data-copy="trap-code">Copy</button><pre><code id="trap-code" class="language-java">Scanner sc = new Scanner(System.in);
+int age = sc.nextInt();       // input: 25⏎   → leaves "\n" behind
+String name = sc.nextLine();  // returns "" immediately!
+
+// Fix: consume the leftover newline first
+int age2 = sc.nextInt();
+sc.nextLine();                // throw away the "\n"
+String name2 = sc.nextLine(); // now reads the real line</code></pre></div>
+    </section>
+
+    <section id="compare" data-label="BR vs Scanner">
+      <h2>10. <code>BufferedReader</code> vs <code>Scanner</code></h2>
+      <table>
+        <thead><tr><th></th><th>BufferedReader</th><th>Scanner</th></tr></thead>
+        <tbody>
+          <tr><td>Reads</td><td>Characters and whole lines (<code>String</code>)</td><td>Typed tokens (<code>int</code>, <code>double</code>, …)</td></tr>
+          <tr><td>Parsing</td><td>Manual (<code>parseInt</code>)</td><td>Built in (<code>nextInt</code>)</td></tr>
+          <tr><td>Speed</td><td><b>Faster</b></td><td>Slower (regex-based tokenizing)</td></tr>
+          <tr><td>Buffer</td><td>8 KB (8,192 chars)</td><td>1 KB (1,024 chars)</td></tr>
+          <tr><td>Exceptions</td><td>Throws checked <code>IOException</code></td><td>Swallows <code>IOException</code></td></tr>
+          <tr><td>Package</td><td><code>java.io</code></td><td><code>java.util</code></td></tr>
+          <tr><td>Use when</td><td>Large input, competitive programming</td><td>Small input, quick programs, learning</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+
+      <div class="demo-panel">
+        <h3>Byte viewer: what does <code>System.in.read()</code> see?</h3>
+        <p class="section-lead" style="margin-top:6px">Type anything to see the bytes the input buffer receives, newline included.</p>
+        <div class="demo-input">
+          <label for="byte-in" style="font-weight:700">Input:</label>
+          <input type="text" id="byte-in" value="Aditya" maxlength="40" autocomplete="off">
+        </div>
+        <div class="bytes" id="byte-out" aria-live="polite"></div>
+        <div class="demo-output" id="byte-note"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Buffering: count the OS calls</h3>
+        <p class="section-lead" style="margin-top:6px">Pick an input size and compare one OS call per byte with one call per 8,192-character chunk.</p>
+        <div class="demo-controls">
+          <button type="button" data-size="10">10 chars (a name)</button>
+          <button type="button" data-size="1000">1 KB</button>
+          <button type="button" data-size="1000000">1 MB (big test case)</button>
+          <button type="button" data-size="100000000">100 MB</button>
+        </div>
+        <div class="counter">
+          <div class="slow"><b id="calls-raw">–</b><span>OS calls, unbuffered <code>read()</code></span></div>
+          <div class="fast"><b id="calls-buf">–</b><span>OS calls, <code>BufferedReader</code></span></div>
+        </div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Scanner tokenizer</h3>
+        <p class="section-lead" style="margin-top:6px">Enter a line, then call Scanner methods on it one after another.</p>
+        <div class="demo-input">
+          <label for="sc-in" style="font-weight:700">Input:</label>
+          <input type="text" id="sc-in" value="25 Aditya Kumar 9.5" autocomplete="off">
+          <button class="btn" type="button" id="sc-reset">Reset scanner</button>
+        </div>
+        <div class="demo-controls">
+          <button type="button" data-sc="next">next()</button>
+          <button type="button" data-sc="nextInt">nextInt()</button>
+          <button type="button" data-sc="nextDouble">nextDouble()</button>
+          <button type="button" data-sc="nextLine">nextLine()</button>
+        </div>
+        <div class="demo-output" id="sc-out" aria-live="polite">Scanner ready. Pick a method.</div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>11. Where It Matters: DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag o">Competitive DSA</span><h3>Fast input template</h3><p>For large inputs, use <code>BufferedReader</code> rather than <code>Scanner</code>. It is noticeably faster and helps you avoid TLE (time limit exceeded).</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">BufferedReader br = new BufferedReader(
+    new InputStreamReader(System.in));
+StringTokenizer st =
+    new StringTokenizer(br.readLine());
+int n = Integer.parseInt(st.nextToken());
+int k = Integer.parseInt(st.nextToken());
+
+// Batch output too:
+StringBuilder out = new StringBuilder();
+out.append(n + k).append('\n');
+System.out.print(out);</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Same hierarchy underneath</h3><p>You rarely touch raw streams in Spring, but file uploads, request bodies and try-with-resources are built on this exact hierarchy.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">@PostMapping("/upload")
+public String upload(@RequestParam MultipartFile file)
+        throws IOException {
+    try (BufferedReader br = new BufferedReader(
+            new InputStreamReader(file.getInputStream()))) {
+        return "Lines: " + br.lines().count();
+    }
+}</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>12. Quick Revision</h2>
+      <div class="rule">
+        <div><b>Stream</b><span>A flow of data. Everything reduces to a stream of bytes.</span></div>
+        <div><b>read() / write()</b><span><code>InputStream.read()</code> reads 1 byte, <code>OutputStream.write()</code> writes 1 byte.</span></div>
+        <div><b>3 standard streams</b><span><code>System.in</code>, <code>System.out</code>, <code>System.err</code></span></div>
+        <div><b>Reader</b><span>Character streams. <code>InputStreamReader</code> bridges bytes to chars.</span></div>
+        <div class="hot"><b>BufferedReader</b><span>Fewer OS calls through a buffer. Fast, but you parse numbers yourself.</span></div>
+        <div class="mint-bg"><b>Scanner</b><span>Typed reads and tokenizing. Simplest to use, slower.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of Java I/O.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 20: Java I/O. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    const saved = localStorage.getItem('theme-pref');
+    setTheme(saved || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // BYTE VIEWER
+    const byteIn = document.getElementById('byte-in'), byteOut = document.getElementById('byte-out'), byteNote = document.getElementById('byte-note');
+    function renderBytes() {
+      const bytes = [...new TextEncoder().encode(byteIn.value), 10];
+      byteOut.replaceChildren(...bytes.map(b => {
+        const cell = document.createElement('div');
+        cell.className = 'byte-cell' + (b === 10 ? ' nl' : '');
+        const ch = b === 10 ? '\\n' : (b < 128 ? String.fromCharCode(b) : '·');
+        cell.textContent = ch === ' ' ? '␣' : ch;
+        const small = document.createElement('small'); small.textContent = b; cell.appendChild(small);
+        return cell;
+      }));
+      const chars = [...byteIn.value].length;
+      const multi = bytes.length - 1 > chars;
+      byteNote.textContent = `${chars} character(s) → ${bytes.length} byte(s) incl. the newline.\n` +
+        `A read() loop makes ${bytes.length} calls to read this line.` +
+        (multi ? `\nSome characters took more than 1 byte (UTF-8), shown as ·. Use a Reader to read text so they decode correctly.` : '');
+    }
+    byteIn.addEventListener('input', renderBytes); renderBytes();
+
+    // BUFFER COUNTER
+    const rawEl = document.getElementById('calls-raw'), bufEl = document.getElementById('calls-buf');
+    document.querySelectorAll('[data-size]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const n = +btn.dataset.size;
+        rawEl.textContent = n.toLocaleString();
+        bufEl.textContent = Math.ceil(n / 8192).toLocaleString();
+      });
+    });
+
+    // SCANNER TOKENIZER
+    const scIn = document.getElementById('sc-in'), scOut = document.getElementById('sc-out');
+    let pos = 0;
+    const log = [];
+    function resetScanner() { pos = 0; log.length = 0; scOut.textContent = 'Scanner ready. Pick a method.'; }
+    scIn.addEventListener('input', resetScanner);
+    document.getElementById('sc-reset').addEventListener('click', resetScanner);
+    function nextToken(peek) {
+      const s = scIn.value; let i = pos;
+      while (i < s.length && /\s/.test(s[i])) i++;
+      if (i >= s.length) return null;
+      let j = i; while (j < s.length && !/\s/.test(s[j])) j++;
+      if (!peek) pos = j;
+      return s.slice(i, j);
+    }
+    document.querySelectorAll('[data-sc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = btn.dataset.sc; let line;
+        if (m === 'nextLine') {
+          const rest = scIn.value.slice(pos); pos = scIn.value.length;
+          line = `nextLine()   → "${rest}"` + (rest === '' ? '   (empty: nothing left on this line, the same trap as after nextInt())' : '');
+        } else {
+          const tok = nextToken(true);
+          if (tok === null) line = `${m}()  → NoSuchElementException (no tokens left)`;
+          else if (m === 'nextInt' && !/^[+-]?\d+$/.test(tok)) line = `nextInt()    → InputMismatchException ("${tok}" is not an int; token NOT consumed)`;
+          else if (m === 'nextDouble' && (tok.trim() === '' || isNaN(Number(tok)))) line = `nextDouble() → InputMismatchException ("${tok}" is not a double; token NOT consumed)`;
+          else { nextToken(false); line = `${m}()${' '.repeat(Math.max(1, 12 - m.length - 2))}→ ${m === 'next' ? `"${tok}"` : m === 'nextInt' ? parseInt(tok, 10) : Number(tok)}`; }
+        }
+        log.push(line);
+        const remaining = scIn.value.slice(pos);
+        scOut.textContent = log.join('\n') + `\n\nRemaining buffer: "${remaining}"`;
+      });
+    });
+
+    // FLASHCARDS
+    const cards = [
+      ['What is a stream in Java?', 'A flow of data. All Java I/O (console, file, network, memory) is stream-based and ultimately a stream of bytes.'],
+      ['InputStream vs OutputStream?', 'InputStream: data flows INTO the program, core method read(). OutputStream: data flows OUT of the program, core method write(). Both are abstract.'],
+      ['What is System.out?', 'A static PrintStream field in java.lang.System. println() is a method on that PrintStream.'],
+      ['Name the 3 standard streams.', 'System.in (InputStream, keyboard), System.out (PrintStream, screen), System.err (PrintStream, errors).'],
+      ['What does System.in.read() return?', 'One byte as an int (its character code, e.g. A → 65), or -1 at end of stream. That is why the return type is int.'],
+      ['Byte stream vs character stream?', 'Byte streams (InputStream/OutputStream) handle raw 8-bit bytes, for binary data. Character streams (Reader/Writer) handle decoded characters, for text.'],
+      ['What does InputStreamReader do?', 'It is the bridge from a byte stream to a character stream: it decodes bytes from System.in into chars for a Reader.'],
+      ['Why is buffering faster?', 'Unbuffered reads cost one OS call per byte. A buffer pulls a big chunk (8,192 chars) in one call and serves it from memory.'],
+      ['What is the limitation of BufferedReader?', 'readLine() always returns a String (or null at EOF), so you parse numbers yourself with Integer.parseInt() etc.'],
+      ['What does Scanner add?', 'Typed reads (nextInt, nextDouble, nextBoolean) and tokenization by whitespace. Lives in java.util, added in Java 1.5.'],
+      ['The nextInt() + nextLine() trap?', 'nextInt() leaves the newline in the buffer, so the next nextLine() returns "". Fix: call sc.nextLine() once to consume it.'],
+      ['BufferedReader or Scanner for competitive programming?', 'BufferedReader (+ StringTokenizer). It is much faster on large inputs and helps avoid TLE.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'What does System.in.read() return when you type "A"?', opts: ['"A"', "'A'", '65', '1'], ans: 2, why: 'read() returns one byte as an int: the character code of A, which is 65. Cast to char to get the character back.' },
+      { q: 'What type is System.out?', opts: ['InputStream', 'PrintStream', 'BufferedWriter', 'Scanner'], ans: 1, why: 'System.out is a static PrintStream field in java.lang.System. That is where println, print and printf come from.' },
+      { q: 'Why does read() return int instead of byte?', opts: ['Bytes are deprecated', 'So it can return -1 for end of stream', 'For speed', 'It returns a char'], ans: 1, why: 'A byte value covers 0–255 once unsigned, so it needs an extra value to signal end of stream: -1. That requires a wider type, int.' },
+      { q: 'What does InputStreamReader do?', opts: ['Buffers input', 'Converts a byte stream into a character stream', 'Parses integers', 'Reads files only'], ans: 1, why: 'InputStreamReader is the bridge: it decodes bytes (e.g. from System.in) into characters so a Reader like BufferedReader can use them.' },
+      { q: 'Why is BufferedReader faster than reading byte by byte?', opts: ['It skips characters', 'It uses multiple threads', 'It reads a large chunk in one OS call and serves it from memory', 'It compresses data'], ans: 2, why: 'Fewer OS calls. One call fills an 8 KB buffer; later reads come from memory.' },
+      { q: 'What does br.readLine() return at end of input?', opts: ['""', '-1', 'null', 'It throws EOFException'], ans: 2, why: 'readLine() returns null at end of stream, which is why loops check while ((line = br.readLine()) != null).' },
+      { q: 'Which package is Scanner in?', opts: ['java.io', 'java.lang', 'java.util', 'java.nio'], ans: 2, why: 'Scanner is in java.util, not java.io. It was added in Java 1.5.' },
+      { q: 'Input "25⏎Aditya⏎". sc.nextInt() then sc.nextLine() returns?', opts: ['"Aditya"', '"" (empty string)', '"25"', 'InputMismatchException'], ans: 1, why: 'nextInt() consumes 25 but leaves the newline. nextLine() reads up to that newline and returns "". Call nextLine() once more to skip it.' },
+      { q: 'Which is better for very large competitive-programming input?', opts: ['Scanner', 'BufferedReader', 'System.in.read() loop', 'They are identical'], ans: 1, why: 'BufferedReader (often with StringTokenizer) is much faster than Scanner, which tokenizes with regex and has a smaller buffer.' },
+      { q: 'What does try-with-resources do for a BufferedReader?', opts: ['Makes it faster', 'Closes it automatically, even if an exception is thrown', 'Catches all exceptions', 'Converts it to a Scanner'], ans: 1, why: 'Anything declared in try (...) that implements AutoCloseable is closed automatically when the block exits, normally or by exception.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((q, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${q.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        q.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === q.ans ? 'right' : 'wrong');
+            if (oi !== q.ans) opts.children[q.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = q.why; opts.after(w);
+            answered++; if (oi === q.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>

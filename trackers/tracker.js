@@ -70,7 +70,7 @@
         episode(17, 'Abstraction & Polymorphism in Depth | Abstract Class vs Interfaces', 'Re-watch', '1:28:01', '72k', 'DONE', '', '', 'notes/java-oop/episode-17-abstraction-polymorphism.html'),
         episode(18, 'AutoBoxing, Abstract classes & POJOs | Why only one public class in java file', 'Re-watch', '1:12:01', '43k', 'DONE', '', '', 'notes/java-oop/episode-18-autoboxing-pojo.html'),
         episode(19, 'Java Nested Classes | Static Nested, Inner, Local & Anonymous Classes', 'Re-watch', '1:20:58', '42k', 'DONE', '', '', 'notes/java-oop/episode-19-nested-classes.html'),
-        episode(20, 'Java I/O Deep Dive | InputStreams, System.in, Scanner vs BufferedReader', 'Re-watch', '1:11:13', '45k', 'DONE'),
+        episode(20, 'Java I/O Deep Dive | InputStreams, System.in, Scanner vs BufferedReader', 'Re-watch', '1:11:13', '45k', 'DONE', '', '', 'notes/java-oop/episode-20-java-io.html'),
         episode(21, 'Immutable Classes in Java | How to Create Immutable Objects', 'Re-watch', '35:04', '22k', 'DONE'),
         episode(22, 'Most Important Class in Java | Object Class (equals, hashCode, toString)', 'Watched', '1:07:31', '34k', 'DONE'),
         episode(23, 'Java Enums | Why Not Use int/String for Constants?', 'Watched', '1:12:09', '23k', 'DONE'),
