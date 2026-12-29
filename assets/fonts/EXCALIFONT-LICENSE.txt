@@ -1,0 +1,5 @@
+excalifont.woff2 — Excalifont Regular (Latin subset), from the Excalidraw project
+(@excalidraw/excalidraw 0.18.1, https://github.com/excalidraw/excalidraw).
+
+Excalifont is licensed under the SIL Open Font License, Version 1.1.
+Full license text: https://openfontlicense.org/open-font-license-official-text/

@@ -4,60 +4,45 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Checklist of prerequisites before starting the Spring Boot course: Core Java, Advanced Java and SQL, with hints from the Java course tracker.">
-  <meta name="theme-color" content="#10141e">
+  <meta name="theme-color" content="#121212">
   <meta property="og:title" content="Spring Boot Prerequisites Tracker">
   <meta property="og:description" content="Tick off Core Java, Advanced Java and SQL before starting Spring Boot.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314755a'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
   <title>Spring Boot Prerequisites · Tracker</title>
-  <style>
-    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;color-scheme:light}
-    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;color-scheme:dark}
-    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;color-scheme:dark}}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}a{color:var(--violet)}
-    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}.top-in a{color:var(--ink);text-decoration:none;font-weight:700}
-    .theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}
-    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:60px}h1,h2,h3{line-height:1.12;margin:0}h1{font-size:clamp(36px,6.5vw,60px);letter-spacing:-.05em}h1 em{font-style:normal;color:var(--mint)}h2{font-size:clamp(24px,3.5vw,32px);letter-spacing:-.02em}p{margin:0 0 14px}
-    .hero{padding-top:50px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead{max-width:720px;color:var(--muted);font-size:19px;margin-top:16px}
-    .overview{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;margin-top:30px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.overview.ready{background:var(--mint-soft);border-color:var(--mint)}
-    .meters{display:grid;gap:12px;min-width:min(320px,100%)}.meter small{display:flex;justify-content:space-between;gap:16px;color:var(--muted);font-size:14px;font-weight:700}.track{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}.track span{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}.track.opt span{background:var(--violet)}
-    #verdict{font-size:20px;font-weight:800;margin:0}#verdict-sub{color:var(--muted);margin:4px 0 0}
-    .group{margin-top:40px}.group-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:6px}.badge{padding:2px 9px;border-radius:999px;font-size:13px;font-weight:800}.badge.must{background:var(--orange-soft);color:var(--orange)}.badge.nice{background:var(--violet-soft);color:var(--violet)}.group-count{margin-left:auto;color:var(--muted);font-weight:700;font-size:14px}.group-desc{color:var(--muted)}
-    .items{display:grid;gap:10px;margin-top:12px}
-    .item{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;transition:border-color .2s,background .2s}.item.checked{border-color:var(--mint);background:color-mix(in srgb,var(--mint-soft) 55%,var(--surface))}
-    .item input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--mint);cursor:pointer}.item label{font-weight:750;cursor:pointer}.item .what{color:var(--muted);font-size:15px;margin:2px 0 0}
-    .hint{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px}.hint-label{font-weight:700;color:var(--muted)}.hint-msg{font-weight:700}.hint-msg.ready{color:var(--mint)}.hint-msg.part{color:var(--orange)}.hint-msg.none{color:var(--muted)}
-    .ep{display:inline-flex;align-items:center;gap:3px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 12px/1.6 ui-monospace,monospace}.ep.covered{border-color:var(--mint);background:var(--mint-soft);color:var(--mint)}.ep.todo{color:var(--muted)}a.ep:hover{border-color:var(--violet)}
-    .ext{font-size:13px;color:var(--muted);margin-top:8px}
-    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px;align-items:center}.note{color:var(--muted);font-size:14px;margin-top:14px}
-    footer{padding-bottom:40px;color:var(--muted);font-size:13px}
-    @media(max-width:720px){body{font-size:16px}.overview{grid-template-columns:1fr}}
-  </style>
+  <link rel="stylesheet" href="../assets/css/board.css">
 </head>
 <body>
-  <header class="top"><div class="top-in"><a href="../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div></header>
-  <main>
-    <section class="hero">
-      <p class="eyebrow">Spring Boot · Before you start</p>
-      <h1>Prerequisites <em>Tracker</em></h1>
-      <p class="lead">What the course expects you to know before Spring Boot. Core Java is mandatory. Advanced Java is good to know: basics only. Tick a topic once you are comfortable with it.</p>
-      <p class="note">Hints show the matching episodes in your <a href="index.html">Java course tracker</a> (green = watched, notes revised or done). They never tick anything for you.</p>
+  <header class="top"><div class="top-in">
+    <a href="../index.html">← Engineering Notes</a>
+    <nav class="jump" aria-label="Sections"><a href="#core">Core Java</a><a href="#advanced">Advanced Java</a><a href="#db">Database &amp; SQL</a><a href="../notes/spring-boot/episode-1-course-launch-roadmap.html">Episode 1 board</a></nav>
+    <button class="btn" id="theme" type="button" aria-pressed="true">Theme</button>
+  </div></header>
 
-      <div class="overview" id="overview">
+  <main>
+    <section style="margin-top:50px">
+      <span class="pill">Prerequisite of this course</span>
+      <h1 style="font-weight:400;font-size:clamp(34px,5vw,56px);margin:18px 0 8px">Prerequisites Tracker</h1>
+      <p class="note" style="max-width:720px">Core Java is mandatory. Advanced Java and SQL are good to know: basics are enough. Tick a topic once you're comfortable with it.</p>
+      <p class="note" style="max-width:720px">Hints show the matching episodes in your <a href="index.html">Java course tracker</a>. Green = watched, notes revised or done. They never tick anything for you.</p>
+
+      <div class="box left status" id="status">
         <div>
-          <p id="verdict" aria-live="polite"></p>
-          <p id="verdict-sub"></p>
+          <p class="verdict" id="verdict" aria-live="polite"></p>
+          <p class="note" id="verdict-sub" style="margin:4px 0 0"></p>
         </div>
-        <div class="meters">
-          <div class="meter"><small><span>Mandatory</span><span id="must-count"></span></small><div class="track"><span id="must-fill"></span></div></div>
-          <div class="meter"><small><span>Good to know</span><span id="nice-count"></span></small><div class="track opt"><span id="nice-fill"></span></div></div>
+        <div>
+          <div class="meter-label"><span>Mandatory</span><span id="must-count"></span></div>
+          <div class="bar"><span id="must-fill"></span></div>
+          <div class="meter-label"><span>Good to know</span><span id="nice-count"></span></div>
+          <div class="bar alt"><span id="nice-fill"></span></div>
         </div>
       </div>
     </section>
 
     <div id="groups"></div>
 
-    <div class="actions">
-      <a class="btn" href="../notes/spring-boot/episode-1-course-launch-roadmap.html">Episode 1 notes: course roadmap →</a>
+    <div class="row" style="margin-top:50px">
+      <a class="btn" href="../notes/spring-boot/episode-1-course-launch-roadmap.html">Episode 1 board: course roadmap →</a>
       <button class="btn" type="button" id="reset">Reset checklist</button>
     </div>
     <p class="note">Your ticks are saved in this browser only.</p>
@@ -65,15 +50,11 @@
   <footer><p>Based on lecture notes, Spring Boot course Episode 1: prerequisites.</p></footer>
 
   <script src="tracker.js"></script>
+  <script src="../assets/js/board.js"></script>
   <script>
   (() => {
-    const root = document.documentElement, themeBtn = document.getElementById('theme');
-    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
-    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
-    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
-
     const groups = [
-      { id: 'core', title: 'Core Java', must: true, desc: 'Mandatory. Spring is built entirely on these ideas.', items: [
+      { id: 'core', title: 'Core Java', must: true, note: 'It is mandatory', desc: 'Spring is built entirely on these ideas.', items: [
         { id: 'fundamentals', name: 'Java fundamentals', what: 'Variables, data types, operators, type conversion, arrays.', eps: [1, 2, 3, 5, 6, 9, 10] },
         { id: 'control', name: 'Control statements', what: 'if / else, switch, loops, break and continue.', eps: [7, 8] },
         { id: 'methods', name: 'Methods', what: 'Defining and calling methods, overloading, recursion.', eps: [11] },
@@ -83,17 +64,17 @@
         { id: 'exceptions', name: 'Exception handling', what: 'try / catch / finally, checked vs unchecked, custom exceptions.', eps: [43, 44] },
         { id: 'collections', name: 'Collections framework', what: 'List, Set, Map, sorting with Comparable and Comparator.', eps: [29, 32, 33, 36] },
         { id: 'generics', name: 'Generics (basic understanding)', what: 'Reading List<User>, Optional<T>, Repository<T, ID>.', eps: [27, 28] },
-        { id: 'lambdas', name: 'Lambda expressions (working knowledge)', what: 'Reading and writing simple lambdas and method references.', eps: [37, 38] },
+        { id: 'lambdas', name: 'Lambda expressions (thik thak)', what: 'Reading and writing simple lambdas and method references.', eps: [37, 38] },
         { id: 'packages', name: 'Packages', what: 'Organising classes, imports, access across packages.', eps: [16] },
         { id: 'strings', name: 'String handling', what: 'String API and StringBuilder: important for handling data.', eps: [25, 26] },
       ]},
-      { id: 'advanced', title: 'Advanced Java', must: false, desc: 'Not mandatory. Basic concepts are enough: they show what Spring automates for you.', items: [
-        { id: 'jdbc', name: 'JDBC basics', what: 'How Java connects to a database. Write one or two small programs to understand the API.' },
-        { id: 'servlet-jsp', name: 'Servlet & JSP basics', what: 'What servlets and JSP are, how they work, ways to create a servlet, cookies, HttpSession.' },
+      { id: 'advanced', title: 'Advance Java', must: false, note: 'Not mandatory · Good to know', desc: 'Basic concepts and understanding are enough: they show what Spring automates for you.', items: [
+        { id: 'jdbc', name: 'JDBC basics', what: 'Database ko Java ke saath connect karega. Basics, API, 1–2 programs bana ke samajh lo.', links: [['https://www.youtube.com/watch?v=IbCHISQOMUA', '▶ watch: JDBC (Java course tutor)'], ['https://www.youtube.com/watch?v=lZbl7Q21t4s', '▶ watch: JDBC video']] },
+        { id: 'servlet-jsp', name: 'Servlet & JSP basics', what: 'What servlets and JSP are, how they work, different ways to create servlets, Cookies, HttpSession.', links: [['https://www.youtube.com/playlist?list=PL0zysOflRCel5BSXoslpfDawe8FyyOSZb', '▶ watch: Servlet playlist']] },
         { id: 'filters', name: 'Filters (basics)', what: 'Code that runs before and after a request. Spring Security is a chain of filters.' },
       ]},
-      { id: 'db', title: 'Database & SQL', must: false, desc: 'Good to know. The course uses MySQL and PostgreSQL.', items: [
-        { id: 'sql', name: 'SQL basics', what: 'SELECT, WHERE, JOIN, GROUP BY, INSERT / UPDATE / DELETE, primary and foreign keys.', link: ['../notes/sql-prep/index.html', 'Your SQL prep hub'] },
+      { id: 'db', title: 'Database and SQL', must: false, note: 'MySQL & Postgres', desc: 'Good to know. The course uses MySQL and PostgreSQL.', items: [
+        { id: 'sql', name: 'SQL basics', what: 'SELECT, WHERE, JOIN, GROUP BY, INSERT / UPDATE / DELETE, primary and foreign keys.', links: [['../notes/sql-prep/index.html', 'your SQL prep hub →']] },
         { id: 'rdbms', name: 'MySQL or PostgreSQL installed', what: 'Able to create a database and run queries from a client.' },
       ]},
     ];
@@ -114,59 +95,58 @@
       return { n, title: c.title, href: c.href, covered: !!(p.watched || p.notes || p.done) };
     }
 
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
     function hint(item) {
-      const wrap = document.createElement('div'); wrap.className = 'hint';
+      const wrap = el('div', 'hint');
       if (item.eps) {
-        const infos = item.eps.map(epInfo);
-        const seen = infos.filter(i => i.covered).length;
-        const label = document.createElement('span'); label.className = 'hint-label'; label.textContent = 'Java course:';
-        wrap.append(label);
+        const infos = item.eps.map(epInfo), seen = infos.filter(i => i.covered).length;
+        wrap.append(el('span', 'note', 'Java course:'));
         infos.forEach(i => {
-          const a = document.createElement('a');
-          a.className = 'ep ' + (i.covered ? 'covered' : 'todo');
+          const a = el('a', 'ep' + (i.covered ? ' covered' : ''), (i.covered ? '✓ ' : '') + 'Ep ' + i.n);
           a.href = i.href ? '../' + i.href : 'index.html';
-          a.textContent = (i.covered ? '✓ ' : '') + 'Ep ' + i.n;
           if (i.title) a.title = i.title + (i.href ? ' (open notes)' : ' (open tracker)');
           wrap.append(a);
         });
-        const msg = document.createElement('span');
-        if (seen === infos.length) { msg.className = 'hint-msg ready'; msg.textContent = '· all covered, looks ready'; }
-        else if (seen) { msg.className = 'hint-msg part'; msg.textContent = `· ${seen}/${infos.length} covered`; }
-        else { msg.className = 'hint-msg none'; msg.textContent = '· not started'; }
-        wrap.append(msg);
-      } else if (item.link) {
-        const a = document.createElement('a'); a.href = item.link[0]; a.textContent = item.link[1] + ' →';
-        wrap.append(a);
+        wrap.append(seen === infos.length ? el('span', 'ready', '→ all covered, looks ready')
+          : seen ? el('span', 'part', `→ ${seen}/${infos.length} covered`) : el('span', 'none', '→ not started'));
+      } else if (item.links) {
+        item.links.forEach(([href, text]) => {
+          const a = el('a', 'study', text); a.href = href;
+          if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
+          wrap.append(a);
+        });
       } else {
-        const s = document.createElement('span'); s.className = 'ext'; s.textContent = 'Not covered in the Java course: study separately.';
-        wrap.append(s);
+        wrap.append(el('span', 'note', 'not in the Java course: study separately'));
       }
       return wrap;
     }
 
     const host = document.getElementById('groups');
     groups.forEach(g => {
-      const sec = document.createElement('section'); sec.className = 'group'; sec.setAttribute('aria-labelledby', 'h-' + g.id);
-      const head = document.createElement('div'); head.className = 'group-head';
-      const h = document.createElement('h2'); h.id = 'h-' + g.id; h.textContent = g.title;
-      const badge = document.createElement('span'); badge.className = 'badge ' + (g.must ? 'must' : 'nice'); badge.textContent = g.must ? 'Mandatory' : 'Good to know';
-      const count = document.createElement('span'); count.className = 'group-count'; count.dataset.group = g.id;
-      head.append(h, badge, count);
-      const desc = document.createElement('p'); desc.className = 'group-desc'; desc.textContent = g.desc;
-      const list = document.createElement('div'); list.className = 'items';
+      const sec = el('section', 'frame'); sec.id = g.id; sec.style.marginTop = '70px'; sec.setAttribute('aria-labelledby', 'h-' + g.id);
+      const head = el('div', 'group-head');
+      const title = el('h2', 'box', g.title); title.id = 'h-' + g.id; title.style.cssText = 'font-weight:400;font-size:24px;margin:0';
+      const arrow = el('i', g.must ? 'arr-l' : 'arr-r');
+      const note = el('span', '', g.note); if (g.must) note.style.color = 'var(--warn)';
+      const count = el('span', 'count'); count.dataset.group = g.id;
+      head.append(title, arrow, note, count);
+      const list = el('div', 'checks');
       g.items.forEach(it => {
-        const row = document.createElement('div'); row.className = 'item';
-        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'p-' + it.id; cb.checked = !!ticks[it.id];
-        const body = document.createElement('div');
-        const lab = document.createElement('label'); lab.htmlFor = cb.id; lab.textContent = it.name;
-        const what = document.createElement('p'); what.className = 'what'; what.textContent = it.what;
-        body.append(lab, what, hint(it));
-        row.append(cb, body);
-        row.classList.toggle('checked', cb.checked);
-        cb.addEventListener('change', () => { if (cb.checked) ticks[it.id] = true; else delete ticks[it.id]; row.classList.toggle('checked', cb.checked); save(); update(); });
-        list.append(row);
+        const card = el('div', 'check-card');
+        const lab = el('label'); lab.htmlFor = 'p-' + it.id;
+        const cb = el('input', 'sr-only'); cb.type = 'checkbox'; cb.id = 'p-' + it.id; cb.checked = !!ticks[it.id];
+        const tick = el('span', 'tick'); tick.setAttribute('aria-hidden', 'true');
+        const tickWrap = el('label'); tickWrap.htmlFor = cb.id; tickWrap.append(cb, tick);
+        lab.textContent = it.name;
+        const body = el('div'); body.append(lab, el('p', 'what', it.what), hint(it));
+        const paint = () => { card.classList.toggle('on', cb.checked); tick.classList.toggle('on', cb.checked); tick.textContent = cb.checked ? '✓' : ''; };
+        cb.addEventListener('change', () => { if (cb.checked) ticks[it.id] = true; else delete ticks[it.id]; paint(); save(); update(); });
+        paint();
+        card.append(tickWrap, body);
+        list.append(card);
       });
-      sec.append(head, desc, list);
+      sec.append(head, el('p', 'group-desc', g.desc), list);
       host.append(sec);
     });
 
@@ -179,7 +159,7 @@
       document.getElementById('nice-fill').style.width = (n / nt * 100) + '%';
       groups.forEach(g => { const [d, t] = tally([g]); document.querySelector(`[data-group="${g.id}"]`).textContent = `${d} / ${t} done`; });
       const ready = m === mt;
-      document.getElementById('overview').classList.toggle('ready', ready);
+      document.getElementById('status').classList.toggle('ready', ready);
       document.getElementById('verdict').textContent = ready ? '✓ Ready to start Spring Boot' : `${mt - m} mandatory topic${mt - m === 1 ? '' : 's'} left`;
       document.getElementById('verdict-sub').textContent = ready
         ? (n === nt ? 'Everything ticked, including the good-to-know topics.' : 'Pick up the good-to-know topics along the way.')
@@ -190,8 +170,7 @@
     document.getElementById('reset').addEventListener('click', () => {
       if (!confirm('Clear all prerequisite ticks?')) return;
       ticks = {}; save();
-      document.querySelectorAll('.item input').forEach(cb => { cb.checked = false; cb.closest('.item').classList.remove('checked'); });
-      update();
+      document.querySelectorAll('.check-card input').forEach(cb => { cb.checked = false; cb.dispatchEvent(new Event('change')); });
     });
   })();
   </script>
