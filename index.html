@@ -4,145 +4,66 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Personal engineering notes grouped by subject.">
+  <meta name="theme-color" content="#121212">
   <title>Engineering Notes</title>
-  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/board.css">
 </head>
 <body>
-  <main class="page notes-home">
-    <header class="intro home-intro">
-      <p class="eyebrow">Personal knowledge base</p>
-      <h1>Engineering Notes</h1>
-      <p class="summary">Java fundamentals, system design patterns, and curated interview prep — all in one place.</p>
-    </header>
+  <header class="top"><div class="top-in">
+    <span style="font-size:19px;flex:1">Engineering Notes</span>
+    <button class="btn" id="theme" type="button" aria-pressed="true">Theme</button>
+  </div></header>
 
-    <section aria-labelledby="subjects-heading">
-      <div class="section-heading">
-        <h2 id="subjects-heading">Sections</h2>
-      </div>
-
-      <div class="subject-home-grid">
-        <article class="subject-home-card">
-          <span class="subject">Java Full Course</span>
-          <h3>57 episodes — foundations to concurrency.</h3>
-          <p>OOP, Generics, Collections, Lambdas, Streams, Exceptions, Memory, and Concurrency. Track progress, star episodes, and open chapter notebooks.</p>
-
-          <a class="subject-note" href="notes/java-basics/episode-4-negative-floating-point.html">
-            <span><strong>Ep 4 — Negative &amp; Floating-Point Storage</strong><small>2's complement, IEEE 754, float precision &amp; BigDecimal</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-oop/episode-13-constructors.html">
-            <span><strong>Ep 13 — Constructors</strong><small>Default, parameterized, this, chaining &amp; overloading</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-oop/episode-14-object-deep-dive.html">
-            <span><strong>Ep 14 — Objects Deep Dive</strong><small>Heap, call by value, shallow vs deep copy</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-oop/episode-15-static-final.html">
-            <span><strong>Ep 15 — Static &amp; Final</strong><small>Class variables, static methods, constants &amp; static final</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-oop/episode-16-encapsulation-inheritance.html">
-            <span><strong>Ep 16 — Encapsulation &amp; Inheritance</strong><small>Access modifiers, getters/setters, extends, super &amp; diamond problem</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-oop/episode-17-abstraction-polymorphism.html">
-            <span><strong>Ep 17 — Abstraction &amp; Polymorphism</strong><small>Abstract classes, interfaces, overloading, overriding &amp; hiding</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-oop/episode-18-autoboxing-pojo.html">
-            <span><strong>Ep 18 — Autoboxing, Wrappers &amp; POJO</strong><small>Integer cache, == vs equals, anemic vs rich domain model</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-oop/episode-19-nested-classes.html">
-            <span><strong>Ep 19 — Nested Classes</strong><small>Static nested, inner, local &amp; anonymous classes</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-oop/episode-20-java-io.html">
-            <span><strong>Ep 20 — Java I/O</strong><small>Streams, System.in/out, BufferedReader vs Scanner</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-oop/episode-21-immutable-classes.html">
-            <span><strong>Ep 21 — Immutable Classes</strong><small>final, no setters, defensive copying &amp; records</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-oop/episode-22-object-class.html">
-            <span><strong>Ep 22 — The Object Class</strong><small>toString, equals/hashCode contract, getClass &amp; clone</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-oop/episode-23-enums.html">
-            <span><strong>Ep 23 — Enums</strong><small>Enum as a class, fields, abstract methods, values &amp; valueOf</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-oop/episode-24-interfaces-deep-dive.html">
-            <span><strong>Ep 24 — Interfaces Deep Dive</strong><small>Default/static/private methods, diamond, functional &amp; marker</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-collections/episode-25-strings.html">
-            <span><strong>Ep 25 — Strings: Pool &amp; Internals</strong><small>String Pool, == vs equals, intern &amp; compact strings</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-collections/episode-26-string-methods-builder.html">
-            <span><strong>Ep 26 — String Methods &amp; StringBuilder</strong><small>String API, StringBuilder vs StringBuffer, capacity growth</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-collections/episode-27-generics-type-safety.html">
-            <span><strong>Ep 27 — Generics I: Type Safety &amp; Casting</strong><small>Upcasting, downcasting, ClassCastException &amp; Box&lt;T&gt;</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-collections/episode-28-generics-wildcards.html">
-            <span><strong>Ep 28 — Generics II: Wildcards, PECS &amp; Erasure</strong><small>Invariance, ? extends / ? super, bounded types &amp; type erasure</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="subject-note" href="notes/java-advanced/36-functional-programming.html">
-            <span><strong>Bonus — Functional Programming</strong><small>Lambdas, method references &amp; Streams</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-
-          <a class="subject-tracker-link" href="trackers/index.html">Open tracker — all 57 episodes <span aria-hidden="true">→</span></a>
-          <a class="subject-tracker-link" href="trackers/dashboard.html">Progress dashboard — spreadsheet view <span aria-hidden="true">→</span></a>
-        </article>
-
-        <article class="subject-home-card">
-          <span class="subject">Spring Boot</span>
-          <h3>From Spring core to production-ready backends.</h3>
-          <p>Ecosystem, internals, databases, security, Kafka, Docker and Spring AI. Check the prerequisites first, then follow the roadmap.</p>
-
-          <a class="subject-note" href="notes/spring-boot/episode-1-course-launch-roadmap.html">
-            <span><strong>Ep 1 — Course Launch &amp; Roadmap</strong><small>Why Spring Boot in the AI era, ecosystem, careers &amp; real production problems</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-
-          <a class="subject-tracker-link" href="trackers/spring-boot-prerequisites.html">Prerequisites tracker — Core Java, Advanced Java &amp; SQL <span aria-hidden="true">→</span></a>
-        </article>
-
-        <article class="subject-home-card">
-          <span class="subject">System Design</span>
-          <h3>Make architecture trade-offs visible.</h3>
-          <p>Kafka vs RabbitMQ, caching strategies, database scaling, and distributed system patterns.</p>
-
-          <a class="subject-note" href="notes/system-design-basics/System%20Design%20Notebook.html">
-            <span><strong>Kafka vs RabbitMQ</strong><small>Message queues, event logs and patterns</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-
-          <p class="planned">Next: caching strategies and database scaling.</p>
-        </article>
-
-        <article class="subject-home-card">
-          <span class="subject">Interview Prep</span>
-          <h3>191 Q&amp;A cards from 6 PDF sources.</h3>
-          <p>OOP, DSA with Java code, Spring Boot, JPA, Microservices, Programs — plus a real PwC interview playbook.</p>
-
-          <a class="subject-note" href="notes/java-interview-exp/PwC%20Java%20Interview%20Playbook.html">
-            <span><strong>PwC Interview Playbook</strong><small>Real experience — Java, Spring, Microservices</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
-
-          <a class="subject-tracker-link" href="trackers/index.html?tab=interview">Open prep hub — 7 sources <span aria-hidden="true">→</span></a>
-        </article>
-      </div>
+  <main>
+    <section style="margin-top:56px" class="center">
+      <span class="pill">Personal knowledge base</span>
+      <h1 style="font-weight:400;font-size:clamp(40px,6vw,64px);margin:18px 0 6px">Engineering Notes</h1>
+      <p class="note" style="margin:0">Java, Spring Boot, system design and interview prep: all in one place.</p>
+      <i class="arr-d"></i>
     </section>
+
+    <div class="sections">
+      <article class="section-card">
+        <h2>Java Full Course</h2>
+        <p class="what">57 episodes, foundations to concurrency: OOP, generics, collections, streams, memory and threads.</p>
+        <p class="meta">Every episode and chapter notebook lives in the tracker.</p>
+        <div class="links">
+          <a class="main" href="trackers/index.html">Open tracker →</a>
+          <a href="trackers/dashboard.html">Dashboard</a>
+        </div>
+      </article>
+
+      <article class="section-card">
+        <h2>Spring Boot</h2>
+        <p class="what">From Spring core to production-ready backends: ecosystem, databases, security, Kafka, Docker and Spring AI.</p>
+        <p class="meta">Check the prerequisites first, then follow the roadmap.</p>
+        <div class="links">
+          <a class="main" href="notes/spring-boot/episode-1-course-launch-roadmap.html">Ep 1: Roadmap →</a>
+          <a href="trackers/spring-boot-prerequisites.html">Prerequisites tracker</a>
+        </div>
+      </article>
+
+      <article class="section-card">
+        <h2>System Design</h2>
+        <p class="what">Architecture trade-offs made visible: message queues, caching and database scaling.</p>
+        <p class="meta">Next: caching strategies and database scaling.</p>
+        <div class="links">
+          <a class="main" href="notes/system-design-basics/System%20Design%20Notebook.html">Kafka vs RabbitMQ →</a>
+        </div>
+      </article>
+
+      <article class="section-card">
+        <h2>Interview Prep</h2>
+        <p class="what">Q&amp;A cards from PDF sources (OOP, DSA, Spring Boot, JPA, microservices) plus a real interview playbook.</p>
+        <div class="links">
+          <a class="main" href="trackers/index.html?tab=interview">Prep hub →</a>
+          <a href="notes/java-interview-exp/PwC%20Java%20Interview%20Playbook.html">PwC playbook</a>
+          <a href="notes/sql-prep/index.html">SQL prep</a>
+        </div>
+      </article>
+    </div>
   </main>
+
+  <script src="assets/js/board.js"></script>
 </body>
 </html>

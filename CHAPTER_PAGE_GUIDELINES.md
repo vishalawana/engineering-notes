@@ -54,6 +54,8 @@ Use these rules for every new notebook under `notes/<subject>/<chapter-name>.htm
 
 Everything under `notes/spring-boot/` and every Spring Boot tracker uses the hand-drawn "board" style (Excalidraw look) instead of the notebook style above. Java pages keep the notebook style.
 
+The home page (`index.html`) also uses the board style and stays minimal: one card per section with its links only. Episode lists live in that section's tracker, never on the home page.
+
 - Link the shared files instead of inlining: `assets/css/board.css`, then `assets/js/board.js` at the end of `<body>`. The font is `assets/fonts/excalifont.woff2` (SIL OFL 1.1; keep `EXCALIFONT-LICENSE.txt` next to it).
 - Default theme is dark; `board.js` wires a `#theme` button and reads/writes `theme-pref`.
 - Build each topic as a frame: a hatched `.pill` title, then diagrams rather than paragraphs. Use `.box`, `.box.dashed`, `.arr-d` / `.arr-r` / `.arr-l` for HTML flows, and `Board.diagram(id, w, h, ({ node, arrow, label }) => …)` on an `<svg class="dg">` for mind maps, trees and architecture diagrams.
