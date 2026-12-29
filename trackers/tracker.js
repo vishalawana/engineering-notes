@@ -1,6 +1,5 @@
 (() => {
   const root = document.querySelector('[data-tracker-root]');
-  if (!root) return;
 
   const videoIds = [
     'LBqE4YOvhyc', 'pdS8_smlsXA', 'NtmULLvsABc', 'iV8hy9DdKFM',
@@ -129,6 +128,9 @@
       ]
     },
   ];
+
+  window.javaCourse = { chapters, storageKey: 'engineering-notes:tech-j-new' };
+  if (!root) return;
 
   const storageKey = `engineering-notes:${root.dataset.trackerId || 'tracker'}`;
   const pathPrefix = root.dataset.pathPrefix || '';

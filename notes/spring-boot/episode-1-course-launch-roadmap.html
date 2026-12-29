@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Spring Boot course Episode 1: why Spring Boot in the AI era, the Spring ecosystem, modern Java and Spring, career paths, the course roadmap, real production problems and prerequisites.">
+  <meta name="theme-color" content="#10141e">
+  <meta property="og:title" content="Spring Boot Ep 1 · Course Launch & Roadmap">
+  <meta property="og:description" content="Why Spring Boot in the AI era, the ecosystem, the roadmap to job-ready backend engineer, and the prerequisites.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314755a'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white'%3E1%3C/text%3E%3C/svg%3E">
+  <title>Course Launch &amp; Roadmap · Spring Boot Episode 1</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}a{color:var(--violet)}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px;text-decoration:none}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:840px;font-size:clamp(40px,7.5vw,68px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--mint)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:19px}p{margin:0 0 14px}
+    .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.sec-toggle{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;padding:4px 10px;font-size:13px}.sec-body{margin-top:14px}.sec-body[hidden]{display:none}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:740px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:18px}.rule div,.card,.quiz-card,.flashcard,.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:17px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.rule .warm{background:var(--orange-soft);border-color:transparent}
+    .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}.card{padding:18px}.card p:last-child,.card ul:last-child{margin-bottom:0}.card ul{margin:6px 0 0;padding-left:20px}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .path{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}.path span{padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:15px}.path i{font-style:normal;color:var(--muted)}.path .end{background:var(--mint-soft);border-color:var(--mint);color:var(--mint)}
+    .panel{margin-top:18px;padding:18px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font-weight:650;font-size:14px}.chips button:hover{border-color:var(--violet);color:var(--violet)}.chips button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}
+    .stage-out{margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--violet-soft)}.stage-out h3{margin-bottom:6px}.stage-out ul{margin:6px 0 0;padding-left:20px}.stage-out p:last-child{margin-bottom:0}
+    .drill-q{font-size:19px;font-weight:800;margin:6px 0 0}.drill-opts{display:grid;gap:6px;margin-top:12px}.drill-opts button,.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.drill-opts button.right,.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.drill-opts button.wrong,.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.drill-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.drill-why{margin:10px 0 0;color:var(--muted);font-size:15px;min-height:1em}
+    .ready{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}.track{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}.track span{display:block;height:100%;width:0;background:var(--mint)}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(19px,2.8vw,25px);line-height:1.3}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.ready{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Spring Boot · Episode 1</p>
+      <h1>Course Launch &amp; <em>Roadmap</em></h1>
+      <p class="lead">Why Spring Boot is still worth learning when AI can write code, what the Spring ecosystem is, where this course takes you, and what you need to know before you start.</p>
+      <div class="pills"><span class="pill m">Spring ecosystem</span><span class="pill">modern Java</span><span class="pill v">career paths</span><span class="pill">roadmap</span><span class="pill o">production problems</span><span class="pill m">prerequisites</span></div>
+      <div class="callout mint" style="margin-top:22px"><p><b>Before Episode 2:</b> check your readiness in the <a href="../../trackers/spring-boot-prerequisites.html">prerequisites tracker</a>.</p></div>
+    </section>
+
+    <section id="why" data-label="Why Spring Boot">
+      <h2>1. Why Learn Spring Boot When AI Can Generate Code?</h2>
+      <p class="section-lead">AI can produce a working first version. Knowing what that code does, and what happens when real users arrive, is still your job.</p>
+      <div class="rule">
+        <div><b>Strong industry demand</b><span>Banking and finance, e-commerce, healthcare, ed-tech and enterprise SaaS run on Java and Spring. College projects are small; enterprise applications are where Spring lives.</span></div>
+        <div><b>Mature, not old</b><span>"Java and Spring are old" is a myth. Both are mature <i>and</i> keep evolving with new releases.</span></div>
+        <div class="hot"><b>Built for AI-powered apps</b><span>Python dominates training models. A real AI product also needs APIs, authentication, a database, business logic, background jobs, security, monitoring and deployment: that's Spring Boot's home ground.</span></div>
+        <div><b>Transferable concepts</b><span>Learn backend engineering once with Spring; the same ideas carry to another language (FastAPI, Django, Express).</span></div>
+        <div class="mint-bg"><b>Many career paths</b><span>Backend, full-stack, cloud, AI engineering, and eventually software architect.</span></div>
+      </div>
+      <h3 style="margin-top:28px">The thought experiment</h3>
+      <p class="section-lead" style="margin-top:6px">Ask an AI coding agent: <i>"Create a product management REST API using Spring Boot and PostgreSQL."</i> You get working code in minutes. Then traffic arrives…</p>
+      <div class="callout warn"><p><b>"Traffic aane laga, phir kya hoga?"</b> Slow APIs, double payments, exhausted connections, data leaks. The generated code doesn't tell you why, or how to fix it. That gap is what this course fills (see <a href="#problems">section 6</a>).</p></div>
+    </section>
+
+    <section id="ecosystem" data-label="Ecosystem">
+      <h2>2. Spring Is an Ecosystem, Not Just a Framework</h2>
+      <p class="section-lead">Spring Framework is the core (dependency injection, MVC). Around it sits a family of projects, each solving one problem area. Spring Boot ties them together with sensible defaults.</p>
+      <div class="diagram">  Spring MVC      → web &amp; REST APIs      Spring Security → authentication &amp; authorisation
+  Spring Data     → databases (JPA…)     Spring Batch    → bulk / scheduled jobs
+  Spring Cloud    → distributed apps     Spring AI       → LLMs, RAG, tools
+  ──────────────────────────────────────────────────────────────────────────────
+  Spring Boot       auto-configuration, starters, embedded server
+  Spring Framework  the core: IoC container, dependency injection</div>
+      <h3 style="margin-top:28px">Where Spring Boot fits in an AI application</h3>
+      <div class="diagram">  Client apps
+       │
+       ▼
+  ┌─────────── Spring Boot application ───────────┐
+  │  REST APIs   ·  Business logic  ·  Security    │
+  │  AI logic    ·  RAG / memory                   │
+  └───────┬──────────────┬───────────────┬────────┘
+          ▼              ▼               ▼
+     LLM models      Vector DB     Business tools</div>
+      <div class="callout"><p>The model is one box. Everything around it (who can call it, what data it sees, what it costs, what happens when it fails) is backend engineering. In Java this is done with <b>Spring AI</b> or <b>LangChain4j</b>.</p></div>
+    </section>
+
+    <section id="modern" data-label="Modern Java">
+      <h2>3. Modern Java &amp; Spring</h2>
+      <p class="section-lead">The technologies that make today's Java different from the Java of ten years ago. The course aims to cover current, stable versions.</p>
+      <table>
+        <thead><tr><th>Technology</th><th>What it gives you</th></tr></thead>
+        <tbody>
+          <tr><td><b>Virtual threads</b></td><td>High-concurrency apps without complex async code (final in Java 21, JEP 444).</td></tr>
+          <tr><td><b>Records</b></td><td>Concise immutable data models and DTOs (Java 16, JEP 395).</td></tr>
+          <tr><td><b>Pattern matching</b></td><td>Cleaner conditional logic with <code>instanceof</code> and <code>switch</code> patterns (switch patterns final in Java 21).</td></tr>
+          <tr><td><b>GraalVM native image</b></td><td>Fast startup and low memory for suitable workloads.</td></tr>
+          <tr><td><b>Spring AOT</b></td><td>Ahead-of-time processing that makes native images possible.</td></tr>
+          <tr><td><b>Spring Modulith</b></td><td>Well-structured modular monoliths.</td></tr>
+          <tr><td><b>Spring AI</b></td><td>Calling LLMs, embeddings, RAG and tools from Spring.</td></tr>
+          <tr><td><b>Micrometer</b></td><td>Metrics and tracing (observability).</td></tr>
+          <tr><td><b>Testcontainers</b></td><td>Integration tests against real databases and brokers in Docker.</td></tr>
+          <tr><td><b>Docker Compose support</b></td><td>Spring Boot starts your local services (database, cache) automatically.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><p><b>Version-independent learning.</b> The course tries to teach concepts that survive version changes (Spring Boot 4 today, 5 later). The habit to build: read the <b>official documentation</b> for whatever version you're on. <i>Version numbers above are as of late 2025; check the docs for your release.</i></p></div>
+    </section>
+
+    <section id="careers" data-label="Careers">
+      <h2>4. Career Paths</h2>
+      <p class="section-lead">Core Java gets you started. Spring Boot opens several directions.</p>
+      <div class="path"><span>Core Java developer</span><i>→</i><span>Spring Boot developer</span><i>→</i><span>one of four tracks</span><i>→</i><span class="end">Software Architect</span></div>
+      <div class="grid2">
+        <div class="card"><span class="tag">Backend Engineer</span><p>APIs and databases: the core of this course.</p></div>
+        <div class="card"><span class="tag m">Full-stack Engineer</span><p>React on the front end, Spring Boot behind it.</p></div>
+        <div class="card"><span class="tag o">Cloud Engineer</span><p>Distributed applications, Spring Cloud, containers.</p></div>
+        <div class="card"><span class="tag">AI Engineer</span><p>Spring AI and agents: putting LLMs into real products.</p></div>
+      </div>
+    </section>
+
+    <section id="roadmap" data-label="Roadmap">
+      <h2>5. The Course Roadmap</h2>
+      <p class="section-lead">What the course aims to achieve: <b>fundamentals, internals, architecture, development, performance, production and AI readiness.</b> Here's the order.</p>
+      <div class="path"><span>Core Java <small>(separate playlist)</small></span><i>→</i><span>Spring &amp; Spring Boot</span><i>→</i><span>Database engineering</span><i>→</i><span>Security</span><i>→</i><span>Architecture</span><i>→</i><span>Production engineering</span><i>→</i><span class="end">Professional Backend Engineer</span></div>
+      <div class="panel">
+        <h3>Roadmap explorer</h3>
+        <p class="section-lead" style="margin:6px 0 0">Click a stage to see what it covers.</p>
+        <div class="chips" id="stage-chips"></div>
+        <div class="stage-out" id="stage-out" aria-live="polite"></div>
+      </div>
+      <h3 style="margin-top:28px">Tech stack you'll use</h3>
+      <div class="pills"><span class="pill">Java</span><span class="pill">Spring Framework</span><span class="pill m">Spring Boot</span><span class="pill">Maven</span><span class="pill">IntelliJ IDEA</span><span class="pill">PostgreSQL</span><span class="pill">Hibernate (ORM)</span><span class="pill">Spring Data JPA</span><span class="pill">Flyway migrations</span><span class="pill v">JWT · OAuth2 · Keycloak</span><span class="pill">Caching</span><span class="pill o">Apache Kafka</span><span class="pill">Testing</span><span class="pill">API documentation</span><span class="pill">Docker &amp; Compose</span><span class="pill">Git &amp; GitHub</span></div>
+    </section>
+
+    <section id="problems" data-label="Real problems">
+      <h2>6. Real Production Problems the Course Solves</h2>
+      <p class="section-lead">This is the answer to "what happens when traffic arrives?". Each problem maps to a skill.</p>
+      <table>
+        <thead><tr><th>Problem in production</th><th>What fixes it</th></tr></thead>
+        <tbody id="problem-rows"></tbody>
+      </table>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it: Incident Drill</h2>
+      <p class="section-lead">You're on call. Pick the skill that fixes each incident.</p>
+      <div class="panel">
+        <p class="eyebrow" id="drill-pos" style="margin:0"></p>
+        <p class="drill-q" id="drill-q"></p>
+        <div class="drill-opts" id="drill-opts"></div>
+        <p class="drill-why" id="drill-why" aria-live="polite"></p>
+        <div class="drill-foot"><span class="score" id="drill-score"></span><button class="btn" type="button" id="drill-next">Next incident →</button></div>
+      </div>
+    </section>
+
+    <section id="ai-era" data-label="AI-era dev">
+      <h2>7. The AI-Era Developer</h2>
+      <p class="section-lead">AI agents can write much of the code. The engineer's value moves up a level.</p>
+      <div class="rule">
+        <div class="hot"><b>Design the architecture</b><span>Decide the structure before any code is generated.</span></div>
+        <div><b>Understand internals</b><span>Know what Spring does under the hood, so you can debug it.</span></div>
+        <div><b>Guide AI agents</b><span>Give precise instructions and constraints.</span></div>
+        <div class="warm"><b>Verify generated code</b><span>AI code can contain hidden bugs. Review its architecture and logic, and test it.</span></div>
+        <div class="mint-bg"><b>Optimise production systems</b><span>Performance, cost and reliability under real load.</span></div>
+      </div>
+    </section>
+
+    <section id="prereqs" data-label="Prerequisites">
+      <h2>8. Prerequisites</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag o">Mandatory</span><h3>Core Java</h3><ul><li>Fundamentals, control statements, methods</li><li>OOP and its principles, interfaces</li><li>Exception handling</li><li>Collections: List, Set, Map, sorting</li><li>Generics (basic understanding)</li><li>Lambda expressions (working knowledge)</li><li>Packages, string handling</li></ul></div>
+        <div class="card"><span class="tag">Good to know</span><h3>Advanced Java &amp; SQL</h3><ul><li><b>JDBC:</b> how Java connects to a database. Build one or two small programs.</li><li><b>Servlet &amp; JSP:</b> how they work, ways to create servlets, cookies, HttpSession.</li><li><b>Filters:</b> basics.</li><li><b>Database &amp; SQL:</b> MySQL or PostgreSQL.</li></ul></div>
+      </div>
+      <div class="panel ready">
+        <div><b id="ready-text">Core Java readiness</b><div class="track"><span id="ready-fill"></span></div></div>
+        <a class="btn" href="../../trackers/spring-boot-prerequisites.html">Open tracker →</a>
+      </div>
+      <div class="callout"><p>Why learn Servlets and JDBC if Spring hides them? Because Spring Boot is <i>built on</i> them. Spring MVC runs on a servlet, Spring Security is a chain of servlet filters, and Spring Data ends in JDBC calls. Knowing the basics makes Spring feel less like magic.</p></div>
+    </section>
+
+    <section id="interview" data-label="Interview angle">
+      <h2>Interview Angle</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag">Q</span><h3>Spring vs Spring Boot?</h3><p>Spring Framework provides the core: IoC container, dependency injection, MVC, transactions. Spring Boot sits on top and adds auto-configuration, starter dependencies, an embedded server and production features (Actuator), so you write far less setup.</p></div>
+        <div class="card"><span class="tag">Q</span><h3>Why call Spring an ecosystem?</h3><p>Because it's a family of projects (Data, Security, Batch, Cloud, AI…) that share the same core programming model, instead of one library.</p></div>
+        <div class="card"><span class="tag">Q</span><h3>Why Java for an AI product if models are in Python?</h3><p>Training and research happen mostly in Python. The product around the model (APIs, auth, data, reliability, scale) is enterprise backend work, and Spring AI / LangChain4j let Java call models directly.</p></div>
+        <div class="card"><span class="tag">Q</span><h3>What makes an app production-ready?</h3><p>Security, tests, safe database access (transactions, pooling, indexing), caching where needed, idempotent critical operations, containerised deployment, CI/CD, and logs, metrics and traces.</p></div>
+      </div>
+    </section>
+
+    <section id="at-work" data-label="At work">
+      <h2>At Work</h2>
+      <p class="section-lead">Picture <b>an order service</b> built with AI help in a day. Over its first month in production, each of these shows up:</p>
+      <div class="rule">
+        <div><b>Week 1</b><span>The product search API gets slow → add an index after reading the query plan.</span></div>
+        <div><b>Week 2</b><span>A retry from the mobile app charges a customer twice → idempotency keys.</span></div>
+        <div><b>Week 3</b><span>A sale spike exhausts database connections → tune the connection pool.</span></div>
+        <div><b>Week 4</b><span>A crash with no useful logs → structured logging, metrics and tracing.</span></div>
+      </div>
+      <div class="callout mint"><p>None of these is about writing more code. They're about understanding the system: the skill the course is built around.</p></div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click or press Enter to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+        <div class="flash-inner"><div class="face front" id="fc-front-face"><q id="fc-front" aria-live="polite"></q><small>Click to flip</small></div><div class="face back" id="fc-back-face" aria-hidden="true"><q id="fc-back" aria-live="polite"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of Episode 1.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score" aria-live="polite"></span><button class="btn" type="button" id="quiz-reset" hidden>Retry quiz</button></div>
+    </section>
+
+    <section id="summary" data-label="Summary">
+      <h2>Summary</h2>
+      <div class="rule">
+        <div><b>Why Spring Boot</b><span>Industry demand, mature and evolving, the backbone of AI-powered products.</span></div>
+        <div><b>Ecosystem</b><span>One core (IoC/DI) plus MVC, Security, Data, Batch, Cloud and AI.</span></div>
+        <div class="hot"><b>Roadmap</b><span>Foundation → Spring → Database → Security → Advanced backend → Production → Projects.</span></div>
+        <div class="warm"><b>Real problems</b><span>Slow APIs, double payments, exhausted pools, data leaks, crashes.</span></div>
+        <div class="mint-bg"><b>Prerequisites</b><span>Core Java is mandatory; JDBC, Servlets, Filters and SQL are good to know.</span></div>
+      </div>
+    </section>
+
+  </main>
+  <footer><p>Based on lecture notes, Spring Boot course Episode 1: course launch and roadmap.</p></footer>
+
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const shuffle = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+
+    // COLLAPSIBLE SECTIONS
+    const COLLAPSE_KEY = 'engineering-notes:spring-boot-ep1:collapsed';
+    let collapsed; try { collapsed = JSON.parse(localStorage.getItem(COLLAPSE_KEY)) || {}; } catch { collapsed = {}; }
+    const setters = {};
+    document.querySelectorAll('section[data-label]:not(.hero)').forEach(sec => {
+      const h2 = sec.querySelector('h2'); if (!h2) return;
+      const head = document.createElement('div'); head.className = 'sec-head';
+      const body = document.createElement('div'); body.className = 'sec-body'; body.id = sec.id + '-body';
+      while (h2.nextSibling) body.appendChild(h2.nextSibling);
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sec-toggle'; btn.setAttribute('aria-controls', body.id);
+      sec.insertBefore(head, h2); head.append(h2, btn); sec.appendChild(body);
+      const set = open => { body.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Collapse' : 'Expand'; if (open) delete collapsed[sec.id]; else collapsed[sec.id] = true; try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapsed)); } catch {} };
+      setters[sec.id] = set;
+      set(!collapsed[sec.id]);
+      btn.addEventListener('click', () => set(body.hidden));
+    });
+
+    // NAV
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && setters[a.hash.slice(1)]) setters[a.hash.slice(1)](true); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    // ROADMAP EXPLORER
+    const stages = [
+      { name: '1. Foundation', topics: ['How the internet and HTTP work', 'APIs and REST APIs', 'Maven: build and dependencies', 'Git and GitHub'], why: 'Java backend fundamentals: what a request is before any framework handles it.' },
+      { name: '2. Spring & Spring Boot', topics: ['IoC and dependency injection: what and how', 'Beans and their lifecycle', 'AOP', 'Spring internals', 'Spring MVC', 'JDBC and JPA', 'Security basics'], why: 'Framework mastery through projects with multiple use cases, so each concept is understood, not memorised.' },
+      { name: '3. Database engineering', topics: ['JPA and Hibernate', 'JPA internals', 'Transaction management', 'SQL performance: indexing and profiling'], why: 'Most production problems start at the database.' },
+      { name: '4. Application security', topics: ['Spring Security', 'JWT', 'OAuth2 and Keycloak', 'Google and GitHub login'], why: 'Stops unauthorised users from reading other people\'s data.' },
+      { name: '5. Advanced backend', topics: ['Redis caching', 'Concurrency', 'Apache Kafka', 'Event-driven architecture', 'Resilience patterns'], why: 'What keeps an app working under heavy traffic and partial failures.' },
+      { name: '6. Production engineering', topics: ['Testing', 'Docker and Docker Compose', 'CI/CD pipelines', 'Observability: logs, metrics, traces'], why: 'Shipping safely and knowing what is happening once you have.' },
+      { name: '7. Projects', topics: ['Two major projects, e.g. a movie-ticket booking platform', 'Built end to end with everything above'], why: 'Real-world problems solved in one codebase: the proof you are job-ready.' },
+    ];
+    const chipHost = document.getElementById('stage-chips'), stageOut = document.getElementById('stage-out');
+    function showStage(i) {
+      chipHost.querySelectorAll('button').forEach((b, bi) => { b.classList.toggle('active', bi === i); b.setAttribute('aria-pressed', String(bi === i)); });
+      const s = stages[i];
+      const h = document.createElement('h3'); h.textContent = s.name;
+      const p = document.createElement('p'); p.textContent = s.why;
+      const ul = document.createElement('ul'); s.topics.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
+      stageOut.replaceChildren(h, p, ul);
+    }
+    stages.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.name; b.addEventListener('click', () => showStage(i)); chipHost.append(b); });
+    showStage(0);
+
+    // PROBLEMS + DRILL
+    const problems = [
+      ['APIs become slow', 'Database indexing and query profiling'],
+      ['A user paid but didn\'t get access to the product', 'Transactions and concurrency control'],
+      ['Database connections get exhausted', 'Connection pooling'],
+      ['A user can read another user\'s data', 'Spring Security (authorisation)'],
+      ['Frequently read data overloads the database', 'Caching'],
+      ['A payment gets processed twice', 'Idempotency'],
+      ['The app crashes in production and nobody knows why', 'Logging and observability'],
+      ['AI-generated code contains hidden bugs', 'Testing and debugging'],
+    ];
+    document.getElementById('problem-rows').replaceChildren(...problems.map(([p, f]) => { const tr = document.createElement('tr'); const a = document.createElement('td'); a.textContent = p; const b = document.createElement('td'); b.textContent = f; b.style.fontWeight = '700'; tr.append(a, b); return tr; }));
+
+    const dq = document.getElementById('drill-q'), dOpts = document.getElementById('drill-opts'), dWhy = document.getElementById('drill-why'), dPos = document.getElementById('drill-pos'), dScore = document.getElementById('drill-score'), dNext = document.getElementById('drill-next');
+    let order, di, dRight, dDone;
+    function startDrill() { order = shuffle(problems.map((_, i) => i)); di = 0; dRight = 0; dDone = 0; dNext.textContent = 'Next incident →'; showIncident(); }
+    function showIncident() {
+      const [p, fix] = problems[order[di]];
+      dPos.textContent = `Incident ${di + 1} of ${problems.length}`;
+      dq.textContent = '🚨 ' + p;
+      dWhy.textContent = ''; dScore.textContent = dDone ? `${dRight} / ${dDone} correct` : '';
+      const wrong = shuffle(problems.filter(x => x[1] !== fix).map(x => x[1])).slice(0, 3);
+      dOpts.replaceChildren(...shuffle([fix, ...wrong]).map(o => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+        b.addEventListener('click', () => {
+          if (dOpts.dataset.locked) return; dOpts.dataset.locked = '1';
+          const ok = o === fix; dDone++; if (ok) dRight++;
+          b.classList.add(ok ? 'right' : 'wrong');
+          if (!ok) [...dOpts.children].find(c => c.textContent === fix).classList.add('right');
+          dWhy.textContent = ok ? 'Correct.' : `Not quite: the fix is ${fix.toLowerCase()}.`;
+          dScore.textContent = `${dRight} / ${dDone} correct`;
+          if (di === problems.length - 1) dNext.textContent = 'Restart drill ↺';
+        });
+        return b;
+      }));
+      delete dOpts.dataset.locked;
+    }
+    dNext.addEventListener('click', () => { if (di === problems.length - 1 && dOpts.dataset.locked) return startDrill(); if (!dOpts.dataset.locked) return; di++; showIncident(); });
+    startDrill();
+
+    // READINESS (from the prerequisites tracker)
+    const CORE = ['fundamentals', 'control', 'methods', 'oop', 'oop-principles', 'interfaces', 'exceptions', 'collections', 'generics', 'lambdas', 'packages', 'strings'];
+    let ticks; try { ticks = JSON.parse(localStorage.getItem('engineering-notes:spring-boot-prereqs')) || {}; } catch { ticks = {}; }
+    const done = CORE.filter(id => ticks[id]).length;
+    document.getElementById('ready-text').textContent = done === CORE.length ? `✓ Core Java ready (${done} / ${CORE.length})` : `Core Java readiness: ${done} / ${CORE.length} topics ticked`;
+    document.getElementById('ready-fill').style.width = (done / CORE.length * 100) + '%';
+
+    // FLASHCARDS
+    const cards = [
+      ['Spring Framework vs Spring Boot?', 'Spring Framework: IoC/DI core, MVC, transactions. Spring Boot: auto-configuration, starters, embedded server and production features on top of it.'],
+      ['Why is Spring called an ecosystem?', 'It is a family of projects (MVC, Security, Data, Batch, Cloud, AI) on one shared core.'],
+      ['Why Spring Boot for AI-powered apps?', 'The product around a model needs APIs, auth, a database, business logic, background jobs, security, monitoring and deployment.'],
+      ['Two Java libraries for building AI apps?', 'Spring AI and LangChain4j.'],
+      ['What do virtual threads give you?', 'High concurrency with simple blocking-style code (final in Java 21).'],
+      ['What are records good for?', 'Concise immutable data models and DTOs.'],
+      ['Fix for "APIs become slow"?', 'Database indexing and query profiling.'],
+      ['Fix for "payment processed twice"?', 'Idempotency: the same request applied twice has the same effect as once.'],
+      ['Fix for "DB connections exhausted"?', 'Connection pooling, sized and tuned for the load.'],
+      ['Five jobs of the AI-era developer?', 'Design architecture, understand internals, guide AI agents, verify generated code, optimise production systems.'],
+      ['Mandatory prerequisite?', 'Core Java. JDBC, Servlet/JSP, Filters and SQL are good to know.'],
+      ['Why learn Servlets and JDBC first?', 'Spring is built on them: MVC runs on a servlet, Security is a filter chain, Spring Data ends in JDBC.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos'), fFace = document.getElementById('fc-front-face'), bFace = document.getElementById('fc-back-face');
+    function flip(to) { const f = to ?? !fcEl.classList.contains('flip'); fcEl.classList.toggle('flip', f); fFace.setAttribute('aria-hidden', String(f)); bFace.setAttribute('aria-hidden', String(!f)); }
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; flip(false); }
+    showCard();
+    fcEl.addEventListener('click', () => flip());
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'What does Spring Boot add on top of the Spring Framework?', a: 'Auto-configuration, starters and an embedded server', wrong: ['Dependency injection itself', 'A new programming language', 'A replacement for the JVM'], why: 'DI comes from the Spring Framework core. Boot removes setup work with auto-configuration, starters and an embedded server.' },
+      { q: 'Which Spring project is used to call LLMs and build RAG features?', a: 'Spring AI', wrong: ['Spring Batch', 'Spring Modulith', 'Spring Data'], why: 'Spring AI integrates models, embeddings, vector stores and tools.' },
+      { q: 'A mobile app retries a request and the customer is charged twice. What is missing?', a: 'Idempotency', wrong: ['Caching', 'Database indexing', 'Virtual threads'], why: 'An idempotent operation gives the same result no matter how many times the same request arrives.' },
+      { q: 'Under a traffic spike, requests fail waiting for a database connection. Which skill helps?', a: 'Connection pooling', wrong: ['Spring Security', 'Records', 'Flyway migrations'], why: 'A well-sized connection pool reuses a limited set of connections efficiently.' },
+      { q: 'Which Java feature gives concise immutable DTOs?', a: 'Records', wrong: ['Virtual threads', 'GraalVM native image', 'Servlet filters'], why: 'A record declares an immutable data carrier in one line (Java 16+).' },
+      { q: 'Which prerequisite is marked mandatory for this course?', a: 'Core Java', wrong: ['Servlet & JSP', 'JDBC', 'Kafka'], why: 'Core Java is mandatory. JDBC, Servlet/JSP and Filters are good to know.' },
+      { q: 'Spring Security is built on which servlet concept?', a: 'Filters', wrong: ['JSP pages', 'Cookies', 'HttpSession'], why: 'Spring Security works as a chain of servlet filters in front of your controllers.' },
+      { q: 'Why does the course claim Java/Spring suits AI-powered apps?', a: 'The product around the model needs APIs, security, data and reliability', wrong: ['Java is the main language for training models', 'Spring can train neural networks', 'Python cannot call APIs'], why: 'Model training is mostly Python; the product and backend around it is enterprise engineering.' },
+      { q: 'Which is NOT one of the AI-era developer\'s jobs listed in the course?', a: 'Typing every line by hand', wrong: ['Verifying agent-generated code', 'Designing architecture', 'Optimising production systems'], why: 'The point is that AI writes much of the code; your value is design, understanding and verification.' },
+      { q: 'What does Testcontainers help with?', a: 'Integration tests against real services in Docker', wrong: ['Fast application startup', 'Database migrations', 'Load balancing'], why: 'Testcontainers starts real databases or brokers in containers for tests.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    function renderQuiz() {
+      let answered = 0, correct = 0; quizS.textContent = ''; quizR.hidden = true;
+      quizC.replaceChildren(...shuffle(quizData).map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        const why = document.createElement('p'); why.className = 'why'; why.setAttribute('aria-live', 'polite');
+        shuffle([qq.a, ...qq.wrong]).forEach(o => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            const ok = o === qq.a;
+            b.classList.add(ok ? 'right' : 'wrong');
+            if (!ok) [...opts.children].find(c => c.textContent === qq.a).classList.add('right');
+            why.textContent = (ok ? 'Correct. ' : 'Not quite. ') + qq.why;
+            answered++; if (ok) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.hidden = false; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts, why);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
