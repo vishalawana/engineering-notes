@@ -333,7 +333,7 @@
         t.setAttribute('aria-label', ticks[key] ? 'ticked' : 'not ticked');
         const body = document.createElement('span'); body.textContent = text;
         if (sub) { const s = document.createElement('small'); s.textContent = ' — ' + sub; body.append(s); }
-        links.forEach(([href, linkText]) => { const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.className = 'study'; a.textContent = linkText; body.append(' ', a); });
+        links.forEach(([href, linkText]) => { const a = document.createElement('a'); a.href = href; if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } a.className = 'study'; a.textContent = linkText; body.append(' ', a); });
         if (links.length) body.insertBefore(document.createElement('br'), body.querySelector('.study'));
         li.append(t, body); ul.append(li);
       });
@@ -347,7 +347,7 @@
     ];
     fill('pre-core', core);
     fill('pre-adv', [
-      ['jdbc', 'JDBC — Java Database Connectivity', 'database ko Java ke saath connect karega; basics, API, 1–2 programs bana ke samajh lo', [['https://www.youtube.com/watch?v=IbCHISQOMUA', '▶ watch: JDBC (Java course tutor)'], ['https://www.youtube.com/watch?v=lZbl7Q21t4s', '▶ watch: JDBC video']]],
+      ['jdbc', 'JDBC — Java Database Connectivity', 'database ko Java ke saath connect karega; basics, API, 1–2 programs bana ke samajh lo', [['jdbc-fundamentals.html', '📝 notes: JDBC fundamentals'], ['https://www.youtube.com/watch?v=IbCHISQOMUA', '▶ watch: JDBC (Java course tutor)'], ['https://www.youtube.com/watch?v=lZbl7Q21t4s', '▶ watch: JDBC video']]],
       ['servlet-jsp', 'Servlet and JSP', 'what they are, how they work, different ways to create servlets, Cookies, HttpSession', [['https://www.youtube.com/playlist?list=PL0zysOflRCel5BSXoslpfDawe8FyyOSZb', '▶ watch: Servlet playlist']]],
       ['filters', 'Filters', 'basics'],
     ]);

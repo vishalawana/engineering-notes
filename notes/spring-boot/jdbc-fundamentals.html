@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="JDBC fundamentals as a visual board: how Java talks to MySQL, API vs driver, Connection, Statement vs PreparedStatement, ResultSet, CRUD and closing resources.">
+  <meta name="theme-color" content="#121212">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314755a'/%3E%3Ctext x='32' y='42' font-size='22' text-anchor='middle' fill='white'%3EDB%3C/text%3E%3C/svg%3E">
+  <title>JDBC Fundamentals · Spring Boot prerequisites</title>
+  <link rel="stylesheet" href="../../assets/css/board.css">
+</head>
+<body>
+
+  <header class="top"><div class="top-in">
+    <a href="../../index.html">← Engineering Notes</a>
+    <nav class="jump" aria-label="Board sections">
+      <a href="#big-picture">Big picture</a><a href="#api-driver">API vs driver</a><a href="#connection">Connection</a><a href="#execute">Executing SQL</a><a href="#resultset">ResultSet</a><a href="#prepared">PreparedStatement</a><a href="#crud">CRUD</a><a href="#closing">Closing</a><a href="#setup">Setup &amp; errors</a><a href="#takeaways">Takeaways</a>
+    </nav>
+    <button class="btn" id="theme" type="button" aria-pressed="true">Theme</button>
+  </div></header>
+
+  <main>
+    <section class="hero" aria-label="JDBC">
+      <div>
+        <span class="pill">Advance Java · Prerequisite</span>
+        <h1>JDBC: how a Java app talks to a database</h1>
+        <p class="note">Java Database Connectivity: connect to MySQL, run SQL, read rows back and map them to Java objects.</p>
+        <div class="row" style="margin-top:14px">
+          <a class="btn" href="../../trackers/spring-boot-prerequisites.html">Prerequisites tracker</a>
+          <a class="btn" href="episode-1-course-launch-roadmap.html">Ep 1 roadmap</a>
+        </div>
+      </div>
+      <div class="box dashed latest" style="text-align:left;font-size:19px">
+        <b style="font-weight:400;font-size:22px">Why learn raw JDBC before Spring?</b>
+        <p style="margin:8px 0 0">Spring JDBC, JPA and Hibernate all run <b>on top of</b> JDBC. Write it by hand once and you'll see what Spring automates and why connection pools matter.</p>
+      </div>
+    </section>
+
+    <!-- 1 BIG PICTURE -->
+    <section class="frame" id="big-picture">
+      <div class="frame-head"><span class="pill">Java and MySQL are two separate programs</span></div>
+      <div class="cols">
+        <div>
+          <pre class="code">String sql = "SELECT * FROM students";</pre>
+          <p>This is just a <b>String in JVM memory</b>. Nothing has reached MySQL yet.</p>
+          <p class="note">MySQL is a separate server process. It may be on your laptop, another machine on the network or a remote server, so calling it is a <b>network call</b>, not a method call.</p>
+        </div>
+        <div class="box left">
+          <p style="margin:0 0 6px">The app still needs something that can:</p>
+          <ol style="margin:0;padding-left:22px">
+            <li>open a connection to MySQL</li><li>send the SQL</li><li>wait for the response</li><li>turn it into things Java can use</li>
+          </ol>
+          <p style="margin:10px 0 0;color:var(--good)">→ that is what JDBC does</p>
+        </div>
+      </div>
+      <div class="diagram-wrap" style="margin-top:30px"><svg class="dg" id="dg-flow" style="max-width:980px" role="img" aria-label="Round trip: Java app calls the JDBC API, the MySQL driver sends the request over the network to MySQL Server, which returns rows, an update count or an error; the driver turns that into a ResultSet or int, which the app maps to Java objects"></svg></div>
+    </section>
+
+    <!-- 2 API VS DRIVER -->
+    <section class="frame" id="api-driver">
+      <div class="frame-head"><span class="pill">JDBC API vs JDBC Driver</span></div>
+      <div class="cols">
+        <div class="box left">
+          <p style="margin:0;font-size:22px">JDBC API <span class="note">= the contracts</span></p>
+          <p class="note" style="margin:4px 0 10px">interfaces in <code>java.sql</code>; your code uses only these</p>
+          <ul class="hand-list">
+            <li><code>Connection</code>: a session with the database</li>
+            <li><code>Statement</code>: runs plain SQL</li>
+            <li><code>PreparedStatement</code>: runs SQL with <code>?</code> parameters</li>
+            <li><code>ResultSet</code>: the rows that come back</li>
+            <li><code>SQLException</code>: what goes wrong</li>
+          </ul>
+        </div>
+        <div class="box left">
+          <p style="margin:0;font-size:22px">JDBC Driver <span class="note">= the implementation</span></p>
+          <p class="note" style="margin:4px 0 10px">a JAR per database that speaks that database's protocol</p>
+          <table class="htable">
+            <tr><th>Database</th><th>Driver</th></tr>
+            <tr><td>MySQL</td><td>MySQL Connector/J</td></tr>
+            <tr><td>PostgreSQL</td><td>PostgreSQL JDBC Driver</td></tr>
+            <tr><td>Oracle</td><td>Oracle JDBC Driver</td></tr>
+            <tr><td>SQL Server</td><td>Microsoft JDBC Driver</td></tr>
+            <tr><td>H2</td><td>H2 (in-memory, great for tests)</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="cols" style="margin-top:26px">
+        <div class="center">
+          <p style="margin:0">Switch database? Change the <b>URL + driver JAR</b>; your code stays the same.</p>
+          <pre class="code" style="width:100%">jdbc:mysql://localhost:3306/student_db
+jdbc:postgresql://localhost:5432/student_db</pre>
+          <p class="note" style="margin:0">Portable at the API level only: SQL dialects still differ.</p>
+        </div>
+        <div class="center">
+          <p style="margin:0">Is <code>Class.forName("com.mysql.cj.jdbc.Driver")</code> needed?</p>
+          <i class="arr-d"></i>
+          <div class="box">No (since JDBC 4.0). A driver JAR on the classpath registers itself automatically.</div>
+          <p class="note">You'll still see it in old tutorials.</p>
+        </div>
+      </div>
+      <p class="center note" style="margin-top:18px">Interview angle: <i>"Code to the interface, not the implementation"</i>. JDBC is a textbook example.</p>
+    </section>
+
+    <!-- 3 CONNECTION -->
+    <section class="frame" id="connection">
+      <div class="frame-head"><span class="pill">Connection = an active session with the database</span></div>
+      <p class="center" style="margin:0 0 14px">Tap a part of the URL:</p>
+      <div class="url" id="url" role="group" aria-label="JDBC URL parts"></div>
+      <div class="box url-info" id="url-info" aria-live="polite">jdbc:mysql://localhost:3306/student_db</div>
+
+      <div class="cols" style="margin-top:34px">
+        <div>
+          <pre class="code">try (Connection connection = DriverManager.getConnection(
+        URL, USERNAME, PASSWORD)) {
+    System.out.println("Connected");
+} catch (SQLException e) {
+    e.getMessage();    // what happened
+    e.getSQLState();   // standard error code
+    e.getErrorCode();  // MySQL-specific code
+}</pre>
+        </div>
+        <div>
+          <p style="margin:0">What <code>DriverManager</code> does:</p>
+          <ol style="margin:6px 0 0;padding-left:22px">
+            <li>reads the URL prefix <code>jdbc:mysql:</code></li>
+            <li>finds the registered driver that accepts it</li>
+            <li>the driver connects and sends username/password</li>
+            <li>returns a MySQL object typed as <code>Connection</code></li>
+          </ol>
+          <div class="box dashed left" style="margin-top:16px">
+            <b style="font-weight:400;color:var(--warn)">⚠ Opening a connection is expensive</b> (network + authentication).
+            Real apps reuse connections from a <b>pool</b> (HikariCP in Spring Boot).
+          </div>
+          <p class="note">Never commit real passwords: use environment variables or config kept out of Git.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 EXECUTING SQL -->
+    <section class="frame" id="execute">
+      <div class="frame-head"><span class="pill">Executing SQL: pick the right method</span></div>
+      <div class="row" style="justify-content:center;margin-bottom:22px">
+        <div class="box">Connection</div><i class="arr-r"></i><span class="note">creates</span><i class="arr-r"></i><div class="box">Statement / PreparedStatement</div>
+      </div>
+      <div class="methods">
+        <div class="box left"><p class="m-name"><code>executeQuery()</code></p><p>for <b>SELECT</b></p><p class="note">returns <code>ResultSet</code> (rows)</p></div>
+        <div class="box left"><p class="m-name"><code>executeUpdate()</code></p><p>for <b>INSERT / UPDATE / DELETE</b> (and DDL)</p><p class="note">returns <code>int</code> = rows affected (DDL usually 0)</p></div>
+        <div class="box left"><p class="m-name"><code>execute()</code></p><p>SQL type unknown / mixed results</p><p class="note">returns <code>boolean</code>: <b>true = first result is a ResultSet</b>, not "success"</p></div>
+      </div>
+
+      <div class="box left drill" style="margin-top:28px">
+        <p style="margin:0">🎯 Which method would you call?</p>
+        <pre class="code" id="ex-sql"></pre>
+        <div class="row" id="ex-opts"></div>
+        <p id="ex-fb" class="fb" aria-live="polite"></p>
+        <p class="note" style="margin:0"><span id="ex-score">0 / 0</span> · <button class="linkbtn" id="ex-next" type="button">next →</button></p>
+      </div>
+    </section>
+
+    <!-- 5 RESULTSET -->
+    <section class="frame" id="resultset">
+      <div class="frame-head"><span class="pill">ResultSet is a cursor, not a List&lt;Student&gt;</span></div>
+      <div class="cols">
+        <div>
+          <p style="margin:0">The cursor starts <b>before the first row</b>. Each <code>next()</code> moves it down one row and returns <code>true</code>; once the rows run out it returns <code>false</code>.</p>
+          <div class="rs-wrap">
+            <table class="htable rs" id="rs">
+              <tr><th>id</th><th>name</th><th>email</th><th>age</th></tr>
+              <tr class="before"><td colspan="4">▶ before first row</td></tr>
+            </table>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="rs-next" type="button">resultSet.next()</button>
+            <button class="btn" id="rs-reset" type="button">reset</button>
+          </div>
+          <pre class="code" id="rs-out" aria-live="polite">// press next()</pre>
+        </div>
+        <div>
+          <pre class="code">while (resultSet.next()) {          // one row per loop
+    students.add(mapRow(resultSet));
+}
+
+private Student mapRow(ResultSet rs) throws SQLException {
+    return new Student(
+        rs.getLong("id"),
+        rs.getString("name"),
+        rs.getString("email"),
+        rs.getObject("age", Integer.class)  // keeps NULL
+    );
+}</pre>
+          <ul class="hand-list" style="margin-top:12px">
+            <li>✓ One row expected → <code>if (rs.next())</code>; many → <code>while</code></li>
+            <li>✓ Read by <b>column label</b> (<code>"email"</code>) rather than index <code>3</code>: clearer</li>
+            <li>⚠ <code>getInt()</code> on SQL <code>NULL</code> returns <b>0</b>: use <code>getObject(…, Integer.class)</code> or <code>wasNull()</code></li>
+            <li>✓ Write <code>SELECT id, name, email, age</code>, not <code>SELECT *</code></li>
+            <li>Mapping is <b>manual</b>: JDBC has no idea a row should become a <code>Student</code> (JPA does that later)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 PREPARED STATEMENT -->
+    <section class="frame" id="prepared">
+      <div class="frame-head"><span class="pill">Why PreparedStatement wins</span></div>
+      <p class="center" style="margin:0">Type an email the way a user (or attacker) would:</p>
+      <div class="inj-input row" style="justify-content:center;margin:12px 0 20px">
+        <input id="inj" type="text" value="rahul@gmail.com" aria-label="User input" spellcheck="false" autocomplete="off">
+        <button class="btn" type="button" data-inj="rahul@gmail.com">normal</button>
+        <button class="btn" type="button" data-inj="x' OR '1'='1">attack</button>
+        <button class="btn" type="button" data-inj="o'brien@mail.com">apostrophe</button>
+      </div>
+      <div class="cols">
+        <div class="box left" id="inj-bad">
+          <p style="margin:0">❌ <code>Statement</code> + string concatenation</p>
+          <pre class="code">"... WHERE email = '" + input + "'"</pre>
+          <p class="note" style="margin:6px 0 2px">SQL that MySQL receives:</p>
+          <pre class="code" id="inj-bad-sql"></pre>
+          <p id="inj-bad-v" class="fb"></p>
+        </div>
+        <div class="box left" id="inj-good">
+          <p style="margin:0">✅ <code>PreparedStatement</code> + placeholder</p>
+          <pre class="code">ps.setString(1, input);</pre>
+          <p class="note" style="margin:6px 0 2px">SQL structure + value sent <b>separately</b>:</p>
+          <pre class="code" id="inj-good-sql"></pre>
+          <p class="fb ok">✓ the input is only ever a value: it can't change the query</p>
+        </div>
+      </div>
+      <div class="cols" style="margin-top:26px">
+        <div>
+          <pre class="code">String sql = """
+    INSERT INTO students(name, email, age)
+    VALUES (?, ?, ?)
+    """;
+PreparedStatement ps = connection.prepareStatement(sql);
+ps.setString(1, student.getName());   // first ?
+ps.setString(2, student.getEmail());  // second ?
+ps.setObject(3, student.getAge());    // null-safe
+int rows = ps.executeUpdate();</pre>
+        </div>
+        <div>
+          <p style="margin:0">Concatenation (or <code>.formatted()</code>) breaks on:</p>
+          <ul class="hand-list">
+            <li>– SQL injection</li><li>– apostrophes in text (O'Brien)</li><li>– <code>NULL</code> values</li><li>– dates, decimals, binary data</li>
+          </ul>
+          <div class="box dashed left" style="margin-top:12px">
+            <p style="margin:0">⚠ Parameter indexes start at <b>1</b>, not 0.</p>
+            <p style="margin:6px 0 0">⚠ <code>?</code> works for <b>values only</b>: not table names, column names or <code>ASC/DESC</code>. For those, check the input against an <b>allow-list</b>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 CRUD -->
+    <section class="frame" id="crud">
+      <div class="frame-head"><span class="pill">CRUD cheat sheet (students table)</span></div>
+      <div class="crud" id="crud-cards"></div>
+      <div class="cols" style="margin-top:28px">
+        <div>
+          <p style="margin:0">The shape every repository method follows:</p>
+          <pre class="code">public int save(Student s) {
+    String sql = "INSERT INTO students(name, email, age) VALUES (?, ?, ?)";
+    try (Connection c = DriverManager.getConnection(URL, USER, PASS);
+         PreparedStatement ps = c.prepareStatement(sql)) {
+        ps.setString(1, s.getName());
+        ps.setString(2, s.getEmail());
+        ps.setObject(3, s.getAge());
+        return ps.executeUpdate();
+    } catch (SQLException e) {
+        throw new RuntimeException("Failed to save student", e);
+    }
+}</pre>
+        </div>
+        <div>
+          <div class="box left">
+            <p style="margin:0">Need the new auto-increment <b>id</b>?</p>
+            <pre class="code">c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+ps.executeUpdate();
+try (ResultSet keys = ps.getGeneratedKeys()) {
+    if (keys.next()) return keys.getLong(1);
+}</pre>
+          </div>
+          <div class="box dashed left" style="margin-top:16px">
+            <p style="margin:0">Should you <code>findById()</code> before <code>update()</code>?</p>
+            <p style="margin:6px 0 0"><b>Usually no.</b> It costs an extra round trip, and the row can change between the two calls (race condition). Run the <code>UPDATE</code> and check the returned count: <code>1</code> = updated, <code>0</code> = not found.</p>
+          </div>
+          <p class="note">"Not found" → return <code>Optional.empty()</code>. A database error should throw; never hide it as empty.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 CLOSING -->
+    <section class="frame" id="closing">
+      <div class="frame-head"><span class="pill">Close resources in reverse order</span></div>
+      <div class="center">
+        <div class="row" style="justify-content:center">
+          <div class="box">Connection</div><i class="arr-r"></i><div class="box">PreparedStatement</div><i class="arr-r"></i><div class="box">ResultSet</div>
+        </div>
+        <p class="note" style="margin:6px 0">creates →</p>
+        <p style="margin:6px 0 0;color:var(--good)">close ← ResultSet → PreparedStatement → Connection</p>
+      </div>
+      <div class="cols" style="margin-top:24px">
+        <div>
+          <pre class="code">try (Connection c = DriverManager.getConnection(URL, USER, PASS);
+     PreparedStatement ps = c.prepareStatement(sql);
+     ResultSet rs = ps.executeQuery()) {
+    // use them
+}   // Java closes rs, then ps, then c, even if an exception is thrown</pre>
+          <p class="note">All of them are <code>AutoCloseable</code>. The old <code>finally { if (x != null) x.close(); }</code> pattern works but is long and easy to get wrong.</p>
+        </div>
+        <div class="box left">
+          <p style="margin:0">If you forget to close:</p>
+          <ul class="hand-list">
+            <li>– connection leaks</li><li>– <b>"Too many connections"</b> errors</li><li>– the app slows down</li><li>– transactions left open</li>
+          </ul>
+          <p style="margin:10px 0 0" class="note">With a pool, <code>close()</code> hands the connection <b>back to the pool</b> instead of really closing it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 SETUP -->
+    <section class="frame" id="setup">
+      <div class="frame-head"><span class="pill">Setup in one minute + error decoder</span></div>
+      <div class="methods">
+        <div class="box"><p class="m-name">MySQL Server</p><p class="note">stores data, runs SQL. Must be <b>running</b> (port 3306)</p></div>
+        <div class="box"><p class="m-name">DBeaver</p><p class="note">a GUI <b>client</b> to run SQL by hand. It is not the server</p></div>
+        <div class="box"><p class="m-name">Connector/J</p><p class="note">the driver: a Maven dependency in your Java project</p></div>
+      </div>
+      <div class="cols" style="margin-top:24px">
+        <pre class="code">&lt;dependency&gt;
+  &lt;groupId&gt;com.mysql&lt;/groupId&gt;
+  &lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt;
+  &lt;version&gt;<span class="note">latest stable</span>&lt;/version&gt;
+  &lt;scope&gt;runtime&lt;/scope&gt;
+&lt;/dependency&gt;</pre>
+        <pre class="code">CREATE DATABASE student_db;
+USE student_db;
+CREATE TABLE students (
+  id    BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name  VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  age   INT
+);</pre>
+      </div>
+      <p class="center" style="margin:28px 0 10px">Got an error? Tap it:</p>
+      <div class="errors" id="errors"></div>
+    </section>
+
+    <!-- 10 TAKEAWAYS -->
+    <section class="frame" id="takeaways">
+      <div class="frame-head"><span class="pill">Key takeaways</span></div>
+      <div class="cols">
+        <ul class="hand-list takeaways">
+          <li>✓ The Java app and the database are <b>separate programs</b> talking over a network</li>
+          <li>✓ JDBC = standard <b>interfaces</b>; the driver = database-specific <b>implementation</b></li>
+          <li>✓ <code>executeQuery</code> → rows · <code>executeUpdate</code> → count · <code>execute</code> → boolean (result type)</li>
+          <li>✓ ResultSet cursor starts <b>before</b> row 1; map rows to objects yourself</li>
+          <li>✓ <b>Always</b> PreparedStatement for values; allow-list for dynamic identifiers</li>
+          <li>✓ try-with-resources: closes in reverse order automatically</li>
+        </ul>
+        <div>
+          <p style="margin:0">Raw JDBC is repetitive <b>on purpose</b>. That repetition is why these exist:</p>
+          <div class="diagram-wrap"><svg class="dg" id="dg-next" role="img" aria-label="Raw JDBC leads to connection pool and DataSource, then Spring JdbcTemplate, then JPA and Hibernate"></svg></div>
+        </div>
+      </div>
+
+      <p class="center" style="margin:40px 0 12px">Quick self-check: think, then tap to reveal</p>
+      <div class="checkq" id="checkq"></div>
+    </section>
+  </main>
+
+  <footer><p>Based on JDBC lecture notes (JDBC fundamentals and CRUD with MySQL). Hand-drawn font: Excalifont (SIL OFL 1.1).</p></footer>
+
+  <script src="../../assets/js/board.js"></script>
+  <script>
+  (() => {
+    const { diagram } = window.Board;
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+    // Round-trip diagram
+    diagram('dg-flow', 960, 300, ({ node, arrow, label, svg }) => {
+      const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      Object.entries({ x: 14, y: 20, width: 560, height: 260, rx: 14, class: 'container soft' }).forEach(([k, v]) => r.setAttribute(k, v)); svg.append(r);
+      label(294, 8, 'JVM', 15, 'muted');
+      node('app', { x: 110, y: 85, w: 150, h: 56, text: 'Java app\n(your code)' });
+      node('api', { x: 295, y: 85, w: 150, h: 56, text: 'JDBC API\n(interfaces)' });
+      node('drv', { x: 480, y: 85, w: 150, h: 56, cls: 'career', text: 'MySQL driver\n(Connector/J)' });
+      node('db', { x: 840, y: 85, w: 170, h: 70, shape: 'ellipse', cls: 'hub', text: 'MySQL Server' });
+      arrow('app', 'api'); arrow('api', 'drv'); arrow('drv', 'db');
+      label(668, 64, 'network request', 14, 'muted');
+      node('resp', { x: 840, y: 215, w: 180, h: 56, text: 'rows · update count\n· or error' });
+      node('rs', { x: 480, y: 215, w: 150, h: 56, text: 'ResultSet\nor int' });
+      node('obj', { x: 110, y: 215, w: 150, h: 56, text: 'Student objects' });
+      arrow('db', 'resp'); arrow('resp', 'rs'); arrow('rs', 'obj');
+      label(668, 236, 'driver decodes', 14, 'muted'); label(295, 236, 'you map rows', 14, 'muted');
+    });
+
+    // Next steps diagram
+    diagram('dg-next', 520, 300, ({ node, arrow }) => {
+      node('raw', { x: 260, y: 30, w: 200, h: 44, text: 'Raw JDBC' });
+      node('pool', { x: 260, y: 110, w: 290, h: 44, cls: 'career', text: 'Connection pool · DataSource' });
+      node('tpl', { x: 260, y: 190, w: 290, h: 44, cls: 'career', text: 'Spring JdbcTemplate' });
+      node('jpa', { x: 260, y: 268, w: 290, h: 44, cls: 'career', text: 'JPA · Hibernate (auto mapping)' });
+      arrow('raw', 'pool'); arrow('pool', 'tpl'); arrow('tpl', 'jpa');
+    });
+
+    // URL breakdown
+    const parts = [
+      ['jdbc', 'JDBC URL prefix: every JDBC URL starts with it'],
+      [':mysql', 'database type: picks the driver (mysql → Connector/J)'],
+      ['://localhost', 'host: where MySQL runs (localhost = this machine, or an IP/hostname)'],
+      [':3306', 'port: MySQL default is 3306 (PostgreSQL is 5432)'],
+      ['/student_db', 'database name: must already exist, or you get "Unknown database"'],
+    ];
+    const url = document.getElementById('url'), info = document.getElementById('url-info');
+    parts.forEach(([seg, what]) => {
+      const b = el('button', 'seg', seg); b.type = 'button';
+      b.addEventListener('click', () => { url.querySelectorAll('.seg').forEach(x => x.classList.toggle('on', x === b)); info.textContent = seg.replace(/^[:/]+/, '') + ' → ' + what; });
+      url.append(b);
+    });
+
+    // Method drill
+    const drills = [
+      ['SELECT id, name FROM students WHERE id = ?', 'executeQuery', 'It returns rows, so you need a ResultSet.'],
+      ['INSERT INTO students(name, email, age) VALUES (?, ?, ?)', 'executeUpdate', 'It changes rows; you get back how many (1).'],
+      ['UPDATE students SET age = ? WHERE id = ?', 'executeUpdate', 'Returns the affected-row count: 0 means no row matched.'],
+      ['DELETE FROM students WHERE id = ?', 'executeUpdate', '1 = deleted, 0 = no matching row.'],
+      ['CREATE TABLE courses (id BIGINT PRIMARY KEY)', 'executeUpdate', 'DDL works with executeUpdate and usually returns 0.'],
+      ['SELECT COUNT(*) FROM students', 'executeQuery', 'Even a single number comes back as a one-row ResultSet.'],
+      ['some SQL typed by an admin: could be SELECT or UPDATE', 'execute', 'Type unknown, so use execute() and check the boolean: true = ResultSet.'],
+    ];
+    let di = -1, right = 0, total = 0, answered = false;
+    const exSql = document.getElementById('ex-sql'), exOpts = document.getElementById('ex-opts'), exFb = document.getElementById('ex-fb'), exScore = document.getElementById('ex-score');
+    const nextDrill = () => {
+      di = (di + 1) % drills.length; answered = false; exFb.textContent = ''; exFb.className = 'fb';
+      exSql.textContent = drills[di][0]; exOpts.innerHTML = '';
+      ['executeQuery', 'executeUpdate', 'execute'].forEach(m => {
+        const b = el('button', 'btn', m + '()'); b.type = 'button';
+        b.addEventListener('click', () => {
+          if (answered) return; answered = true; total++;
+          const ok = m === drills[di][1]; if (ok) right++;
+          b.classList.add(ok ? 'right' : 'wrong');
+          if (!ok) [...exOpts.children].find(x => x.textContent === drills[di][1] + '()').classList.add('right');
+          exFb.className = 'fb ' + (ok ? 'ok' : 'bad'); exFb.textContent = (ok ? '✓ ' : '✗ ') + drills[di][2];
+          exScore.textContent = `${right} / ${total}`;
+        });
+        exOpts.append(b);
+      });
+    };
+    document.getElementById('ex-next').addEventListener('click', nextDrill); nextDrill();
+
+    // ResultSet stepper
+    const rows = [[1, 'Rahul', 'rahul@gmail.com', 24], [2, 'Priya', 'priya@gmail.com', 22], [3, 'Aman', 'aman@gmail.com', null]];
+    const rs = document.getElementById('rs'), rsOut = document.getElementById('rs-out');
+    rows.forEach(r => { const tr = el('tr'); r.forEach(v => tr.append(el('td', v === null ? 'null' : '', v === null ? 'NULL' : String(v)))); rs.append(tr); });
+    const after = el('tr', 'after'); after.append(Object.assign(el('td', '', '▶ after last row'), { colSpan: 4 })); rs.append(after);
+    let cur = -1;
+    const paint = () => {
+      const trs = rs.querySelectorAll('tr'); // 0 header, 1 before, 2..4 rows, 5 after
+      trs.forEach(t => t.classList.remove('cur'));
+      if (cur === -1) trs[1].classList.add('cur'); else if (cur >= rows.length) trs[5].classList.add('cur'); else trs[cur + 2].classList.add('cur');
+    };
+    document.getElementById('rs-next').addEventListener('click', () => {
+      if (cur >= rows.length) { rsOut.textContent = 'next() → false   // no more rows: the while loop ends'; return; }
+      cur++;
+      if (cur >= rows.length) { rsOut.textContent = 'next() → false   // no more rows: the while loop ends'; }
+      else {
+        const [id, name, email, age] = rows[cur];
+        rsOut.textContent = `next() → true\ngetLong("id")     → ${id}\ngetString("name") → "${name}"\ngetInt("age")     → ${age ?? 0}${age === null ? '   ⚠ NULL became 0!' : ''}\ngetObject("age", Integer.class) → ${age ?? 'null'}`;
+      }
+      paint();
+    });
+    document.getElementById('rs-reset').addEventListener('click', () => { cur = -1; rsOut.textContent = '// press next()'; paint(); });
+    paint();
+
+    // Injection demo
+    const inj = document.getElementById('inj'), badSql = document.getElementById('inj-bad-sql'), badV = document.getElementById('inj-bad-v'), goodSql = document.getElementById('inj-good-sql');
+    const renderInj = () => {
+      const v = inj.value;
+      badSql.textContent = `SELECT id, name FROM students\nWHERE email = '${v}'`;
+      goodSql.textContent = `SELECT id, name FROM students\nWHERE email = ?\n-- param 1 = ${JSON.stringify(v)}`;
+      const quotes = (v.match(/'/g) || []).length;
+      if (/'\s*or\s*'?\d*'?\s*=\s*'?\d/i.test(v) || /'\s*or\s+1\s*=\s*1/i.test(v)) { badV.className = 'fb bad'; badV.textContent = '✗ The WHERE is always true, so every student is returned. That is SQL injection.'; }
+      else if (quotes) { badV.className = 'fb bad'; badV.textContent = '✗ The quote ends the string early, so the SQL is broken (syntax error) or changed.'; }
+      else { badV.className = 'fb'; badV.textContent = 'Looks fine… only because the input is friendly.'; }
+    };
+    inj.addEventListener('input', renderInj);
+    document.querySelectorAll('[data-inj]').forEach(b => b.addEventListener('click', () => { inj.value = b.dataset.inj; renderInj(); }));
+    renderInj();
+
+    // CRUD cards
+    const crud = [
+      ['C', 'Create', 'INSERT INTO students(name, email, age)\nVALUES (?, ?, ?)', 'executeUpdate()', 'int → 1 if inserted'],
+      ['R', 'Read one', 'SELECT id, name, email, age\nFROM students WHERE id = ?', 'executeQuery()', 'if (rs.next()) → Optional.of(...)'],
+      ['R', 'Read all', 'SELECT id, name, email, age\nFROM students', 'executeQuery()', 'while (rs.next()) → List'],
+      ['U', 'Update', 'UPDATE students\nSET name = ?, email = ?, age = ?\nWHERE id = ?', 'executeUpdate()', 'int → 1 updated · 0 not found'],
+      ['D', 'Delete', 'DELETE FROM students\nWHERE id = ?', 'executeUpdate()', 'int → 1 deleted · 0 not found'],
+    ];
+    const cc = document.getElementById('crud-cards');
+    crud.forEach(([letter, name, sql, m, ret]) => {
+      const c = el('div', 'box left crud-card');
+      const h = el('p', 'crud-h'); h.append(el('span', 'crud-l', letter), document.createTextNode(' ' + name));
+      c.append(h, el('pre', 'code', sql));
+      const p = el('p', 'note'); p.append(el('code', '', m), document.createTextNode(' → ' + ret));
+      c.append(p); cc.append(c);
+    });
+
+    // Error decoder
+    const errors = [
+      ['Communications link failure / Connection refused', 'MySQL isn\'t reachable. Is the server running? Correct host and port 3306? Firewall? Another MySQL install on a different port?'],
+      ['Access denied for user \'root\'@\'localhost\'', 'Wrong username or password, or that user isn\'t allowed to connect from this host.'],
+      ['Unknown database \'student_db\'', 'The database doesn\'t exist yet. Run CREATE DATABASE student_db; first.'],
+      ['No suitable driver found for jdbc:mysql://…', 'The Connector/J JAR isn\'t on the classpath (missing Maven dependency) or the URL prefix is misspelled.'],
+      ['Public Key Retrieval is not allowed', 'Local-dev auth setting. In DBeaver driver properties (or the URL) set allowPublicKeyRetrieval=true. Local only.'],
+      ['Duplicate entry … for key \'email\'', 'Expected: email is UNIQUE. Catch it and show a friendly "email already registered" message.'],
+    ];
+    const er = document.getElementById('errors');
+    errors.forEach(([e, fix]) => { const d = el('details', 'box left err'); d.append(el('summary', '', e), el('p', '', fix)); er.append(d); });
+
+    // Self-check
+    const qs = [
+      ['Does String sql = "SELECT …" talk to MySQL?', 'No. It\'s just a String in JVM memory until a Statement executes it through a Connection.'],
+      ['What\'s the difference between the JDBC API and a JDBC driver?', 'The API is the java.sql interfaces your code uses; the driver is the database-specific JAR that implements them and speaks the wire protocol.'],
+      ['execute() returned false. Did the SQL fail?', 'No. false means the first result is an update count (or nothing). Failure throws SQLException.'],
+      ['Where is the ResultSet cursor right after executeQuery()?', 'Before the first row. You must call next() before reading anything.'],
+      ['Why is PreparedStatement safer?', 'The SQL structure and the values travel separately, so input is always treated as data and can never change the query.'],
+      ['Can you use ? for a column name in ORDER BY?', 'No. Placeholders are for values only. Validate identifiers against an allow-list.'],
+      ['Why not call findById() before every update()?', 'Extra round trip plus a race condition. Just UPDATE and check the affected-row count.'],
+      ['What does close() do on a pooled connection?', 'It returns the connection to the pool instead of closing the physical network connection.'],
+    ];
+    const cq = document.getElementById('checkq');
+    qs.forEach(([q, a]) => { const d = el('details', 'box left err'); d.append(el('summary', '', q), el('p', '', a)); cq.append(d); });
+  })();
+  </script>
+</body>
+</html>
