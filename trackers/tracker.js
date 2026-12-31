@@ -114,7 +114,7 @@
       subject: 'Java Concurrency',
       detail: 'Episodes 47–57 · threads, locks, atomics, executors, and asynchronous work',
       chapters: [
-        episode(47, 'Introduction to Multithreading in Java | Process vs Thread', 'Watched', '51:38', '158k'),
+        episode(47, 'Introduction to Multithreading in Java | Process vs Thread', 'Watched', '51:38', '158k', '', '', 'notes/java-advanced/46-multithreading-intro.html'),
         episode(48, 'Java Thread Creation & Lifecycle Explained from Scratch', 'To Do', '1:01:00', '43k'),
         episode(49, 'Thread Methods | sleep, join, yield, interrupt, isAlive, priority & more', 'To Do', '39:05', '25k'),
         episode(50, 'Problems in Multithreading | Race Condition, Visibility, Ordering Explained', 'To Do', '55:54', '23k'),
