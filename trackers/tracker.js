@@ -105,7 +105,7 @@
         episode(41, 'Java Optional Explained from Scratch | All Methods + Streams Integration', 'To Do', '1:16:34', '15k', '', '', 'notes/java-advanced/40-optional.html'),
         episode(42, 'Parallel Streams in Java Explained | Primitive Optional Classes', 'To Do', '42:35', '9.7k', '', '', 'notes/java-advanced/41-parallel-streams.html'),
         episode(43, 'Java Exception Handling from scratch | Exceptions vs Errors', 'To Do', '55:46', '49k', '', '', 'notes/java-advanced/42-exception-handling.html'),
-        episode(44, 'Exception Hierarchy Deep Dive | throw vs throws | Custom Exceptions', 'To Do', '1:05:23', '25k'),
+        episode(44, 'Exception Hierarchy Deep Dive | throw vs throws | Custom Exceptions', 'To Do', '1:05:23', '25k', '', '', 'notes/java-advanced/43-exception-hierarchy.html'),
         episode(45, 'Java Memory Management Explained in Depth | Stack, Heap, Method Area & PC', 'To Do', '1:04:10', '36k'),
         episode(46, 'Java Heap Memory Deep Dive | Garbage Collection Algorithms Explained', 'To Do', '1:02:53', '23k'),
       ]

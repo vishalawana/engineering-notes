@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 43 notes on Java exception hierarchy: Throwable, Error vs Exception, checked vs unchecked, throw vs throws, multi-catch, nested try, custom exceptions and try-with-resources.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='26' text-anchor='middle' fill='white'%3E43%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Exception Hierarchy, throw/throws &amp; Custom Exceptions · Chapter 43</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Functional Java &amp; Streams · Chapter 43</p>
+      <h1><em>Exception</em> hierarchy<br>throw, throws &amp; custom</h1>
+      <p class="lead">Every exception is a <code>Throwable</code>. Learn the family tree (Error, checked, unchecked), the difference between <b>throw</b> and <b>throws</b>, how to write your own exception, and the clean way to free resources with <b>try-with-resources</b>.</p>
+      <div class="pills"><span class="pill">Throwable tree</span><span class="pill o">checked vs unchecked</span><span class="pill v">throw vs throws</span><span class="pill m">custom exceptions</span><span class="pill">try-with-resources</span></div>
+      <div class="callout" style="margin-top:22px"><p>Builds on <a href="42-exception-handling.html">Chapter 42 (try / catch / finally)</a>.</p></div>
+    </section>
+
+    <section id="hierarchy" data-label="Hierarchy">
+      <h2>1. The Throwable Family Tree</h2>
+      <div class="diagram">                     Throwable          ← root. methods: getMessage(),
+                    /         \                   printStackTrace(), toString()
+                 Error      Exception
+              (OOM,       /          \
+          StackOverflow) │            RuntimeException  ← UNCHECKED
+                         │               ├─ NullPointerException
+              CHECKED ◀──┤               ├─ ArithmeticException
+            IOException  │               ├─ IndexOutOfBoundsException
+            SQLException │               ├─ IllegalArgumentException
+       ClassNotFound…    │               ├─ IllegalStateException
+                         ▼               └─ ClassCastException</div>
+      <div class="callout"><p><b>Throwable</b> sits at the top; it gives every exception <code>getMessage()</code>, <code>printStackTrace()</code> and <code>toString()</code>. Its two children, <b>Error</b> and <b>Exception</b>, are treated very differently.</p></div>
+    </section>
+
+    <section id="checked" data-label="Checked vs unchecked">
+      <h2>2. Checked vs Unchecked</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag o">Checked</span><h3>Compiler forces you</h3><p>Subclasses of <code>Exception</code> (but <b>not</b> <code>RuntimeException</code>). You must either <code>catch</code> them or declare <code>throws</code> — or the code won't compile.</p><p style="margin-top:8px"><code>IOException</code>, <code>SQLException</code>, <code>FileNotFoundException</code>, <code>ClassNotFoundException</code></p></div>
+        <div class="card"><span class="tag m">Unchecked</span><h3>Compiler stays quiet</h3><p><code>RuntimeException</code> and its subclasses (and <code>Error</code>). The compiler doesn't force handling — these usually signal <b>programming bugs</b>.</p><p style="margin-top:8px"><code>NullPointerException</code>, <code>ArithmeticException</code>, <code>ClassCastException</code></p></div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy="chk">Copy</button><pre><code id="chk" class="language-java">// Checked: FileReader can throw FileNotFoundException → MUST handle or declare
+private static void readFile() throws FileNotFoundException {
+    FileReader fr = new FileReader("abc.txt");  // won't compile without throws/try
+}
+
+// Unchecked: compiler never complains, even though this can blow up
+int x = 5 / 0;        // ArithmeticException at runtime — no throws needed</code></pre></div>
+      <div class="callout mint"><p>Memory hook: <b>Checked = checked at <i>compile</i> time</b> (the compiler checks you handled it). Unchecked = only discovered at <b>run</b> time.</p></div>
+    </section>
+
+    <section id="throw-throws" data-label="throw vs throws">
+      <h2>3. <code>throw</code> vs <code>throws</code></h2>
+      <table>
+        <thead><tr><th></th><th><code>throw</code></th><th><code>throws</code></th></tr></thead>
+        <tbody>
+          <tr><td>What</td><td>Actually <b>throws</b> an exception object, now</td><td><b>Declares</b> that a method <i>might</i> throw</td></tr>
+          <tr><td>Where</td><td>Inside the method body</td><td>In the method signature</td></tr>
+          <tr><td>Takes</td><td>One exception <i>instance</i></td><td>One or more exception <i>types</i></td></tr>
+          <tr><td>Example</td><td><code>throw new InvalidAgeException(...)</code></td><td><code>void m() throws IOException</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="tt">Copy</button><pre><code id="tt" class="language-java">// throws: "callers, beware — I can raise this"
+private static void checkEligibility(int age) throws InvalidAgeException {
+    if (age &lt;= 0) {
+        throw new InvalidAgeException("Age cannot be negative", age); // throw: do it now
+    }
+    if (age &gt; 18) System.out.println("You are eligible to vote");
+}</code></pre></div>
+    </section>
+
+    <section id="custom" data-label="Custom exceptions">
+      <h2>4. Writing a Custom Exception</h2>
+      <p class="section-lead">Extend <code>Exception</code> (checked) or <code>RuntimeException</code> (unchecked), call <code>super(message)</code>, and add any extra data your handler needs.</p>
+      <div class="code"><button class="copy" type="button" data-copy="cust">Copy</button><pre><code id="cust" class="language-java">class InvalidAgeException extends Exception {   // checked
+    private final int age;                      // extra context
+
+    public InvalidAgeException(String message, int age) {
+        super(message);                         // sets getMessage()
+        this.age = age;
+    }
+    public int getAge() { return age; }
+}
+
+// Using it:
+try {
+    checkEligibility(-5);
+} catch (InvalidAgeException e) {
+    System.out.println(e.getMessage());         // "Age cannot be negative"
+    System.out.println("Entered age was " + e.getAge()); // -5
+}</code></pre></div>
+      <div class="callout"><p>Extend <code>Exception</code> when callers <b>should be forced</b> to handle it (a recoverable business rule); extend <code>RuntimeException</code> for programming errors you don't want to clutter every signature with.</p></div>
+    </section>
+
+    <section id="multicatch" data-label="Multi-catch & order">
+      <h2>5. Multiple Catches &amp; Their Order</h2>
+      <p class="section-lead">One <code>try</code> can have several <code>catch</code> blocks. They're checked <b>top to bottom</b>, so <b>specific must come before general</b>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="mc">Copy</button><pre><code id="mc" class="language-java">try {
+    String s = null;
+    s.length();                      // NullPointerException
+} catch (ArithmeticException | NullPointerException e) { // multi-catch: unrelated types
+    System.out.println(e.getMessage());
+} catch (RuntimeException e) {       // broader
+    ...
+} catch (Exception e) {              // broadest, last
+    System.out.println("Some generic Exception");
+}</code></pre></div>
+      <div class="callout warn"><p>A broader type <b>before</b> a narrower one is a <b>compile error</b> ("exception has already been caught") — the lower block is unreachable. And in a multi-catch (<code>A | B</code>), the types must be <b>unrelated</b>: you can't combine a parent and its child.</p></div>
+    </section>
+
+    <section id="nested" data-label="Nested try">
+      <h2>6. Nested try &amp; Propagation</h2>
+      <p class="section-lead">A <code>try</code> can sit inside another. If the <b>inner</b> catch matches the thrown type, it handles it; if not, the exception <b>bubbles out</b> to the outer catch.</p>
+      <div class="grid2">
+        <div class="code"><button class="copy" type="button" data-copy="n1">Copy</button><pre><code id="n1" class="language-java">// Inner catch MATCHES → handled inside
+try {                              // outer
+    try {                         // inner
+        System.out.println(5 / 0);
+    } catch (ArithmeticException e) {
+        print("...: Inner");      // ← here
+    }
+    print("Outer try ends");      // still runs
+} catch (ArithmeticException e) {
+    print("...: Outer");
+}</code></pre></div>
+        <div class="code"><button class="copy" type="button" data-copy="n2">Copy</button><pre><code id="n2" class="language-java">// Inner catch does NOT match → bubbles to outer
+try {                              // outer
+    try {                         // inner
+        System.out.println(5 / 0); // ArithmeticException
+    } catch (NullPointerException e) {
+        print("Nulls not allowed"); // skipped
+    }
+} catch (ArithmeticException e) {
+    print("...: Outer");          // ← caught here
+}</code></pre></div>
+      </div>
+      <div class="callout warn"><p>Deeply nested <code>try</code> blocks get unreadable fast — <b>avoid them</b>. Prefer one <code>try</code> with multiple catches, or let the exception propagate to a single handler.</p></div>
+    </section>
+
+    <section id="twr" data-label="try-with-resources">
+      <h2>7. try-with-resources — Auto-Close</h2>
+      <p class="section-lead">Resources (files, DB connections, network sockets) must be closed even on failure. Declare them in the <code>try(...)</code> header and Java closes them <b>automatically</b> — no <code>finally</code> needed.</p>
+      <div class="grid2">
+        <div class="code"><button class="copy" type="button" data-copy="tw1">Copy</button><pre><code id="tw1" class="language-java">// Old way: manual close in finally
+FileReader fr = null;
+try {
+    fr = new FileReader("abc.txt");
+} finally {
+    if (fr != null) fr.close();  // easy to forget
+}</code></pre></div>
+        <div class="code"><button class="copy" type="button" data-copy="tw2">Copy</button><pre><code id="tw2" class="language-java">// try-with-resources: closed for you
+try (FileReader fr = new FileReader("abc.txt")) {
+    // use fr
+} catch (FileNotFoundException e) {
+    // handle
+}
+// fr.close() runs automatically, even on exception</code></pre></div>
+      </div>
+      <div class="callout mint"><p>Any resource that implements <code>AutoCloseable</code> works. Multiple resources are closed in <b>reverse</b> order of opening. This is the modern replacement for a <code>finally</code>-close block.</p></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Exception classifier</h3>
+        <p class="section-lead" style="margin-top:6px">Pick an exception type and see where it sits and how the compiler treats it.</p>
+        <div class="demo-controls" id="cls">
+          <button type="button" data-t="ArithmeticException" class="active">ArithmeticException</button>
+          <button type="button" data-t="NullPointerException">NullPointerException</button>
+          <button type="button" data-t="ClassCastException">ClassCastException</button>
+          <button type="button" data-t="IOException">IOException</button>
+          <button type="button" data-t="FileNotFoundException">FileNotFoundException</button>
+          <button type="button" data-t="SQLException">SQLException</button>
+          <button type="button" data-t="StackOverflowError">StackOverflowError</button>
+          <button type="button" data-t="OutOfMemoryError">OutOfMemoryError</button>
+        </div>
+        <div class="demo-output" id="cls-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Nested-try: who catches it?</h3>
+        <p class="section-lead" style="margin-top:6px">Inner throws an <b>ArithmeticException</b>. Choose what the inner catch is looking for.</p>
+        <div class="demo-controls" id="nest">
+          <button type="button" data-n="match" class="active">inner catch (ArithmeticException)</button>
+          <button type="button" data-n="nomatch">inner catch (NullPointerException)</button>
+        </div>
+        <div class="demo-output" id="nest-out"></div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>8. Where It Matters</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">Design</span><h3>Custom domain exceptions</h3><p>Business rules get their own exceptions (<code>InsufficientBalanceException</code>) carrying context, so callers handle them precisely.</p></div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Unchecked by default</h3><p>Spring prefers unchecked exceptions and rolls back transactions on them; try-with-resources (or Spring's templates) manage JDBC connections so they never leak.</p></div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>9. One-Screen Recap</h2>
+      <div class="rule">
+        <div><b>Throwable</b><span>Root of all; → Error and Exception. Gives getMessage/printStackTrace/toString.</span></div>
+        <div class="hot"><b>Checked vs unchecked</b><span>Checked (IOException…) must be handled/declared at compile time; unchecked (RuntimeException…) need not.</span></div>
+        <div><b>throw vs throws</b><span>throw = raise an instance now (in body); throws = declare types in the signature.</span></div>
+        <div class="mint-bg"><b>Custom</b><span>extends Exception / RuntimeException, super(message), add fields for context.</span></div>
+        <div><b>Catch order</b><span>Specific before general, or it won't compile. Multi-catch types must be unrelated.</span></div>
+        <div><b>try-with-resources</b><span>AutoCloseable resources close automatically — the modern finally-close.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of the exception hierarchy.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 44: Exception Hierarchy, throw/throws &amp; Custom Exceptions. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // CLASSIFIER
+    const TYPES = {
+      ArithmeticException: { fam: 'RuntimeException', checked: false },
+      NullPointerException: { fam: 'RuntimeException', checked: false },
+      ClassCastException: { fam: 'RuntimeException', checked: false },
+      IOException: { fam: 'Exception (checked)', checked: true },
+      FileNotFoundException: { fam: 'IOException (checked)', checked: true },
+      SQLException: { fam: 'Exception (checked)', checked: true },
+      StackOverflowError: { fam: 'Error', checked: false, err: true },
+      OutOfMemoryError: { fam: 'Error', checked: false, err: true },
+    };
+    const clsOut = document.getElementById('cls-out');
+    function renderCls(t) {
+      document.querySelectorAll('#cls button').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+      const info = TYPES[t];
+      const path = info.err ? 'Throwable → Error → ' + t
+        : info.checked ? 'Throwable → Exception → ' + (info.fam.startsWith('IOException') ? 'IOException → ' : '') + t
+        : 'Throwable → Exception → RuntimeException → ' + t;
+      const lines = ['Hierarchy: ' + path, ''];
+      if (info.err) lines.push('Family: Error — serious, do NOT catch in normal code.');
+      else if (info.checked) lines.push('Family: CHECKED exception.', 'Compiler forces you to catch it or declare `throws`.');
+      else lines.push('Family: UNCHECKED (RuntimeException).', 'Compiler does NOT force handling — usually a programming bug.');
+      clsOut.className = 'demo-output ' + (info.err ? 'bad' : info.checked ? '' : 'good');
+      clsOut.textContent = lines.join('\n');
+    }
+    document.querySelectorAll('#cls button').forEach(b => b.addEventListener('click', () => renderCls(b.dataset.t)));
+    renderCls('ArithmeticException');
+
+    // NESTED
+    const nestOut = document.getElementById('nest-out');
+    function renderNest(mode) {
+      document.querySelectorAll('#nest button').forEach(b => b.classList.toggle('active', b.dataset.n === mode));
+      const match = mode === 'match';
+      const out = ['Outer try starts', 'Inner try starts'];
+      if (match) { out.push('divide by zero is not allowed : Inner   ← inner catch matched'); out.push('Outer try ends'); }
+      else { out.push('Divide by zero not allowed : Outer   ← bubbled up, outer caught it'); out.push('(inner NullPointerException catch was skipped; "Outer try ends" never ran)'); }
+      nestOut.className = 'demo-output ' + (match ? 'good' : '');
+      nestOut.textContent = 'Inner throws: new ArithmeticException("/ by zero")\nInner catch looks for: ' + (match ? 'ArithmeticException' : 'NullPointerException') + '\n\n── Output ──\n' + out.join('\n');
+    }
+    document.querySelectorAll('#nest button').forEach(b => b.addEventListener('click', () => renderNest(b.dataset.n)));
+    renderNest('match');
+
+    // FLASHCARDS
+    const cards = [
+      ['What is the root of the exception hierarchy?', 'Throwable. Its two children are Error and Exception. It provides getMessage(), printStackTrace(), toString().'],
+      ['Checked vs unchecked exceptions?', 'Checked (subclasses of Exception, not RuntimeException) must be caught or declared at compile time. Unchecked (RuntimeException + Error) need not.'],
+      ['Name three checked exceptions.', 'IOException, SQLException, FileNotFoundException, ClassNotFoundException.'],
+      ['Name three unchecked exceptions.', 'NullPointerException, ArithmeticException, IndexOutOfBoundsException, IllegalArgumentException, ClassCastException.'],
+      ['throw vs throws?', 'throw raises an exception instance now, inside a method body. throws declares in the signature that a method might throw given types.'],
+      ['How do you write a custom exception?', 'Extend Exception (checked) or RuntimeException (unchecked), call super(message), and add fields/getters for extra context.'],
+      ['When extend Exception vs RuntimeException?', 'Exception when callers should be forced to handle it (recoverable business rule); RuntimeException for programming errors.'],
+      ['Why must catch order go specific → general?', 'Catches are tried top-down; a broader type first makes the narrower one unreachable — a compile error ("already been caught").'],
+      ['Can multi-catch combine a parent and child type?', 'No. In catch(A | B) the types must be unrelated (neither a subtype of the other).'],
+      ['Nested try: inner catch does not match. Then?', 'The exception propagates out to the outer catch (or further up) until something matches.'],
+      ['What does try-with-resources do?', 'Declares AutoCloseable resources in try(...) and closes them automatically — even on exception — in reverse order. Replaces a finally-close.'],
+      ['Memory hook for "checked"?', 'Checked = checked by the compiler at COMPILE time; unchecked surfaces only at run time.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'The root of the whole exception hierarchy is…', opts: ['Exception', 'Error', 'Throwable', 'Object'], ans: 2, why: 'Throwable is the root; Error and Exception are its children.' },
+      { q: 'Which is a CHECKED exception?', opts: ['NullPointerException', 'ArithmeticException', 'IOException', 'ClassCastException'], ans: 2, why: 'IOException is checked — the compiler forces catch or throws.' },
+      { q: 'Which is UNCHECKED?', opts: ['SQLException', 'IOException', 'FileNotFoundException', 'ArithmeticException'], ans: 3, why: 'ArithmeticException extends RuntimeException, so it is unchecked.' },
+      { q: '"throw" is used to…', opts: ['Declare a method may fail', 'Raise an exception instance now', 'Catch an exception', 'Close a resource'], ans: 1, why: 'throw raises an instance; throws declares types in the signature.' },
+      { q: 'A custom checked exception should extend…', opts: ['Error', 'RuntimeException', 'Exception', 'Throwable directly'], ans: 2, why: 'Extend Exception for a checked custom exception (RuntimeException for unchecked).' },
+      { q: 'catch(Exception e) placed BEFORE catch(ArithmeticException e)…', opts: ['Works fine', 'Is a compile error (unreachable)', 'Catches nothing', 'Runs both'], ans: 1, why: 'The broader catch first makes the specific one unreachable — compile error.' },
+      { q: 'In nested try, if the inner catch type does not match…', opts: ['Program crashes immediately', 'Exception propagates to the outer catch', 'It is ignored', 'Inner catch runs anyway'], ans: 1, why: 'It bubbles out to the enclosing try/catch.' },
+      { q: 'try-with-resources requires the resource to implement…', opts: ['Serializable', 'AutoCloseable', 'Runnable', 'Comparable'], ans: 1, why: 'AutoCloseable (its close() is called automatically).' },
+      { q: 'catch(A | B e) is illegal when…', opts: ['A and B are unrelated', 'B is a subclass of A', 'Both are checked', 'Both are runtime'], ans: 1, why: 'Multi-catch types must be unrelated; a parent|child pair is a compile error.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
