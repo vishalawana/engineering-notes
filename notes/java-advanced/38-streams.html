@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 38 notes on Java Streams: pipeline architecture, source / intermediate / terminal, laziness, vertical execution, short-circuiting, infinite streams and primitive streams.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='26' text-anchor='middle' fill='white'%3E38%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Streams in Java: Pipelines, Laziness &amp; Primitive Streams · Chapter 38</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Functional Java &amp; Streams · Chapter 38</p>
+      <h1><em>Streams</em><br>Pipelines over loops</h1>
+      <p class="lead">A Stream is <b>not</b> a data structure — it stores nothing. It's a <b>pipeline</b>: data flows from a source, through a chain of operations, out to a result. You describe <b>what</b> you want, not <b>how</b> to loop.</p>
+      <div class="pills"><span class="pill">source → ops → terminal</span><span class="pill v">lazy</span><span class="pill o">single-use</span><span class="pill m">short-circuit</span><span class="pill">IntStream</span></div>
+      <div class="callout" style="margin-top:22px"><p>Builds on <a href="37-functional-programming.html">Chapter 37 (Lambdas &amp; Functional Interfaces)</a> — streams are powered by the <code>Predicate</code> / <code>Function</code> / <code>Consumer</code> lambdas from there.</p></div>
+    </section>
+
+    <section id="why" data-label="Why streams">
+      <h2>1. The Problem Streams Solve</h2>
+      <p class="section-lead">Task: from a list of employees, get the <b>names</b> of everyone earning <b>&gt; 50,000</b>, <b>sorted</b>. Watch how much of the old way is plumbing, not intent.</p>
+      <div class="grid2">
+        <div class="code"><button class="copy" type="button" data-copy="imp-code">Copy</button><pre><code id="imp-code" class="language-java">// Imperative — HOW to do it
+List&lt;String&gt; result = new ArrayList&lt;&gt;();
+for (Employee e : employees) {
+    if (e.getSalary() &gt; 50000) {     // filter
+        result.add(e.getName());      // map
+    }
+}
+Collections.sort(result);             // sort
+// loop + temp list + condition = plumbing</code></pre></div>
+        <div class="code"><button class="copy" type="button" data-copy="dec-code">Copy</button><pre><code id="dec-code" class="language-java">// Declarative — WHAT you want
+List&lt;String&gt; result = employees.stream()
+        .filter(e -&gt; e.getSalary() &gt; 50000)
+        .map(Employee::getName)
+        .sorted()
+        .toList();
+// reads like English, no temp list, no loop</code></pre></div>
+      </div>
+      <h3 style="margin-top:26px">The mental model: each step reshapes the collection</h3>
+      <div class="diagram">(E1, E2, E3, … En)      ← all employees
+        │  filter(salary &gt; 50000)
+        ▼
+(E1, E5, E7)            ← only those earning &gt; 50k
+        │  map(Employee::getName)
+        ▼
+("n1", "n5", "n7")      ← just their names
+        │  sorted()
+        ▼
+["n5", "n1", "n7"]      ← final sorted list</div>
+      <div class="callout mint"><p>A stream pipeline is a <b>series of transformations</b>, one step feeding the next. This is exactly the model Spring Data filtering and DTO-mapping layers are built on.</p></div>
+    </section>
+
+    <section id="architecture" data-label="Architecture">
+      <h2>2. Pipeline Architecture: 3 Parts, Always in Order</h2>
+      <table>
+        <thead><tr><th>Stage</th><th>How many</th><th>Job</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><b>Source</b></td><td>exactly 1</td><td>Where data comes from (List, array, range…)</td><td>a <code>Stream</code></td></tr>
+          <tr><td><b>Intermediate op</b></td><td>0 or more</td><td>Transforms / filters. <b>Lazy</b> — just records the recipe.</td><td>a new <code>Stream</code></td></tr>
+          <tr><td><b>Terminal op</b></td><td>exactly 1</td><td>Triggers execution, produces a result or side-effect. Ends the pipeline.</td><td>a value / <code>void</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="arch-code">Copy</button><pre><code id="arch-code" class="language-java">list.stream()              // SOURCE        → Stream
+    .filter(x -&gt; x &gt; 10)   // INTERMEDIATE  → Stream
+    .map(x -&gt; x * 2)       // INTERMEDIATE  → Stream
+    .toList();             // TERMINAL      → List  (runs it all)</code></pre></div>
+      <div class="callout warn"><p><b>No terminal op ⇒ nothing runs.</b> Not even the source is touched. The intermediate chain is just a recipe sitting on the counter until a terminal op asks for the dish.</p></div>
+      <div class="rule">
+        <div class="hot"><b>Return type is the tell</b><span>Every intermediate op returns <code>Stream&lt;T&gt;</code> — that's the whole reason you can keep dot-chaining <code>.filter().map()…</code></span></div>
+      </div>
+    </section>
+
+    <section id="sources" data-label="Sources">
+      <h2>3. Sources — Where a Stream Begins</h2>
+      <table>
+        <thead><tr><th>Source</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Collection</td><td><code>list.stream()</code></td></tr>
+          <tr><td>Array</td><td><code>Arrays.stream(arr)</code></td></tr>
+          <tr><td>Fixed values</td><td><code>Stream.of(1, 2, 5, 7, 9)</code></td></tr>
+          <tr><td>Empty</td><td><code>Stream.empty()</code> — zero elements, valid (not an error)</td></tr>
+          <tr><td>Infinite</td><td><code>Stream.iterate(…)</code> / <code>Stream.generate(…)</code></td></tr>
+          <tr><td>Primitive</td><td><code>IntStream.of(1,2,3)</code>, <code>IntStream.range(0,10)</code></td></tr>
+          <tr><td>Parallel</td><td><code>list.parallelStream()</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="src-code">Copy</button><pre><code id="src-code" class="language-java">Stream&lt;String&gt;  s1 = Arrays.stream(new String[]{"Aditya", "Rohit"});
+Stream&lt;Integer&gt; s2 = Stream.of(1, 2, 5, 7, 9);
+Stream&lt;Integer&gt; s3 = Stream.empty();        // valid, zero elements</code></pre></div>
+    </section>
+
+    <section id="intermediate" data-label="Intermediate ops">
+      <h2>4. Intermediate Operations (return a Stream)</h2>
+      <table>
+        <thead><tr><th>Operation</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>filter(Predicate)</code></td><td>Keeps elements that match a condition</td></tr>
+          <tr><td><code>map(Function)</code></td><td>Transforms each element into something else</td></tr>
+          <tr><td><code>sorted()</code></td><td>Sorts (natural order, or a <code>Comparator</code>)</td></tr>
+          <tr><td><code>distinct()</code></td><td>Removes duplicates (uses <code>equals()</code>)</td></tr>
+          <tr><td><code>limit(n)</code></td><td>Keeps only the first <code>n</code> — <b>short-circuiting</b></td></tr>
+          <tr><td><code>skip(n)</code></td><td>Drops the first <code>n</code></td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><p><b>Memorise the shape:</b> <code>Stream&lt;T&gt; → filter() → Stream&lt;T&gt; → map() → Stream&lt;R&gt; → …</code> Every intermediate op hands back a stream, so the next one can chain onto it.</p></div>
+    </section>
+
+    <section id="terminal" data-label="Terminal ops">
+      <h2>5. Terminal Operations (consume the stream)</h2>
+      <table>
+        <thead><tr><th>Operation</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><code>forEach(Consumer)</code></td><td><code>void</code> — an action per element</td></tr>
+          <tr><td><code>toList()</code> / <code>collect(…)</code></td><td>A <code>List</code> / custom collection</td></tr>
+          <tr><td><code>count()</code></td><td><code>long</code> — number of elements</td></tr>
+          <tr><td><code>findFirst()</code></td><td><code>Optional&lt;T&gt;</code> — first match, <b>short-circuiting</b></td></tr>
+          <tr><td><code>anyMatch / allMatch / noneMatch</code></td><td><code>boolean</code> — <b>short-circuiting</b></td></tr>
+          <tr><td><code>reduce(…)</code></td><td>A single folded value (sum, product…)</td></tr>
+        </tbody>
+      </table>
+      <div class="callout mint"><p><code>toList()</code> (Java 16+) is the short, immutable-list way. Older code uses <code>collect(Collectors.toList())</code>.</p></div>
+    </section>
+
+    <section id="laziness" data-label="Laziness">
+      <h2>6. Laziness &amp; Vertical Execution</h2>
+      <p class="section-lead">This is the idea that makes streams click. Build a pipeline with no terminal op, and <b>zero</b> elements are touched.</p>
+      <div class="code"><button class="copy" type="button" data-copy="lazy-code">Copy</button><pre><code id="lazy-code" class="language-java">Stream&lt;Integer&gt; s = list.stream()
+        .filter(x -&gt; x &gt; 10)    // not executed yet
+        .map(x -&gt; x * 2);       // not executed yet
+// ← at this point ZERO elements have been processed
+
+s.forEach(System.out::println); // NOW the whole pipeline runs</code></pre></div>
+      <h3 style="margin-top:24px">Vertical, not horizontal</h3>
+      <p>Streams do <b>not</b> run "filter over the whole list, then map over the whole list." Each element is pushed through the <b>entire</b> pipeline before the next one starts:</p>
+      <div class="diagram">list = [5, 12, 7, 20]        pipeline: filter(&gt;10) → map(×2) → forEach
+
+5  → filter &gt;10? no  → dropped
+12 → filter &gt;10? yes → map → 24 → printed
+7  → filter &gt;10? no  → dropped
+20 → filter &gt;10? yes → map → 40 → printed</div>
+      <div class="callout mint"><p>Because processing is vertical (element-at-a-time, also called <b>loop fusion</b>), a short-circuiting op can stop the whole thing the moment it has enough.</p></div>
+    </section>
+
+    <section id="shortcircuit" data-label="Short-circuit">
+      <h2>7. Short-Circuiting: Stop Early</h2>
+      <div class="code"><button class="copy" type="button" data-copy="sc-code">Copy</button><pre><code id="sc-code" class="language-java">// list = [5, 12, 7, 20]
+Optional&lt;Integer&gt; r = list.stream()
+        .filter(x -&gt; x &gt; 10)
+        .map(x -&gt; x * 2)
+        .findFirst();     // stops as soon as ONE match is found
+
+// 5  → dropped
+// 12 → passes → ×2 → 24 → findFirst has its answer → STOP
+// 7 and 20 are NEVER looked at
+// result = Optional[24]   (not a list [24, 40])</code></pre></div>
+      <div class="callout"><p><b>Short-circuiting ops:</b> <code>findFirst</code>, <code>findAny</code>, <code>limit</code>, <code>anyMatch</code>, <code>allMatch</code>, <code>noneMatch</code>. They let the pipeline quit before reaching the end of the source.</p></div>
+    </section>
+
+    <section id="single-use" data-label="Single-use">
+      <h2>8. A Stream Is Used Once</h2>
+      <div class="code"><button class="copy" type="button" data-copy="once-code">Copy</button><pre><code id="once-code" class="language-java">Stream&lt;Integer&gt; s = list.stream();
+s.forEach(System.out::println);  // ✓ runs fine
+s.forEach(System.out::println);  // 💥 IllegalStateException:
+                                 //    stream has already been operated upon or closed</code></pre></div>
+      <div class="callout warn"><p>A terminal op <b>closes</b> the stream — that <code>Stream</code> object is now dead. Need to iterate again? Call <code>list.stream()</code> for a <b>fresh</b> one. (A <code>List</code>, by contrast, you can loop over as many times as you like.)</p></div>
+    </section>
+
+    <section id="infinite" data-label="Infinite streams">
+      <h2>9. Infinite Streams: <code>iterate</code> vs <code>generate</code></h2>
+      <table>
+        <thead><tr><th></th><th>Depends on previous value?</th><th>Signature</th></tr></thead>
+        <tbody>
+          <tr><td><code>Stream.iterate(seed, fn)</code></td><td><b>Yes</b> — each value from the one before</td><td><code>iterate(T seed, UnaryOperator&lt;T&gt; f)</code></td></tr>
+          <tr><td><code>Stream.generate(supplier)</code></td><td><b>No</b> — each value produced independently</td><td><code>generate(Supplier&lt;T&gt; s)</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="inf-code">Copy</button><pre><code id="inf-code" class="language-java">Stream.iterate(1, x -&gt; x + 1)        // 1,2,3,4,… each from the previous
+      .limit(10)
+      .forEach(System.out::println);
+
+Stream.generate(Math::random)        // unrelated random doubles
+      .limit(5)
+      .forEach(System.out::println);</code></pre></div>
+      <div class="callout warn"><p><b>Golden rule:</b> both are <b>infinite</b>. You must chain <code>.limit(n)</code> (or another short-circuiting op) before the terminal op, or the program hangs forever.</p></div>
+      <div class="callout mint"><p>Bonus (Java 9+): a 3-arg <code>iterate(seed, hasNext, next)</code> has a built-in stop condition — <code>Stream.iterate(1, x -&gt; x &lt;= 10, x -&gt; x + 1)</code> — like a functional <code>for</code> loop.</p></div>
+    </section>
+
+    <section id="primitive" data-label="Primitive streams">
+      <h2>10. Primitive Streams: <code>IntStream</code>, <code>LongStream</code>, <code>DoubleStream</code></h2>
+      <p class="section-lead">A <code>Stream&lt;Integer&gt;</code> <b>boxes</b> every <code>int</code> into an <code>Integer</code> object — wasteful for heavy numeric work. Primitive streams skip the boxing and add number-only ops.</p>
+      <div class="diagram">                 BaseStream&lt;T&gt;
+      ┌──────────┬────────────┬────────────┐
+   Stream&lt;T&gt;   IntStream   LongStream   DoubleStream
+                  └──── sum(), average(), max(), min() ────┘
+                        (only make sense for numbers)</div>
+      <div class="code"><button class="copy" type="button" data-copy="prim-code">Copy</button><pre><code id="prim-code" class="language-java">IntStream s = IntStream.of(1, 2, 7, 9);
+int total  = IntStream.range(0, 100).sum();     // 0..99   (rangeClosed = 0..100)
+OptionalDouble avg = IntStream.of(1,2,3).average();
+
+// Object Stream  →  primitive  (unbox)
+IntStream i = list.stream().mapToInt(x -&gt; x);
+
+// primitive  →  Object Stream  (box)
+Stream&lt;Integer&gt; boxed = IntStream.of(1, 2, 3).boxed();
+
+// between primitive families
+LongStream   l = IntStream.of(1,2,3).mapToLong(x -&gt; x);
+DoubleStream d = IntStream.of(1,2,3).mapToDouble(x -&gt; x);</code></pre></div>
+      <table>
+        <thead><tr><th>From</th><th>To</th><th>Method</th></tr></thead>
+        <tbody>
+          <tr><td><code>Stream&lt;Integer&gt;</code></td><td><code>IntStream</code></td><td><code>mapToInt()</code></td></tr>
+          <tr><td><code>IntStream</code></td><td><code>Stream&lt;Integer&gt;</code></td><td><code>boxed()</code></td></tr>
+          <tr><td><code>IntStream</code></td><td><code>LongStream</code></td><td><code>mapToLong()</code></td></tr>
+          <tr><td><code>IntStream</code></td><td><code>DoubleStream</code></td><td><code>mapToDouble()</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Vertical pipeline tracer</h3>
+        <p class="section-lead" style="margin-top:6px">Source is <code>[5, 12, 7, 20, 3, 18]</code>. Toggle operations, pick a terminal op, and watch each element flow through the pipeline one at a time. See exactly where short-circuiting stops it.</p>
+        <div class="demo-label">Intermediate ops (in order)</div>
+        <div class="demo-controls" id="pt-ops">
+          <button type="button" data-op="filter" class="active">filter(x &gt; 10)</button>
+          <button type="button" data-op="map" class="active">map(x × 2)</button>
+          <button type="button" data-op="limit">limit(1)</button>
+        </div>
+        <div class="demo-label">Terminal op</div>
+        <div class="demo-controls" id="pt-term">
+          <button type="button" data-term="toList" class="active">toList()</button>
+          <button type="button" data-term="findFirst">findFirst()</button>
+          <button type="button" data-term="count">count()</button>
+          <button type="button" data-term="forEach">forEach(print)</button>
+        </div>
+        <div class="demo-output" id="pt-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Does it run? Lazy vs terminal</h3>
+        <p class="section-lead" style="margin-top:6px">Build a pipeline and decide whether to attach a terminal op. Nothing runs until you do.</p>
+        <div class="demo-controls" id="lz">
+          <button type="button" data-lz="none" class="active">no terminal op</button>
+          <button type="button" data-lz="term">add .forEach(...)</button>
+        </div>
+        <div class="demo-output" id="lz-out"></div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>11. Where It Matters: DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">DSA</span><h3>Loops become pipelines</h3><p>Frequency counts, filtering, top-K, building result lists — all read as a source → transform → collect pipeline instead of a tangled nested loop.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">// sum of squares of evens
+int r = IntStream.rangeClosed(1, n)
+        .filter(x -&gt; x % 2 == 0)
+        .map(x -&gt; x * x)
+        .sum();</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Entity → DTO mapping</h3><p>Service layers map repository results to DTOs with exactly this shape. It's the everyday use of streams in real backends.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">List&lt;UserDto&gt; dtos = userRepo.findAll()
+        .stream()
+        .filter(User::isActive)
+        .map(UserMapper::toDto)
+        .toList();</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>12. One-Screen Recap</h2>
+      <div class="rule">
+        <div><b>Pipeline, not storage</b><span>Source → intermediate(s) → terminal. A stream holds no data.</span></div>
+        <div><b>Intermediate = lazy</b><span>filter/map/sorted/distinct/limit/skip return a Stream and run nothing on their own.</span></div>
+        <div><b>Terminal = trigger</b><span>forEach/toList/count/findFirst/reduce run it and end the stream.</span></div>
+        <div class="hot"><b>Lazy + vertical</b><span>No terminal ⇒ nothing runs. Elements flow one at a time; short-circuit ops stop early.</span></div>
+        <div class="mint-bg"><b>Single-use</b><span>Once a terminal op runs, the stream is dead — call <code>.stream()</code> again.</span></div>
+        <div><b>iterate vs generate</b><span>iterate depends on the previous value, generate doesn't — both infinite, always <code>.limit()</code>.</span></div>
+        <div><b>Primitive streams</b><span>IntStream/LongStream/DoubleStream avoid boxing; <code>mapToInt</code> ↔ <code>boxed</code>.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of pipelines, laziness and primitive streams.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 39: Introduction to Java Streams (Creation &amp; Architecture). Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // PIPELINE TRACER
+    const SRC = [5, 12, 7, 20, 3, 18];
+    const ptState = { filter: true, map: true, limit: false, term: 'toList' };
+    const ptOut = document.getElementById('pt-out');
+    function renderPt() {
+      document.querySelectorAll('#pt-ops button').forEach(b => b.classList.toggle('active', ptState[b.dataset.op]));
+      document.querySelectorAll('#pt-term button').forEach(b => b.classList.toggle('active', ptState.term === b.dataset.term));
+      // build pipeline label
+      const ops = ['list.stream()'];
+      if (ptState.filter) ops.push('.filter(x > 10)');
+      if (ptState.map) ops.push('.map(x * 2)');
+      if (ptState.limit) ops.push('.limit(1)');
+      const termLabel = { toList: '.toList()', findFirst: '.findFirst()', count: '.count()', forEach: '.forEach(print)' }[ptState.term];
+      ops.push(termLabel);
+
+      const lines = [ops.join('\n     '), '', 'Execution (vertical, element by element):'];
+      const kept = [];
+      let stopped = false, touched = 0;
+      for (const x of SRC) {
+        touched++;
+        let trace = `  ${String(x).padStart(2)} →`;
+        let val = x, dropped = false;
+        if (ptState.filter) {
+          if (x > 10) trace += ' filter ✓';
+          else { trace += ' filter ✗ (dropped)'; dropped = true; }
+        }
+        if (!dropped && ptState.map) { val = x * 2; trace += ` → map ${x}×2=${val}`; }
+        if (!dropped) {
+          kept.push(val);
+          trace += ' → kept';
+          if (ptState.limit && kept.length >= 1) {
+            trace += '  ⟵ limit(1) reached: STOP';
+            lines.push(trace);
+            stopped = true;
+            break;
+          }
+          if (ptState.term === 'findFirst') {
+            trace += '  ⟵ findFirst has its answer: STOP';
+            lines.push(trace);
+            stopped = true;
+            break;
+          }
+        }
+        lines.push(trace);
+      }
+      const skipped = SRC.length - touched;
+      lines.push('');
+      if (stopped && skipped > 0) lines.push(`⚡ Short-circuited: ${skipped} element(s) never looked at.`);
+      else lines.push(`All ${SRC.length} elements were processed.`);
+      // result
+      let result;
+      if (ptState.term === 'toList') result = '[' + kept.join(', ') + ']';
+      else if (ptState.term === 'findFirst') result = kept.length ? `Optional[${kept[0]}]` : 'Optional.empty';
+      else if (ptState.term === 'count') result = kept.length + '';
+      else result = kept.length ? kept.join('\n       ') : '(nothing printed)';
+      lines.push('', `Result (${termLabel}): ${result}`);
+      ptOut.className = 'demo-output' + (stopped ? ' good' : '');
+      ptOut.textContent = lines.join('\n');
+    }
+    document.querySelectorAll('#pt-ops button').forEach(b => b.addEventListener('click', () => { ptState[b.dataset.op] = !ptState[b.dataset.op]; renderPt(); }));
+    document.querySelectorAll('#pt-term button').forEach(b => b.addEventListener('click', () => { ptState.term = b.dataset.term; renderPt(); }));
+    renderPt();
+
+    // LAZY DEMO
+    const lzOut = document.getElementById('lz-out');
+    function renderLz(mode) {
+      document.querySelectorAll('#lz button').forEach(b => b.classList.toggle('active', b.dataset.lz === mode));
+      if (mode === 'none') {
+        lzOut.className = 'demo-output bad';
+        lzOut.textContent =
+          'Stream<Integer> s = list.stream()\n' +
+          '        .filter(x -> { print("filter " + x); return x > 10; })\n' +
+          '        .map(x -> { print("map " + x); return x * 2; });\n\n' +
+          'Console output:\n(empty)\n\n' +
+          '✗ Nothing ran. No terminal op means the source is never even touched —\n  the filter/map lambdas never fire.';
+      } else {
+        lzOut.className = 'demo-output good';
+        lzOut.textContent =
+          'Stream<Integer> s = list.stream()\n' +
+          '        .filter(x -> { print("filter " + x); return x > 10; })\n' +
+          '        .map(x -> { print("map " + x); return x * 2; });\n' +
+          's.forEach(x -> print("out " + x));   // ← terminal op added\n\n' +
+          'Console output (list = [5, 12]):\n' +
+          'filter 5\nfilter 12\nmap 12\nout 24\n\n' +
+          '✓ Now it runs. Note the vertical order: 5 is filtered (dropped) before 12\n  is even looked at — not "filter all, then map all".';
+      }
+    }
+    document.querySelectorAll('#lz button').forEach(b => b.addEventListener('click', () => renderLz(b.dataset.lz)));
+    renderLz('none');
+
+    // FLASHCARDS
+    const cards = [
+      ['Is a Stream a data structure?', 'No. It stores no elements. It is a pipeline that pulls from a source, transforms, and produces a result.'],
+      ['The 3 stages of a pipeline?', 'Source (exactly 1) → intermediate ops (0 or more) → terminal op (exactly 1).'],
+      ['What do intermediate ops return?', 'Another Stream. That is why you can keep chaining .filter().map()... They are lazy and run nothing by themselves.'],
+      ['What does a terminal op do?', 'Triggers execution, produces a result or side-effect, and ends (closes) the stream. Examples: forEach, toList, count, findFirst, reduce.'],
+      ['Pipeline with no terminal op?', 'Nothing runs — not even the source is touched. Streams are lazy: the chain is just a recorded recipe.'],
+      ['Horizontal or vertical execution?', 'Vertical: each element is pushed through the whole pipeline before the next starts (loop fusion). Not "filter all, then map all".'],
+      ['Name three short-circuiting ops.', 'findFirst, limit, anyMatch (also findAny, allMatch, noneMatch). They stop the pipeline once the answer is known.'],
+      ['What does findFirst do on [5,12,7,20] after filter(>10)?', 'Returns Optional[12] and stops — 7 and 20 are never examined.'],
+      ['Reuse a stream after a terminal op?', 'No — IllegalStateException: "already operated upon or closed". Call source.stream() for a fresh one.'],
+      ['iterate vs generate?', 'iterate(seed, fn): each value from the previous one. generate(supplier): each value independent. Both infinite — always .limit().'],
+      ['Why do primitive streams exist?', 'Stream<Integer> boxes every int into an Integer. IntStream/LongStream/DoubleStream avoid boxing and add sum/average/max.'],
+      ['IntStream → Stream<Integer> and back?', 'boxed() wraps int→Integer; mapToInt() unboxes Integer→int.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'A stream pipeline with intermediate ops but NO terminal op…', opts: ['Runs the intermediates once', 'Runs nothing at all', 'Throws an exception', 'Runs only the source'], ans: 1, why: 'Streams are lazy: without a terminal op, not even the source is touched.' },
+      { q: 'What does every intermediate operation return?', opts: ['void', 'The result', 'A new Stream', 'An Optional'], ans: 2, why: 'Returning a Stream is what makes the dot-chaining possible.' },
+      { q: 'On [5,12,7,20], filter(x>10).map(x*2).findFirst() gives…', opts: ['[24, 40]', 'Optional[24]', 'Optional[12]', '40'], ans: 1, why: '12 passes the filter, is mapped to 24, and findFirst stops there — 7 and 20 are never examined.' },
+      { q: 'Streams process elements…', opts: ['Horizontally: filter all, then map all', 'Vertically: one element through the whole pipeline at a time', 'In parallel always', 'In reverse order'], ans: 1, why: 'Vertical execution (loop fusion) is why short-circuiting can stop early.' },
+      { q: 'Calling a terminal op twice on the same Stream object…', opts: ['Works fine', 'Throws IllegalStateException', 'Returns empty', 'Restarts the stream'], ans: 1, why: 'A terminal op closes the stream; it is single-use. Call source.stream() again.' },
+      { q: 'Which is NOT short-circuiting?', opts: ['findFirst()', 'limit(n)', 'sorted()', 'anyMatch(...)'], ans: 2, why: 'sorted() must see every element to order them; it cannot stop early.' },
+      { q: 'Stream.iterate(1, x -> x+1) without .limit()…', opts: ['Produces [1]', 'Produces nothing', 'Hangs forever', 'Throws at compile time'], ans: 2, why: 'iterate is infinite; with no short-circuiting op the terminal op never finishes.' },
+      { q: 'Difference between iterate and generate?', opts: ['iterate is finite, generate infinite', 'iterate depends on the previous value, generate does not', 'generate depends on the previous value', 'No difference'], ans: 1, why: 'iterate(seed, fn) feeds each value into the next; generate(supplier) produces each independently.' },
+      { q: 'Why prefer IntStream over Stream<Integer> for numbers?', opts: ['It is sorted', 'It avoids boxing each int into an Integer', 'It is parallel', 'It allows nulls'], ans: 1, why: 'Primitive streams skip boxing and add sum()/average()/max().' },
+      { q: 'IntStream.of(1,2,3).boxed() returns…', opts: ['IntStream', 'int[]', 'Stream<Integer>', 'List<Integer>'], ans: 2, why: 'boxed() wraps each int into an Integer, giving a Stream<Integer>.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
