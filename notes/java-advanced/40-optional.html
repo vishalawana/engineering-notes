@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 40 notes on Java Optional: the null-check problem, creating Optionals, retrieving values safely, map/flatMap/filter, orElse vs orElseGet, and stream integration.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='26' text-anchor='middle' fill='white'%3E40%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Optional in Java: Escaping Null-Check Hell · Chapter 40</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Functional Java &amp; Streams · Chapter 40</p>
+      <h1><em>Optional</em><br>End of null-check hell</h1>
+      <p class="lead">A method returns <code>null</code> — does that mean "empty", "error", or "expected"? Nobody knows, so you wrap everything in null checks. <b>Optional</b> is a box that holds a value <i>or</i> is explicitly empty, making "maybe no value" part of the type.</p>
+      <div class="pills"><span class="pill o">no more NPE</span><span class="pill">of / ofNullable / empty</span><span class="pill v">orElseGet</span><span class="pill m">map · flatMap · filter</span><span class="pill">mini-stream</span></div>
+      <div class="callout" style="margin-top:22px"><p>Pairs with <a href="38-streams.html">Chapter 38 (Streams)</a> — an Optional is a stream of 0 or 1 element.</p></div>
+    </section>
+
+    <section id="problem" data-label="The problem">
+      <h2>1. Null-Check Hell &amp; the Ambiguity of null</h2>
+      <p class="section-lead">Reaching into nested objects means a pyramid of <code>!= null</code> checks — and even then, <code>null</code> doesn't tell you <i>why</i> the value is missing.</p>
+      <div class="code"><button class="copy" type="button" data-copy="hell">Copy</button><pre><code id="hell" class="language-java">User u = getUser();
+if (u != null) {
+    Address a = u.getAddress();
+    if (a != null) {
+        String city = a.getCity();
+        if (city != null) {
+            System.out.println(city);   // ← the one line we wanted
+        }
+    }
+}   // ← "null-check hell"</code></pre></div>
+      <div class="callout warn"><p><b>Why <code>null</code> is bad:</b> <code>String name = getName();</code> returning <code>null</code> is ambiguous — is it an <i>empty</i> name, an <i>error</i>, or simply <i>expected to be absent</i>? And a stray <code>null</code> blows up later with a <code>NullPointerException</code> far from its cause.</p></div>
+    </section>
+
+    <section id="what" data-label="What it is">
+      <h2>2. Optional — a Box That May Be Empty</h2>
+      <p class="section-lead">Instead of returning a bare <code>String</code> that might be <code>null</code>, return an <code>Optional&lt;String&gt;</code>. The <b>type itself</b> now says "there may be no value — handle it."</p>
+      <div class="diagram">┌─────────────┐          ┌─────────────┐
+│ ┌─────────┐ │          │             │
+│ │ "Aditya"│ │          │  (empty)    │
+│ └─────────┘ │          │             │
+└─────────────┘          └─────────────┘
+ present                  empty
+
+class Optional&lt;T&gt; {
+    private final T value;         // value == null  → empty
+}                                  // value != null  → present</div>
+      <div class="callout mint"><p>It's generic: <code>Optional&lt;T&gt;</code> → <code>Optional&lt;String&gt;</code>, <code>Optional&lt;User&gt;</code>. Reading it <b>forces</b> you to deal with the empty case.</p></div>
+    </section>
+
+    <section id="create" data-label="Creating">
+      <h2>3. Creating an Optional</h2>
+      <table>
+        <thead><tr><th>Factory</th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td><code>Optional.of(value)</code></td><td>Wraps a <b>non-null</b> value. Passing <code>null</code> throws <code>NullPointerException</code>.</td></tr>
+          <tr><td><code>Optional.ofNullable(value)</code></td><td>Wraps the value, or returns <b>empty</b> if it's <code>null</code>. The safe default.</td></tr>
+          <tr><td><code>Optional.empty()</code></td><td>An explicitly empty Optional.</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="create">Copy</button><pre><code id="create" class="language-java">Optional&lt;String&gt; a = Optional.of("Aditya");         // present
+Optional&lt;String&gt; b = Optional.ofNullable(maybeNull); // present or empty
+Optional&lt;String&gt; c = Optional.empty();              // empty
+
+// Typical use — a method that might not find a result:
+public Optional&lt;String&gt; getName() {
+    return Optional.ofNullable(lookupName());  // null becomes empty, safely
+}</code></pre></div>
+      <div class="callout warn"><p><code>Optional.of(null)</code> is a <b>bug</b> — it throws immediately. Use <code>ofNullable</code> whenever the value <i>could</i> be null.</p></div>
+    </section>
+
+    <section id="read" data-label="Reading values">
+      <h2>4. Getting the Value Out (safely)</h2>
+      <table>
+        <thead><tr><th>Method</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>isPresent()</code> / <code>isEmpty()</code></td><td>boolean check</td></tr>
+          <tr><td><code>get()</code></td><td>Returns the value — <b>throws <code>NoSuchElementException</code> if empty</b>. Avoid.</td></tr>
+          <tr><td><code>ifPresent(consumer)</code></td><td>Runs the consumer only if a value is present</td></tr>
+          <tr><td><code>ifPresentOrElse(consumer, runnable)</code></td><td>Present → consumer; empty → the fallback runnable</td></tr>
+          <tr><td><code>orElse(default)</code></td><td>The value, or a fallback</td></tr>
+          <tr><td><code>orElseGet(supplier)</code></td><td>The value, or a <b>lazily computed</b> fallback</td></tr>
+          <tr><td><code>orElseThrow()</code> / <code>orElseThrow(supplier)</code></td><td>The value, or throw (default or custom exception)</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="read-code">Copy</button><pre><code id="read-code" class="language-java">Optional&lt;String&gt; name = getName();
+
+name.ifPresent(System.out::println);                   // print if present
+String x  = name.orElse("Unknown");                    // fallback value
+String y  = name.orElseGet(() -&gt; "Unknown");           // fallback supplier
+String z  = name.orElseThrow();                        // or NoSuchElementException
+name.ifPresentOrElse(System.out::println,
+                     () -&gt; System.out.println("Unknown")); // both branches</code></pre></div>
+      <div class="callout"><p>Prefer the functional methods (<code>ifPresent</code>, <code>orElse…</code>) over <code>isPresent()</code> + <code>get()</code>. The old pattern just rebuilds the null check you were trying to escape.</p></div>
+    </section>
+
+    <section id="orelse" data-label="orElse vs orElseGet">
+      <h2>5. The <code>orElse</code> vs <code>orElseGet</code> Trap</h2>
+      <p class="section-lead">This is the single most-asked Optional interview question. Both give a fallback — but they differ in <b>when</b> the fallback is computed.</p>
+      <div class="code"><button class="copy" type="button" data-copy="oe-code">Copy</button><pre><code id="oe-code" class="language-java">String fallback() {
+    System.out.println("fallback computed!");
+    return "Unknown";
+}
+
+Optional&lt;String&gt; name = Optional.of("Aditya");   // value IS present
+
+name.orElse(fallback());       // prints "fallback computed!" — then ignores it
+name.orElseGet(this::fallback); // does NOT compute — value is present</code></pre></div>
+      <div class="rule">
+        <div class="hot"><b>orElse(x)</b><span>The argument <code>x</code> is <b>always evaluated</b>, even when the Optional has a value. Fine for a constant.</span></div>
+        <div class="mint-bg"><b>orElseGet(supplier)</b><span>The supplier runs <b>only when empty</b>. Use it whenever the fallback is expensive (DB call, object creation).</span></div>
+      </div>
+    </section>
+
+    <section id="transform" data-label="Transform">
+      <h2>6. Optional as a Mini-Stream: map / flatMap / filter</h2>
+      <p class="section-lead">An Optional has the same transformation methods as a Stream — it's just a stream of <b>0 or 1</b> element. Operations only run if a value is present.</p>
+      <table>
+        <thead><tr><th>Method</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><code>map(fn)</code></td><td>Value present → apply fn, return <code>Optional&lt;U&gt;</code>. Empty stays empty.</td></tr>
+          <tr><td><code>flatMap(fn)</code></td><td>Like map, but when <code>fn</code> already returns an <code>Optional</code> — avoids <code>Optional&lt;Optional&lt;U&gt;&gt;</code>.</td></tr>
+          <tr><td><code>filter(pred)</code></td><td>Keep the value if the predicate is true, else become empty.</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="tr-code">Copy</button><pre><code id="tr-code" class="language-java">// Null-check hell → one clean chain
+user.flatMap(u -&gt; u.getAddress())   // Optional&lt;Address&gt; (address getter returns Optional)
+    .map(a -&gt; a.getCity())          // Optional&lt;String&gt;
+    .ifPresent(System.out::println);
+
+Optional.of("Aditya")
+    .map(String::length)           // Optional[6]
+    .filter(len -&gt; len &gt; 4)         // keeps it (6 > 4)
+    .ifPresent(System.out::println); // 6</code></pre></div>
+      <div class="callout"><p><b>map vs flatMap:</b> if your mapper returns a plain value, use <code>map</code>. If it <i>already</i> returns an <code>Optional</code> (like a getter that itself returns <code>Optional&lt;Address&gt;</code>), use <code>flatMap</code> so you don't end up double-wrapped.</p></div>
+    </section>
+
+    <section id="streams" data-label="With streams">
+      <h2>7. Optional + Streams</h2>
+      <div class="diagram">Stream   →  0 to many values   →  a pipeline over a collection
+Optional →  0 or 1 value       →  "maybe a value", inside a single slot
+
+They compose: a stream of Optionals.</div>
+      <div class="code"><button class="copy" type="button" data-copy="so-code">Copy</button><pre><code id="so-code" class="language-java">List&lt;User&gt; users = ...;      // each user's email might be absent
+
+List&lt;String&gt; emails = users.stream()
+    .map(User::getEmail)        // Stream&lt;Optional&lt;String&gt;&gt;
+    .filter(Optional::isPresent) // keep the present ones
+    .map(Optional::get)          // unwrap
+    .toList();
+
+// Java 9+ shortcut: Optional.stream() turns 0/1 into a sub-stream
+List&lt;String&gt; emails2 = users.stream()
+    .flatMap(u -&gt; u.getEmail().stream())  // empties just vanish
+    .toList();</code></pre></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Optional method explorer</h3>
+        <p class="section-lead" style="margin-top:6px">Pick whether the Optional holds a value, then pick a retrieval method, and see exactly what Java returns or throws.</p>
+        <div class="demo-label">The Optional</div>
+        <div class="demo-controls" id="op-val">
+          <button type="button" data-v="present" class="active">ofNullable("Aditya") → present</button>
+          <button type="button" data-v="empty">ofNullable(null) → empty</button>
+        </div>
+        <div class="demo-label">Method called</div>
+        <div class="demo-controls" id="op-m">
+          <button type="button" data-m="get" class="active">get()</button>
+          <button type="button" data-m="orElse">orElse("Unknown")</button>
+          <button type="button" data-m="orElseThrow">orElseThrow()</button>
+          <button type="button" data-m="ifPresent">ifPresent(print)</button>
+          <button type="button" data-m="ifPresentOrElse">ifPresentOrElse(...)</button>
+          <button type="button" data-m="mapFilter">map(len).filter(&gt;4)</button>
+        </div>
+        <div class="demo-output" id="op-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>orElse vs orElseGet — who computes the fallback?</h3>
+        <p class="section-lead" style="margin-top:6px">The fallback prints "fallback computed!" as a side-effect. Watch when it fires.</p>
+        <div class="demo-controls" id="oe">
+          <button type="button" data-oe="presentOrElse" class="active">present · orElse</button>
+          <button type="button" data-oe="presentOrElseGet">present · orElseGet</button>
+          <button type="button" data-oe="emptyOrElse">empty · orElse</button>
+          <button type="button" data-oe="emptyOrElseGet">empty · orElseGet</button>
+        </div>
+        <div class="demo-output" id="oe-out"></div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>8. Where It Matters: DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">Best practice</span><h3>Return type, not field</h3><p>Optional is designed for <b>return values</b> that may be absent. Avoid it for fields, constructor params and collections (an empty list already says "nothing").</p></div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Repositories return Optional</h3><p>Spring Data's <code>findById</code> returns <code>Optional&lt;T&gt;</code>, pushing you to handle "not found" explicitly.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">User u = userRepo.findById(id)
+    .orElseThrow(() -&gt; new NotFoundException(id));</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>9. One-Screen Recap</h2>
+      <div class="rule">
+        <div><b>Why</b><span>Replaces ambiguous <code>null</code> and null-check hell — "maybe absent" becomes part of the type.</span></div>
+        <div><b>Create</b><span><code>of</code> (non-null, else NPE), <code>ofNullable</code> (safe), <code>empty</code>.</span></div>
+        <div><b>Read</b><span>Prefer <code>ifPresent</code>/<code>orElse…</code> over <code>isPresent()</code>+<code>get()</code>. <code>get()</code> on empty throws.</span></div>
+        <div class="hot"><b>orElse vs orElseGet</b><span><code>orElse</code> always evaluates its arg; <code>orElseGet</code> only when empty. Use orElseGet for expensive fallbacks.</span></div>
+        <div class="mint-bg"><b>Transform</b><span><code>map</code>/<code>flatMap</code>/<code>filter</code> — Optional is a mini-stream of 0 or 1.</span></div>
+        <div><b>Scope</b><span>Use for return types, not fields or collections.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of Optional.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 41: Optional Explained. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // METHOD EXPLORER
+    const op = { val: 'present', m: 'get' };
+    const opOut = document.getElementById('op-out');
+    function renderOp() {
+      document.querySelectorAll('#op-val button').forEach(b => b.classList.toggle('active', b.dataset.v === op.val));
+      document.querySelectorAll('#op-m button').forEach(b => b.classList.toggle('active', b.dataset.m === op.m));
+      const present = op.val === 'present';
+      const v = 'Aditya';
+      let line = `Optional<String> o = Optional.ofNullable(${present ? '"Aditya"' : 'null'}); // ${present ? 'present' : 'empty'}\n`;
+      let result, bad = false;
+      switch (op.m) {
+        case 'get':
+          line += 'o.get();';
+          if (present) result = `→ "${v}"`; else { result = '💥 NoSuchElementException: No value present'; bad = true; }
+          break;
+        case 'orElse':
+          line += 'o.orElse("Unknown");';
+          result = present ? `→ "${v}"` : '→ "Unknown"';
+          break;
+        case 'orElseThrow':
+          line += 'o.orElseThrow();';
+          if (present) result = `→ "${v}"`; else { result = '💥 NoSuchElementException: No value present'; bad = true; }
+          break;
+        case 'ifPresent':
+          line += 'o.ifPresent(System.out::println);';
+          result = present ? `prints: ${v}` : '(nothing — consumer not run)';
+          break;
+        case 'ifPresentOrElse':
+          line += 'o.ifPresentOrElse(System.out::println, () -> System.out.println("Unknown"));';
+          result = present ? `prints: ${v}` : 'prints: Unknown';
+          break;
+        case 'mapFilter':
+          line += 'o.map(String::length).filter(len -> len > 4).ifPresent(System.out::println);';
+          if (!present) result = '(empty stays empty — nothing printed)';
+          else result = (v.length > 4) ? `map → ${v.length}, filter ${v.length}>4 ✓ → prints: ${v.length}` : `filter ✗ → empty`;
+          break;
+      }
+      opOut.className = 'demo-output ' + (bad ? 'bad' : 'good');
+      opOut.textContent = line + '\n\n' + result;
+    }
+    document.querySelectorAll('#op-val button').forEach(b => b.addEventListener('click', () => { op.val = b.dataset.v; renderOp(); }));
+    document.querySelectorAll('#op-m button').forEach(b => b.addEventListener('click', () => { op.m = b.dataset.m; renderOp(); }));
+    renderOp();
+
+    // ORELSE DEMO
+    const oeOut = document.getElementById('oe-out');
+    function renderOe(mode) {
+      document.querySelectorAll('#oe button').forEach(b => b.classList.toggle('active', b.dataset.oe === mode));
+      const present = mode.startsWith('present');
+      const lazy = mode.endsWith('OrElseGet');
+      const head = `Optional<String> o = Optional.${present ? 'of("Aditya")' : 'empty()'};\n`;
+      const call = lazy ? 'o.orElseGet(this::fallback);' : 'o.orElse(fallback());';
+      const lines = [head + call, ''];
+      // orElse: arg evaluated always. orElseGet: only when empty.
+      const computes = lazy ? !present : true;
+      lines.push('Console:');
+      if (computes) lines.push('  fallback computed!');
+      lines.push(`  returns: ${present ? '"Aditya"' : '"Unknown"'}`);
+      lines.push('');
+      if (present && !lazy) lines.push('⚠ Wasteful: value was present, yet fallback() still ran (and was discarded).');
+      else if (present && lazy) lines.push('✓ Efficient: value present, so the supplier was never called.');
+      else lines.push('Empty → fallback is needed either way.');
+      oeOut.className = 'demo-output ' + (present && !lazy ? 'bad' : 'good');
+      oeOut.textContent = lines.join('\n');
+    }
+    document.querySelectorAll('#oe button').forEach(b => b.addEventListener('click', () => renderOe(b.dataset.oe)));
+    renderOe('presentOrElse');
+
+    // FLASHCARDS
+    const cards = [
+      ['What problem does Optional solve?', 'The ambiguity of null (empty? error? expected?) and null-check hell. "Maybe no value" becomes part of the return type.'],
+      ['Optional.of vs ofNullable?', 'of(x) requires non-null (throws NPE on null). ofNullable(x) returns empty if x is null — the safe choice.'],
+      ['What does get() do on an empty Optional?', 'Throws NoSuchElementException. Prefer orElse/ifPresent; avoid get().'],
+      ['orElse vs orElseGet — the key difference?', 'orElse(x) always evaluates x, even when a value is present. orElseGet(supplier) runs the supplier only when empty.'],
+      ['When must you use orElseGet over orElse?', 'When the fallback is expensive (DB call, creating an object) — you do not want it computed when a value is already present.'],
+      ['What does map() do on an Optional?', 'If present, applies the function and returns Optional<U>; if empty, stays empty.'],
+      ['map vs flatMap on Optional?', 'Use flatMap when the mapper itself returns an Optional, to avoid Optional<Optional<U>>. Otherwise use map.'],
+      ['What does filter() do?', 'Keeps the value if the predicate is true; otherwise the Optional becomes empty.'],
+      ['Optional vs Stream?', 'Stream = 0 to many values (a pipeline). Optional = 0 or 1 value ("maybe"). Optional is a mini-stream.'],
+      ['Where should you NOT use Optional?', 'As fields, constructor/method parameters, or collection element types. It is meant for return values.'],
+      ['ifPresentOrElse does what?', 'Runs the consumer if present, otherwise runs the fallback Runnable — both branches in one call.'],
+      ['How does Optional store its state?', 'A single private final field value; null means empty, non-null means present.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'Optional.of(null) does what?', opts: ['Returns Optional.empty()', 'Throws NullPointerException', 'Returns null', 'Compiles but is empty'], ans: 1, why: 'of() requires a non-null value; pass possibly-null values to ofNullable().' },
+      { q: 'o.get() when o is empty…', opts: ['Returns null', 'Returns ""', 'Throws NoSuchElementException', 'Returns Optional.empty()'], ans: 2, why: 'get() on an empty Optional throws. Use orElse/ifPresent instead.' },
+      { q: 'With a PRESENT value, orElse(fallback()) …', opts: ['Skips fallback()', 'Still calls fallback(), then ignores its result', 'Throws', 'Returns the fallback'], ans: 1, why: 'orElse always evaluates its argument eagerly, even when unused.' },
+      { q: 'Best choice when the fallback is an expensive DB call?', opts: ['orElse', 'orElseGet', 'get', 'isPresent'], ans: 1, why: 'orElseGet runs the supplier only when the Optional is empty.' },
+      { q: 'getName() may have no result. Its return type should be…', opts: ['String (null if none)', 'Optional<String>', 'String[]', 'List<String>'], ans: 1, why: 'Optional<String> makes "maybe absent" explicit and forces the caller to handle it.' },
+      { q: 'A getter returns Optional<Address>. To get Optional<City> you use…', opts: ['map', 'flatMap', 'filter', 'get'], ans: 1, why: 'flatMap avoids the double-wrapped Optional<Optional<City>> that map would produce.' },
+      { q: 'Optional.of("Aditya").filter(s -> s.length() > 10) is…', opts: ['Optional["Aditya"]', 'Optional.empty()', 'throws', 'Optional[6]'], ans: 1, why: 'The predicate is false, so filter turns it into an empty Optional.' },
+      { q: 'An Optional is conceptually a stream of…', opts: ['exactly 1 element', '0 or 1 element', '0 to many elements', 'at least 1 element'], ans: 1, why: 'Optional models 0 or 1 value; Stream models 0 to many.' },
+      { q: 'Which is the recommended use of Optional?', opts: ['As an entity field', 'As a method parameter', 'As a return type', 'As a List element type'], ans: 2, why: 'Optional is designed for return values that may be absent, e.g. Spring Data findById.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
