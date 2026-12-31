@@ -101,7 +101,7 @@
         episode(37, 'Java Lambdas & Functional Interfaces | Comparator Interface', 'Watched', '49:38', '29k', 'DONE', '', '', 'notes/java-advanced/37-functional-programming.html'),
         episode(38, 'Lambdas & Functional Interface Deep Dive | Method References & Composition', 'Watched', '1:55:09', '25k', 'DONE', '', '', 'notes/java-advanced/37-functional-programming.html'),
         episode(39, 'Introduction to Java Streams | Creation & Architecture', 'Watched', '1:03:20', '32k', 'DONE', '', '', 'notes/java-advanced/38-streams.html'),
-        episode(40, 'Java Stream Methods Deep Dive | All Intermediate & Terminal Operations', 'To Do', '1:00:12', '19k'),
+        episode(40, 'Java Stream Methods Deep Dive | All Intermediate & Terminal Operations', 'To Do', '1:00:12', '19k', '', '', 'notes/java-advanced/39-stream-methods.html'),
         episode(41, 'Java Optional Explained from Scratch | All Methods + Streams Integration', 'To Do', '1:16:34', '15k'),
         episode(42, 'Parallel Streams in Java Explained | Primitive Optional Classes', 'To Do', '42:35', '9.7k'),
         episode(43, 'Java Exception Handling from scratch | Exceptions vs Errors', 'To Do', '55:46', '49k'),

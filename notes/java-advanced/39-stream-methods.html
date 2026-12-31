@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 39 notes on Java Stream methods: every intermediate and terminal operation, stateful vs stateless, flatMap, reduce, and the Collectors toolkit (groupingBy, partitioningBy, joining).">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='26' text-anchor='middle' fill='white'%3E39%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Stream Methods Deep Dive: Operations &amp; Collectors · Chapter 39</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Functional Java &amp; Streams · Chapter 39</p>
+      <h1><em>Stream</em> methods<br>Operations &amp; Collectors</h1>
+      <p class="lead">Chapter 38 gave you the pipeline shape. Now the full toolkit: every <b>intermediate</b> op, every <b>terminal</b> op, the <b>stateful</b> ones that break the vertical flow, and the <b>Collectors</b> that turn a stream into a map, a group, or a joined string.</p>
+      <div class="pills"><span class="pill v">flatMap</span><span class="pill o">stateful</span><span class="pill">reduce</span><span class="pill m">groupingBy</span><span class="pill">partitioningBy</span><span class="pill">joining</span></div>
+      <div class="callout" style="margin-top:22px"><p>Builds on <a href="38-streams.html">Chapter 38 (Streams: pipelines &amp; laziness)</a>.</p></div>
+    </section>
+
+    <section id="map" data-label="The map">
+      <h2>1. The Whole Map in One Screen</h2>
+      <div class="diagram">SOURCE ─▶ INTERMEDIATE (0+, lazy, return Stream) ─▶ TERMINAL (1, triggers)
+
+INTERMEDIATE                         TERMINAL
+├─ filter(Predicate)                 ├─ Collecting:  toList()  collect(Collector)
+├─ map(Function)                     ├─ Iterating:   forEach()  forEachOrdered()
+├─ mapToInt / mapToDouble            ├─ Reducing:    reduce()  sum() max() min()
+├─ flatMap(Function)   ← flatten     │               average() count()
+├─ sorted()            ← STATEFUL    └─ Searching:   findFirst() findAny()
+├─ distinct()          ← STATEFUL                    anyMatch() allMatch() noneMatch()
+├─ limit(n) / skip(n)
+└─ peek(Consumer)      ← debugging</div>
+    </section>
+
+    <section id="intermediate" data-label="Intermediate">
+      <h2>2. Intermediate Operations</h2>
+      <table>
+        <thead><tr><th>Op</th><th>Does</th><th>State</th></tr></thead>
+        <tbody>
+          <tr><td><code>filter(p)</code></td><td>Keep elements matching the predicate</td><td>stateless</td></tr>
+          <tr><td><code>map(f)</code></td><td>Transform each element 1→1</td><td>stateless</td></tr>
+          <tr><td><code>mapToInt / mapToDouble</code></td><td>Map to a primitive stream (unbox)</td><td>stateless</td></tr>
+          <tr><td><code>flatMap(f)</code></td><td>Map each element to a stream, then <b>flatten</b> 1→many</td><td>stateless</td></tr>
+          <tr><td><code>sorted()</code></td><td>Sort the stream</td><td><b>stateful</b></td></tr>
+          <tr><td><code>distinct()</code></td><td>Keep unique values (uses <code>equals</code>/hashing)</td><td><b>stateful</b></td></tr>
+          <tr><td><code>limit(n) / skip(n)</code></td><td>Take first n / drop first n</td><td>short-circuit / stateless</td></tr>
+          <tr><td><code>peek(c)</code></td><td>Run a side-effect per element — for <b>debugging</b></td><td>stateless</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="im-code">Copy</button><pre><code id="im-code" class="language-java">List&lt;Integer&gt; list = List.of(11, 34, 1, 13, 4);
+
+list.stream()
+    .filter(x -&gt; x &gt; 10)      // 11, 34, 13
+    .map(x -&gt; x * 2)          // 22, 68, 26
+    .peek(System.out::println) // debug: prints 22, 68, 26 (encounter order)
+    .sorted()                 // 22, 26, 68   ← buffers ALL first
+    .distinct()               // unchanged here
+    .forEach(System.out::println); // 22, 26, 68</code></pre></div>
+    </section>
+
+    <section id="stateful" data-label="Stateful vs stateless">
+      <h2>3. Stateful Ops Break the Vertical Flow</h2>
+      <p class="section-lead">In Chapter 38 you saw streams run <b>vertically</b> — one element all the way through. <code>sorted()</code> and <code>distinct()</code> can't: to sort, you must see <b>every</b> element first. They act as a <b>barrier</b> that buffers the whole stream before emitting anything.</p>
+      <div class="diagram">stateless (filter, map, peek):   element flows straight through
+stateful  (sorted, distinct):    ▓▓▓ WALL ▓▓▓  collect all → then release
+
+11 34 1 13 4 ─filter─map─peek─▶ [22, 68, 26] ──┐
+                                               ▼  sorted() barrier: buffer all
+                                        sort → 22, 26, 68 ──▶ forEach</div>
+      <div class="callout warn"><p><b>Why it matters:</b> a stateful op has to hold the whole stream in memory, and it kills early short-circuiting before it. On an <b>infinite</b> stream, <code>sorted()</code> would hang forever — there's no "all elements" to collect.</p></div>
+      <div class="callout"><p><code>peek()</code> is <b>only for debugging</b>. Its JavaDoc warns against using it to drive logic: if nothing downstream consumes an element (short-circuiting), <code>peek</code> may never run for it.</p></div>
+    </section>
+
+    <section id="flatmap" data-label="flatMap">
+      <h2>4. <code>flatMap</code> — Flatten Nested Structures</h2>
+      <p class="section-lead"><code>map</code> is 1→1. <code>flatMap</code> is 1→many: each element becomes a <b>stream</b>, and all those streams are flattened into one.</p>
+      <div class="grid2">
+        <div class="code"><button class="copy" type="button" data-copy="fm1">Copy</button><pre><code id="fm1" class="language-java">// map would give Stream&lt;Stream&lt;Integer&gt;&gt; — nested, wrong
+List&lt;List&lt;Integer&gt;&gt; nested = List.of(
+        List.of(1, 2),
+        List.of(3, 4));
+
+nested.stream()
+      .flatMap(inner -&gt; inner.stream()) // flatten
+      .map(x -&gt; x * 2)
+      .forEach(System.out::println);     // 2, 4, 6, 8</code></pre></div>
+        <div class="code"><button class="copy" type="button" data-copy="fm2">Copy</button><pre><code id="fm2" class="language-java">// Classic use: words → characters
+List&lt;String&gt; words = List.of("hi", "yo");
+
+words.stream()
+     .flatMap(w -&gt; w.chars().mapToObj(c -&gt; (char) c))
+     .forEach(System.out::println);      // h, i, y, o</code></pre></div>
+      </div>
+      <div class="callout mint"><p>Rule of thumb: reach for <code>flatMap</code> whenever each element <i>contains</i> a collection (list of lists, a sentence of words, an order with line-items) and you want one flat stream of the inner things.</p></div>
+    </section>
+
+    <section id="terminal" data-label="Terminal">
+      <h2>5. Terminal Operations, Grouped</h2>
+      <table>
+        <thead><tr><th>Group</th><th>Ops</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td>Collecting</td><td><code>toList()</code>, <code>collect(Collector)</code></td><td>List / anything</td></tr>
+          <tr><td>Iterating</td><td><code>forEach()</code>, <code>forEachOrdered()</code></td><td><code>void</code></td></tr>
+          <tr><td>Reducing</td><td><code>reduce()</code>, <code>sum/max/min/average/count</code></td><td>single value / Optional</td></tr>
+          <tr><td>Searching</td><td><code>findFirst</code>, <code>findAny</code>, <code>anyMatch</code>, <code>allMatch</code>, <code>noneMatch</code></td><td>Optional / boolean</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><p><code>forEach</code> gives <b>no ordering guarantee</b> on a parallel stream; <code>forEachOrdered</code> keeps the encounter order even in parallel (at a performance cost).</p></div>
+    </section>
+
+    <section id="reduce" data-label="reduce">
+      <h2>6. <code>reduce</code> — Fold a Stream to One Value</h2>
+      <p class="section-lead"><code>reduce</code> combines all elements into a single result using a two-argument function, carrying an accumulator along.</p>
+      <div class="code"><button class="copy" type="button" data-copy="red-code">Copy</button><pre><code id="red-code" class="language-java">List&lt;Integer&gt; list = List.of(1, 13, 11, 9);
+
+// 2-arg: identity + accumulator → always returns T
+int sum = list.stream().reduce(1, (a, b) -&gt; a + b);
+// 1(identity) +1 +13 +11 +9 = 35
+
+// 1-arg: no identity → returns Optional (stream might be empty)
+Optional&lt;Integer&gt; max = list.stream().reduce((a, b) -&gt; Math.max(a, b));
+
+// Primitive shortcut — clearer and avoids boxing
+OptionalDouble avg = list.stream()
+        .filter(x -&gt; x &gt; 10)   // 13, 11
+        .mapToInt(x -&gt; x)
+        .average();            // OptionalDouble[12.0]</code></pre></div>
+      <div class="callout warn"><p>Mind the <b>identity</b>: <code>reduce(1, (a,b)-&gt;a+b)</code> starts at 1, so the sum of a 4-element list is 1 higher than you might expect. For a plain sum use identity <code>0</code>, or better <code>mapToInt(...).sum()</code>.</p></div>
+    </section>
+
+    <section id="collector" data-label="Collector">
+      <h2>7. Collector vs Collectors</h2>
+      <p class="section-lead"><code>collect()</code> is the most powerful terminal op — it takes a <b>Collector</b>, a recipe for accumulating elements into a result container.</p>
+      <div class="diagram">stream.collect( ───────── )
+                    │
+                    ▼
+              Collector  &laquo;interface&raquo;   ← the recipe
+                    ▲
+                    │ factory methods make them
+              Collectors &laquo;class&raquo;      ← toList(), groupingBy(), joining()…</div>
+      <div class="callout"><p>Don't confuse them: <b><code>Collector</code></b> is the interface (the recipe you pass in). <b><code>Collectors</code></b> is the utility <b>class</b> full of static factory methods that build those recipes.</p></div>
+    </section>
+
+    <section id="collectors" data-label="Collectors toolkit">
+      <h2>8. The Collectors Toolkit</h2>
+      <h3>Basic collections</h3>
+      <div class="code"><button class="copy" type="button" data-copy="c1">Copy</button><pre><code id="c1" class="language-java">List&lt;Integer&gt; l = s.collect(Collectors.toList());
+Set&lt;Integer&gt;  z = s.collect(Collectors.toSet());
+Map&lt;String,Integer&gt; m = s.collect(Collectors.toMap(w -&gt; w, String::length));
+// toMap throws IllegalStateException on duplicate keys unless you pass a merge fn</code></pre></div>
+
+      <h3 style="margin-top:24px">groupingBy — buckets by a key</h3>
+      <div class="code"><button class="copy" type="button" data-copy="c2">Copy</button><pre><code id="c2" class="language-java">List&lt;String&gt; list = List.of("AA", "BBB", "CCCC", "DD", "EEE");
+
+// group by length → Map&lt;Integer, List&lt;String&gt;&gt;
+Map&lt;Integer, List&lt;String&gt;&gt; byLen = list.stream()
+        .collect(Collectors.groupingBy(String::length));
+// {2=[AA, DD], 3=[BBB, EEE], 4=[CCCC]}
+
+// with a DOWNSTREAM collector: lowercase each, collect to list
+Map&lt;Integer, List&lt;String&gt;&gt; byLenLower = list.stream()
+        .collect(Collectors.groupingBy(
+                String::length,
+                Collectors.mapping(String::toLowerCase, Collectors.toList())));
+// {2=[aa, dd], 3=[bbb, eee], 4=[cccc]}
+
+// count per group with the counting() downstream
+Map&lt;Integer, Long&gt; counts = list.stream()
+        .collect(Collectors.groupingBy(String::length, Collectors.counting()));
+// {2=2, 3=2, 4=1}</code></pre></div>
+
+      <h3 style="margin-top:24px">partitioningBy — split in two by a predicate</h3>
+      <div class="code"><button class="copy" type="button" data-copy="c3">Copy</button><pre><code id="c3" class="language-java">Map&lt;Boolean, List&lt;Integer&gt;&gt; parts = Stream.of(1, 14, 11, 9)
+        .collect(Collectors.partitioningBy(x -&gt; x % 2 == 0));
+// {false=[1, 11, 9], true=[14]}   ← always has BOTH keys, even if one is empty</code></pre></div>
+
+      <h3 style="margin-top:24px">joining — glue a stream of strings</h3>
+      <div class="code"><button class="copy" type="button" data-copy="c4">Copy</button><pre><code id="c4" class="language-java">String r = Stream.of("AA", "BBB", "CCCC", "DD", "EEE")
+        .collect(Collectors.joining("-"));            // AA-BBB-CCCC-DD-EEE
+String r2 = stream.collect(Collectors.joining(", ", "[", "]")); // delimiter, prefix, suffix</code></pre></div>
+      <div class="rule">
+        <div class="hot"><b>groupingBy</b><span>Any number of buckets, keyed by a function. Optional downstream collector (mapping, counting, toSet…).</span></div>
+        <div class="mint-bg"><b>partitioningBy</b><span>Exactly two buckets — <code>true</code> and <code>false</code> — always both present.</span></div>
+        <div><b>joining</b><span>Only on a <code>Stream&lt;String&gt;</code>. Optional delimiter / prefix / suffix.</span></div>
+      </div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Collectors playground</h3>
+        <p class="section-lead" style="margin-top:6px">Source: <code>["AA", "BBB", "CCCC", "DD", "EEE"]</code>. Pick a collector and see the exact result Java produces.</p>
+        <div class="demo-controls" id="col">
+          <button type="button" data-c="groupLen" class="active">groupingBy(length)</button>
+          <button type="button" data-c="groupLower">groupingBy(length, mapping(toLowerCase))</button>
+          <button type="button" data-c="counting">groupingBy(length, counting())</button>
+          <button type="button" data-c="partition">partitioningBy(length &gt; 2)</button>
+          <button type="button" data-c="joining">joining("-")</button>
+          <button type="button" data-c="toSet">toSet()</button>
+        </div>
+        <div class="demo-output" id="col-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Stateful barrier tracer</h3>
+        <p class="section-lead" style="margin-top:6px">Source <code>[11, 34, 1, 13, 4]</code> through <code>filter(&gt;10).map(×2).peek.sorted.forEach</code>. Watch how <code>peek</code> prints in encounter order but <code>forEach</code> waits until <code>sorted</code> has buffered everything.</p>
+        <div class="demo-controls" id="bar">
+          <button type="button" data-bar="with" class="active">with sorted()</button>
+          <button type="button" data-bar="without">without sorted()</button>
+        </div>
+        <div class="demo-output" id="bar-out"></div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>9. Where It Matters: DSA &amp; Spring Boot</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag v">DSA</span><h3>Frequency maps &amp; grouping</h3><p><code>groupingBy</code> + <code>counting()</code> is a one-line frequency map — the backbone of anagram grouping, bucket problems and histograms.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">Map&lt;Character, Long&gt; freq = "banana".chars()
+    .mapToObj(c -&gt; (char) c)
+    .collect(Collectors.groupingBy(c -&gt; c, Collectors.counting()));
+// {a=3, b=1, n=2}</code></pre></div>
+        </div>
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Shaping query results</h3><p>Service layers constantly group entities by a field and map to DTOs — <code>groupingBy</code>, <code>toMap</code> and <code>partitioningBy</code> replace piles of manual loops.</p>
+          <div class="code" style="margin-top:8px"><pre><code class="language-java">Map&lt;Status, List&lt;Order&gt;&gt; byStatus = orders.stream()
+    .collect(Collectors.groupingBy(Order::getStatus));
+
+Map&lt;Boolean, List&lt;Order&gt;&gt; paidVsUnpaid = orders.stream()
+    .collect(Collectors.partitioningBy(Order::isPaid));</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>10. One-Screen Recap</h2>
+      <div class="rule">
+        <div><b>Intermediate</b><span>filter, map, mapToInt, flatMap, sorted, distinct, limit, skip, peek — all return a Stream.</span></div>
+        <div class="hot"><b>Stateful = barrier</b><span>sorted &amp; distinct must see every element first; they buffer the stream and never finish on an infinite one.</span></div>
+        <div><b>flatMap</b><span>1→many then flatten. Use when each element holds a collection.</span></div>
+        <div><b>peek</b><span>Debugging only — may not fire when downstream short-circuits.</span></div>
+        <div><b>reduce</b><span>Fold to one value. With identity → T; without → Optional. Watch the identity value.</span></div>
+        <div class="mint-bg"><b>Collector vs Collectors</b><span>Collector = interface (recipe); Collectors = class of factory methods.</span></div>
+        <div><b>groupingBy / partitioningBy / joining</b><span>N buckets by key / 2 buckets (true,false) / glue strings.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of stream operations and collectors.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 40: Stream Methods Deep Dive. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // COLLECTORS PLAYGROUND
+    const WORDS = ['AA', 'BBB', 'CCCC', 'DD', 'EEE'];
+    const colOut = document.getElementById('col-out');
+    function renderCol(c) {
+      document.querySelectorAll('#col button').forEach(b => b.classList.toggle('active', b.dataset.c === c));
+      let call = '', result = '';
+      if (c === 'groupLen') {
+        const m = {}; WORDS.forEach(w => (m[w.length] ??= []).push(w));
+        call = '.collect(groupingBy(String::length))';
+        result = '{' + Object.keys(m).sort().map(k => `${k}=[${m[k].join(', ')}]`).join(', ') + '}';
+      } else if (c === 'groupLower') {
+        const m = {}; WORDS.forEach(w => (m[w.length] ??= []).push(w.toLowerCase()));
+        call = '.collect(groupingBy(String::length,\n            mapping(String::toLowerCase, toList())))';
+        result = '{' + Object.keys(m).sort().map(k => `${k}=[${m[k].join(', ')}]`).join(', ') + '}';
+      } else if (c === 'counting') {
+        const m = {}; WORDS.forEach(w => (m[w.length] = (m[w.length] || 0) + 1));
+        call = '.collect(groupingBy(String::length, counting()))';
+        result = '{' + Object.keys(m).sort().map(k => `${k}=${m[k]}`).join(', ') + '}';
+      } else if (c === 'partition') {
+        const t = WORDS.filter(w => w.length > 2), f = WORDS.filter(w => w.length <= 2);
+        call = '.collect(partitioningBy(w -> w.length() > 2))';
+        result = `{false=[${f.join(', ')}], true=[${t.join(', ')}]}`;
+      } else if (c === 'joining') {
+        call = '.collect(joining("-"))';
+        result = '"' + WORDS.join('-') + '"';
+      } else {
+        call = '.collect(toSet())';
+        result = '[' + [...new Set(WORDS)].join(', ') + ']   // a Set, order not guaranteed';
+      }
+      colOut.className = 'demo-output good';
+      colOut.textContent = `list.stream()\n    ${call};\n\n→ ${result}`;
+    }
+    document.querySelectorAll('#col button').forEach(b => b.addEventListener('click', () => renderCol(b.dataset.c)));
+    renderCol('groupLen');
+
+    // STATEFUL BARRIER TRACER
+    const SRC = [11, 34, 1, 13, 4];
+    const barOut = document.getElementById('bar-out');
+    function renderBar(mode) {
+      document.querySelectorAll('#bar button').forEach(b => b.classList.toggle('active', b.dataset.bar === mode));
+      const lines = [];
+      const mapped = [];
+      lines.push('Encounter order (filter → map → peek):');
+      for (const x of SRC) {
+        if (x > 10) { const v = x * 2; mapped.push(v); lines.push(`  ${String(x).padStart(2)} > 10 ✓ → map ${x}×2=${v} → peek PRINTS ${v}`); }
+        else lines.push(`  ${String(x).padStart(2)} > 10 ✗ → dropped`);
+      }
+      lines.push('');
+      if (mode === 'with') {
+        const sorted = [...mapped].sort((a, b) => a - b);
+        lines.push('sorted() ▓ BARRIER ▓ — buffers all of [' + mapped.join(', ') + '],');
+        lines.push('nothing reaches forEach yet…');
+        lines.push('then releases sorted: forEach PRINTS ' + sorted.join(', '));
+        lines.push('');
+        lines.push('peek saw: ' + mapped.join(', ') + '   (encounter order)');
+        lines.push('forEach saw: ' + sorted.join(', ') + '   (sorted, AFTER the barrier)');
+      } else {
+        lines.push('no barrier — each element flows straight to forEach:');
+        lines.push('forEach PRINTS ' + mapped.join(', ') + '   (same as peek, interleaved)');
+      }
+      barOut.className = 'demo-output';
+      barOut.textContent = lines.join('\n');
+    }
+    document.querySelectorAll('#bar button').forEach(b => b.addEventListener('click', () => renderBar(b.dataset.bar)));
+    renderBar('with');
+
+    // FLASHCARDS
+    const cards = [
+      ['Which intermediate ops are stateful?', 'sorted() and distinct(). They must see other elements (all, or the ones seen so far) before deciding, so they buffer the stream.'],
+      ['Why can\'t sorted() run on an infinite stream?', 'Sorting needs every element first. An infinite stream never ends, so sorted() (a barrier) would buffer forever and hang.'],
+      ['map vs flatMap?', 'map is 1→1 (each element to one value). flatMap is 1→many: each element becomes a stream, and all are flattened into one.'],
+      ['When do you reach for flatMap?', 'When each element contains a collection — list of lists, a sentence of words, an order with line-items — and you want one flat stream.'],
+      ['What is peek() for?', 'Debugging — a side-effect per element. It may not fire when something downstream short-circuits, so never drive logic with it.'],
+      ['reduce with vs without identity?', 'With identity (reduce(id, fn)) → always returns T. Without (reduce(fn)) → Optional, because the stream might be empty.'],
+      ['reduce(1, (a,b)->a+b) on [1,13,11,9] = ?', '35. The identity 1 is added too: 1+1+13+11+9. For a plain sum use identity 0 or mapToInt().sum().'],
+      ['Collector vs Collectors?', 'Collector is the interface (the recipe passed to collect()). Collectors is the utility class of static factories: toList(), groupingBy(), joining().'],
+      ['groupingBy vs partitioningBy?', 'groupingBy makes any number of buckets keyed by a function. partitioningBy makes exactly two — true and false — and both keys always exist.'],
+      ['What does a downstream collector do?', 'It post-processes each group, e.g. groupingBy(length, counting()) counts per group; groupingBy(length, mapping(toLowerCase, toList())) transforms each group.'],
+      ['toMap on duplicate keys?', 'Throws IllegalStateException unless you supply a merge function as the third argument.'],
+      ['forEach vs forEachOrdered?', 'On a parallel stream forEach has no order guarantee; forEachOrdered keeps encounter order (slower).'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'Which pair of ops is STATEFUL?', opts: ['filter & map', 'sorted & distinct', 'limit & skip', 'peek & forEach'], ans: 1, why: 'sorted and distinct must buffer elements before emitting; they are stateful barriers.' },
+      { q: 'flatMap on [[1,2],[3,4]] then map(×2) prints…', opts: ['[2,4],[6,8]', '2,4,6,8', 'Stream of Streams', '1,2,3,4'], ans: 1, why: 'flatMap flattens the nested lists into one stream 1,2,3,4; map doubles each.' },
+      { q: 'reduce(1, (a,b) -> a+b) on [1,13,11,9] gives…', opts: ['34', '35', '33', 'Optional[34]'], ans: 1, why: 'The identity 1 is included: 1+1+13+11+9 = 35.' },
+      { q: 'reduce((a,b) -> a+b) with NO identity returns…', opts: ['int', 'Optional<Integer>', 'long', 'void'], ans: 1, why: 'Without an identity the stream could be empty, so it returns an Optional.' },
+      { q: 'peek() should be used for…', opts: ['Transforming elements', 'Collecting results', 'Debugging / side-effects', 'Sorting'], ans: 2, why: 'peek is a debugging aid; it may not even run under short-circuiting, so never use it for logic.' },
+      { q: 'partitioningBy(x -> x>2) on [1,14,11,9]…', opts: ['Returns only the true group', 'Returns a Map with keys true and false, both present', 'Throws if a group is empty', 'Returns a List'], ans: 1, why: 'partitioningBy always returns a Map<Boolean,...> with both true and false keys.' },
+      { q: 'Collectors is…', opts: ['An interface you implement', 'The recipe passed to collect()', 'A utility class of factory methods', 'A terminal operation'], ans: 2, why: 'Collectors (class) builds Collector (interface) instances like toList(), groupingBy().' },
+      { q: 'groupingBy(String::length, counting()) on ["AA","DD","BBB"] =', opts: ['{2=[AA,DD],3=[BBB]}', '{2=2, 3=1}', '{AA=2, DD=2, BBB=3}', '[2,2,3]'], ans: 1, why: 'counting() is a downstream collector, so each group maps to its element count.' },
+      { q: 'Collectors.toMap with two equal keys and no merge fn…', opts: ['Keeps the first', 'Keeps the last', 'Throws IllegalStateException', 'Returns null'], ans: 2, why: 'Duplicate keys throw unless you pass a merge function.' },
+      { q: 'Why does sorted() hang on an infinite stream?', opts: ['It is lazy', 'It needs all elements before emitting any', 'It uses too much CPU', 'It is short-circuiting'], ans: 1, why: 'sorted() is a stateful barrier — it must collect every element first, which never happens on an infinite stream.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
