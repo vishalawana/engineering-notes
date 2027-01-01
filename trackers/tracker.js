@@ -116,7 +116,7 @@
       chapters: [
         episode(47, 'Introduction to Multithreading in Java | Process vs Thread', 'Watched', '51:38', '158k', '', '', '', 'notes/java-advanced/46-multithreading-intro.html'),
         episode(48, 'Java Thread Creation & Lifecycle Explained from Scratch', 'To Do', '1:01:00', '43k', '', '', '', 'notes/java-advanced/47-thread-lifecycle.html'),
-        episode(49, 'Thread Methods | sleep, join, yield, interrupt, isAlive, priority & more', 'To Do', '39:05', '25k'),
+        episode(49, 'Thread Methods | sleep, join, yield, interrupt, isAlive, priority & more', 'To Do', '39:05', '25k', '', '', '', 'notes/java-advanced/48-thread-methods.html'),
         episode(50, 'Problems in Multithreading | Race Condition, Visibility, Ordering Explained', 'To Do', '55:54', '23k'),
         episode(51, 'Monitor Locks in Java | Synchronized Keyword, Static Sync & Custom Locks', 'To Do', '47:57', '21k'),
         episode(52, 'Inter Thread Communication in Java | wait(), notify(), notifyAll() Deep Dive', 'To Do', '1:03:17', '22k'),

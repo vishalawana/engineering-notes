@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 48 notes: the important Thread methods — sleep, join, yield, interrupt (isInterrupted vs interrupted), isAlive, currentThread, setName, priority, and daemon threads.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='26' text-anchor='middle' fill='white'%3E48%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Important Thread Methods: sleep, join, yield, interrupt, daemon · Chapter 48</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Java Concurrency · Chapter 48</p>
+      <h1><em>Thread methods</em><br>control & coordinate</h1>
+      <p class="lead">The toolkit for controlling threads: <code>sleep</code>, <code>join</code>, <code>yield</code>, <code>interrupt</code>, <code>isAlive</code>, <code>currentThread</code>, naming, priority and daemon threads. For each, ask four things: <b>which thread</b> is affected, <b>which state</b> it enters, whether it <b>releases a lock</b>, and whether the behaviour is <b>guaranteed or only a hint</b>.</p>
+      <div class="pills"><span class="pill v">sleep · join · yield</span><span class="pill o">interrupt</span><span class="pill m">isAlive</span><span class="pill">priority</span><span class="pill">daemon</span></div>
+    </section>
+
+    <section id="sleep" data-label="sleep()">
+      <h2>1. <code>Thread.sleep()</code></h2>
+      <p class="section-lead">Pauses the <b>currently executing</b> thread for a duration. It is a <b>static</b> method — the thread that <i>executes</i> the call is the one that sleeps, never the object you call it on.</p>
+      <div class="code"><button class="copy" type="button" data-copy="sl">Copy</button><pre><code id="sl" class="language-java">System.out.println("Start");
+try {
+    Thread.sleep(2000);               // pause THIS thread ~2s → TIMED_WAITING
+} catch (InterruptedException e) {
+    Thread.currentThread().interrupt(); // restore status if interrupted
+}
+System.out.println("End");
+
+// Misleading but legal — still pauses the CURRENT thread, not t1:
+t1.sleep(2000);   // always write Thread.sleep(2000);</code></pre></div>
+      <table>
+        <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>Which thread?</td><td>The current (executing) thread.</td></tr>
+          <tr><td>State?</td><td><code>TIMED_WAITING</code> → back to <code>RUNNABLE</code> when time is up.</td></tr>
+          <tr><td>Releases a lock?</td><td><b>No.</b> A sleeping thread keeps every monitor it holds.</td></tr>
+          <tr><td>Exact timing?</td><td>No — may wake later; the scheduler must re-select it.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn"><p>This is the key difference from <code>wait()</code>: <code>wait()</code> <b>releases</b> the monitor it's called on; <code>sleep()</code> does <b>not</b> — other threads needing that lock stay <code>BLOCKED</code>. <code>sleep()</code> throws <code>InterruptedException</code> if interrupted.</p></div>
+    </section>
+
+    <section id="join" data-label="join()">
+      <h2>2. <code>join()</code></h2>
+      <p class="section-lead"><code>targetThread.join()</code> makes the <b>calling</b> thread wait until the target finishes. The classic misread: <code>join()</code> does <i>not</i> pause the thread it's called on — it pauses the thread that <i>calls</i> it.</p>
+      <div class="code"><button class="copy" type="button" data-copy="jn">Copy</button><pre><code id="jn" class="language-java">Thread t1 = new Thread(() -&gt; {
+    try { Thread.sleep(2000); } catch (InterruptedException e) {}
+    System.out.println("t1 finished");
+});
+t1.start();
+t1.join();                      // MAIN waits here until t1 terminates
+System.out.println("Main finished");
+// Output:  t1 finished  →  Main finished</code></pre></div>
+      <div class="diagram">t1.join()  →  "Current thread waits until t1 terminates"
+
+If MAIN executes it:     Main thread waits  ·  t1 keeps running
+  main → WAITING ───(t1 terminates)───▶ main → RUNNABLE → continues
+  t1   → RUNNABLE ─────────────────────▶ TERMINATED</div>
+      <div class="grid2">
+        <div class="card"><span class="tag">Untimed — <code>t1.join()</code></span><p>Caller enters <code>WAITING</code>, waits however long t1 takes.</p></div>
+        <div class="card"><span class="tag o">Timed — <code>t1.join(2000)</code></span><p>Caller enters <code>TIMED_WAITING</code>; continues when t1 finishes <b>or</b> the timeout expires. A timed join does <b>not</b> stop the target thread — it just stops waiting.</p></div>
+      </div>
+      <div class="callout mint"><p><code>join()</code> can enforce ordering: <code>t1.start(); t1.join(); t2.start();</code> guarantees t1 finishes before t2 begins. It also creates a <b>happens-before</b> relationship — everything t1 did is visible to the thread that returns from its <code>join()</code>. But overusing <code>join()</code> serializes your threads and removes the concurrency.</p></div>
+    </section>
+
+    <section id="yield" data-label="yield()">
+      <h2>3. <code>Thread.yield()</code></h2>
+      <p class="section-lead">A <b>hint</b> to the scheduler: "I'm willing to give other runnable threads of the same priority a turn." It is only a suggestion.</p>
+      <div class="diagram">Running thread
+  → gives the scheduler another scheduling opportunity
+  → scheduler MAY run another thread, MAY continue this one,
+    or MAY ignore the hint entirely</div>
+      <ul>
+        <li>The OS can <b>reject</b> it — it's a suggestion, not a command.</li>
+        <li>The thread does <b>not</b> enter <code>WAITING</code>/<code>TIMED_WAITING</code>/<code>BLOCKED</code> — it stays <b>RUNNABLE</b> and immediately eligible again.</li>
+        <li>It does <b>not</b> guarantee a context switch.</li>
+      </ul>
+      <div class="callout warn"><p>Never use <code>yield()</code> for correctness or ordering. It's for learning, experiments, and rare low-level tuning — in real code, use synchronization, locks, <code>join()</code>, <code>wait/notify</code>, or executors.</p></div>
+    </section>
+
+    <section id="interrupt" data-label="interrupt()">
+      <h2>4. <code>interrupt()</code> — Cooperative Cancellation</h2>
+      <p class="section-lead"><code>thread.interrupt()</code> <b>requests</b> that a thread stop what it's doing. It does <b>not</b> forcibly kill it — interruption is a cooperative signal the target must choose to honour.</p>
+      <div class="diagram">One thread requests interruption
+  → target thread's "interrupted" flag is set true
+  → target thread detects the request
+  → target thread decides HOW to respond (finish, clean up, exit)</div>
+      <div class="code"><button class="copy" type="button" data-copy="it">Copy</button><pre><code id="it" class="language-java">Thread worker = new Thread(() -&gt; {
+    while (!Thread.currentThread().isInterrupted()) {   // cooperative check
+        System.out.println("Working...");
+    }
+    System.out.println("Stopped gracefully");
+});
+worker.start();
+Thread.sleep(2000);
+worker.interrupt();          // ask it to stop; loop notices and exits cleanly</code></pre></div>
+      <div class="callout warn"><p>If the thread's code <b>never checks</b> the flag (e.g. a bare <code>while(true)</code>), <code>interrupt()</code> does nothing — it keeps running forever. Interruption only works if the task cooperates.</p></div>
+      <h3 style="margin-top:26px">Interrupting a blocked thread</h3>
+      <p>If a thread is parked in <code>sleep()</code>, <code>wait()</code>, or <code>join()</code> and you interrupt it, that blocking method <b>throws <code>InterruptedException</code></b> and the thread wakes early — it doesn't have to wait out the full duration.</p>
+      <div class="code"><button class="copy" type="button" data-copy="ie">Copy</button><pre><code id="ie" class="language-java">try {
+    Thread.sleep(10_000);
+} catch (InterruptedException e) {
+    System.out.println("Sleep interrupted");
+    Thread.currentThread().interrupt();   // restore the cleared status
+}</code></pre></div>
+      <div class="callout"><p>When <code>sleep/wait/join</code> throw <code>InterruptedException</code>, they <b>clear</b> the interrupted status. If higher-level code still needs to know, <b>restore</b> it with <code>Thread.currentThread().interrupt()</code>. Silently swallowing the exception (empty catch) is almost always a bug.</p></div>
+    </section>
+
+    <section id="int-status" data-label="isInterrupted vs interrupted">
+      <h2>5. <code>isInterrupted()</code> vs <code>interrupted()</code></h2>
+      <p class="section-lead">Both read the interrupted flag, but they behave differently — a favourite interview trap.</p>
+      <table>
+        <thead><tr><th>Method</th><th>Checks which thread?</th><th>Clears status?</th></tr></thead>
+        <tbody>
+          <tr><td><code>thread.isInterrupted()</code> <small>(instance)</small></td><td>The referenced thread</td><td><b>No</b></td></tr>
+          <tr><td><code>Thread.interrupted()</code> <small>(static)</small></td><td>The <b>current</b> thread</td><td><b>Yes</b> — clears after reading</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="iv">Copy</button><pre><code id="iv" class="language-java">// status initially true:
+boolean first  = Thread.interrupted();   // true  — and CLEARS it
+boolean second = Thread.interrupted();   // false — already cleared
+
+boolean still  = worker.isInterrupted(); // reads worker's flag, leaves it set</code></pre></div>
+      <div class="callout warn"><p>Watch out: in the course's <code>Demo4</code>, <code>Thread.currentThread().interrupted()</code> is the <b>static</b> method called via an instance — it checks-and-clears the <i>current</i> thread. Prefer <code>isInterrupted()</code> in a cancellation loop so the flag isn't wiped.</p></div>
+    </section>
+
+    <section id="isalive" data-label="isAlive()">
+      <h2>6. <code>isAlive()</code></h2>
+      <p class="section-lead">Returns <code>true</code> if the thread has been <b>started and has not yet terminated</b>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="al">Copy</button><pre><code id="al" class="language-java">Thread worker = new Thread(() -&gt; {
+    try { Thread.sleep(2000); } catch (InterruptedException e) {}
+});
+System.out.println(worker.isAlive());  // false — not started yet
+worker.start();
+System.out.println(worker.isAlive());  // true  — running
+worker.join();
+System.out.println(worker.isAlive());  // false — terminated</code></pre></div>
+      <div class="callout"><p><code>isAlive()</code> does <b>not</b> tell you whether the thread is using the CPU right now. A thread that is sleeping, waiting, blocked, or runnable is all still "alive."</p></div>
+    </section>
+
+    <section id="current-name" data-label="currentThread & naming">
+      <h2>7. <code>currentThread()</code>, Names &amp; IDs</h2>
+      <p class="section-lead"><code>Thread.currentThread()</code> returns a reference to the thread executing the code right now — useful inside a task that has no direct handle to its own <code>Thread</code> object.</p>
+      <div class="code"><button class="copy" type="button" data-copy="ct">Copy</button><pre><code id="ct" class="language-java">// Name in the constructor (cleanest):
+Thread worker = new Thread(() -&gt;
+        System.out.println(Thread.currentThread().getName()), "Worker-1");
+
+// Or set it before start:
+worker.setName("payment-worker-3");
+worker.start();
+
+System.out.println(worker.getName());   // read it back</code></pre></div>
+      <div class="callout mint"><p>Meaningful names transform logs and thread dumps. Compare <code>Thread-7 failed</code> with <code>payment-worker-3 failed</code> — the second tells you <i>what</i> broke. Names matter for debugging, stack-trace and thread-dump analysis, and production monitoring.</p></div>
+    </section>
+
+    <section id="priority" data-label="Priority">
+      <h2>8. Thread Priority</h2>
+      <p class="section-lead">A scheduling <b>hint</b> about relative importance, from <code>1</code> to <code>10</code>.</p>
+      <div class="diagram">Thread.MIN_PRIORITY  = 1
+Thread.NORM_PRIORITY = 5     ← default; a new thread inherits its creator's priority
+Thread.MAX_PRIORITY  = 10</div>
+      <div class="code"><button class="copy" type="button" data-copy="pr">Copy</button><pre><code id="pr" class="language-java">Thread high = new Thread(task);
+high.setPriority(Thread.MAX_PRIORITY);   // 10
+high.start();
+// The high-priority thread is NOT guaranteed to run first.</code></pre></div>
+      <div class="callout warn"><p>Priority is OS-dependent: a platform may respect it, partially respect it, map several Java priorities to one native level, or ignore it. <b>Higher priority ≠ guaranteed first execution</b> and <b>≠ more CPU time.</b> Never use priority for correctness — use executors, separate pools, and proper concurrency utilities for real control.</p></div>
+    </section>
+
+    <section id="daemon" data-label="Daemon threads">
+      <h2>9. Daemon Threads</h2>
+      <p class="section-lead">A <b>daemon</b> is a background-support thread that does <b>not</b> keep the JVM alive on its own. The JVM exits once the last <b>non-daemon</b> (user) thread finishes.</p>
+      <div class="grid2">
+        <div class="card"><span class="tag m">User thread</span><p>A normal, non-daemon thread. The JVM stays alive while any user thread runs. Main application logic, business operations, request processing, important file/DB work.</p></div>
+        <div class="card"><span class="tag o">Daemon thread</span><p>Background support: maintenance, monitoring, cache cleanup, housekeeping. The JVM won't stay alive just for daemons. (Garbage collection runs on daemon threads.)</p></div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy="dm">Copy</button><pre><code id="dm" class="language-java">Thread daemon = new Thread(() -&gt; { while (true) System.out.println("Daemon running..."); });
+daemon.setDaemon(true);    // MUST be set BEFORE start()
+daemon.start();
+System.out.println("Main finished");
+// main ends → only the daemon remains → JVM may exit, killing the daemon</code></pre></div>
+      <div class="callout warn"><p>Call <code>setDaemon(true)</code> <b>before</b> <code>start()</code> — doing it after throws <code>IllegalThreadStateException</code>. When the JVM exits on the last user thread, daemons can stop <b>abruptly</b>: remaining statements, cleanup, <code>finally</code> blocks, file flushes and DB commits may never run. Never use a daemon for work that must complete reliably (saving critical data, financial transactions, guaranteed messages).</p></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Method explorer</h3>
+        <p class="section-lead" style="margin-top:6px">Pick a method and see the four things that matter: which thread, the state, lock release, and guarantee.</p>
+        <div class="demo-controls" id="me">
+          <button type="button" data-k="sleep" class="active">sleep()</button>
+          <button type="button" data-k="join">join()</button>
+          <button type="button" data-k="jointimed">join(ms)</button>
+          <button type="button" data-k="yield">yield()</button>
+          <button type="button" data-k="interrupt">interrupt()</button>
+          <button type="button" data-k="isalive">isAlive()</button>
+        </div>
+        <div class="demo-output" id="me-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>isInterrupted() vs interrupted()</h3>
+        <p class="section-lead" style="margin-top:6px">Status starts <b>true</b>. Click the calls in order and watch the flag.</p>
+        <div class="demo-controls" id="fl">
+          <button type="button" data-a="static">Thread.interrupted()</button>
+          <button type="button" data-a="instance">worker.isInterrupted()</button>
+          <button type="button" data-a="reset" class="active">reset flag = true</button>
+        </div>
+        <div class="demo-output" id="fl-out"></div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>10. Where It Matters</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Graceful shutdown</h3><p>Shutting down an executor interrupts its worker threads — tasks that honour <code>isInterrupted()</code>/catch <code>InterruptedException</code> stop cleanly. Ignore interruption and your app hangs on shutdown.</p></div>
+        <div class="card"><span class="tag o">Debugging</span><h3>Named threads + states</h3><p><code>getName()</code> and a thread dump's states (many <code>BLOCKED</code> = lock contention; <code>TIMED_WAITING</code> = sleeping/timed waits) are how you diagnose a stuck service.</p></div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>11. One-Screen Recap</h2>
+      <div class="rule">
+        <div><b>sleep()</b><span>Pauses the current thread (TIMED_WAITING); keeps its locks; throws InterruptedException.</span></div>
+        <div class="hot"><b>join()</b><span>Pauses the <i>calling</i> thread until the target finishes; untimed→WAITING, timed→TIMED_WAITING; happens-before.</span></div>
+        <div><b>yield()</b><span>Only a hint; stays RUNNABLE; no guaranteed switch. Never for correctness.</span></div>
+        <div><b>interrupt()</b><span>Cooperative request, not a kill. Sets the flag; sleep/wait/join throw InterruptedException (and clear it — restore it).</span></div>
+        <div class="mint-bg"><b>isInterrupted vs interrupted</b><span>Instance checks a thread, no clear. Static checks current thread, clears.</span></div>
+        <div><b>daemon</b><span>Background thread; JVM exits on last user thread. setDaemon() before start(); may stop abruptly.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of the thread methods.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 49: Important Thread Methods. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // METHOD EXPLORER
+    const ME = {
+      sleep:     ['good', 'Thread.sleep(ms)', 'Affects:  current (executing) thread\nState:    TIMED_WAITING → RUNNABLE\nReleases lock:  NO (keeps all monitors)\nGuarantee:  pauses ≥ ms, may wake later; throws InterruptedException'],
+      join:      ['good', 't1.join()', 'Affects:  the CALLING thread (not t1)\nState:    WAITING\nReleases lock:  not a general lock-release mechanism\nGuarantee:  caller blocks until t1 terminates; happens-before'],
+      jointimed: ['good', 't1.join(2000)', 'Affects:  the CALLING thread\nState:    TIMED_WAITING\nReleases lock:  not a general lock-release mechanism\nGuarantee:  continues when t1 finishes OR timeout expires; does NOT stop t1'],
+      yield:     ['bad',  'Thread.yield()', 'Affects:  current thread\nState:    stays RUNNABLE (no WAITING/BLOCKED)\nReleases lock:  NO\nGuarantee:  NONE — only a hint; scheduler may ignore it'],
+      interrupt: ['bad',  't.interrupt()', 'Affects:  the TARGET thread\nState:    depends on target (sets interrupted flag)\nReleases lock:  no direct effect\nGuarantee:  cooperative request only; sleep/wait/join throw InterruptedException'],
+      isalive:   ['good', 't.isAlive()', 'Affects:  inspects the target thread (no change)\nState:    no state change\nReleases lock:  NO\nGuarantee:  true = started and not yet terminated (not "using CPU now")'],
+    };
+    const meOut = document.getElementById('me-out');
+    function renderMe(k) {
+      document.querySelectorAll('#me button').forEach(b => b.classList.toggle('active', b.dataset.k === k));
+      const [cls, title, body] = ME[k];
+      meOut.className = 'demo-output ' + cls;
+      meOut.textContent = title + '\n\n' + body;
+    }
+    document.querySelectorAll('#me button').forEach(b => b.addEventListener('click', () => renderMe(b.dataset.k)));
+    renderMe('sleep');
+
+    // FLAG DEMO
+    let flag = true;
+    const flOut = document.getElementById('fl-out');
+    function showFlag(msg, cls) { flOut.className = 'demo-output ' + cls; flOut.textContent = msg + '\n\ninterrupted flag is now: ' + flag; }
+    function resetFlag() { flag = true; document.querySelectorAll('#fl button').forEach(b => b.classList.toggle('active', b.dataset.a === 'reset')); showFlag('flag set to true (a pending interrupt request)', ''); }
+    document.querySelectorAll('#fl button').forEach(b => b.addEventListener('click', () => {
+      const a = b.dataset.a;
+      document.querySelectorAll('#fl button').forEach(x => x.classList.toggle('active', x === b));
+      if (a === 'reset') { resetFlag(); return; }
+      if (a === 'static') { const r = flag; flag = false; showFlag('Thread.interrupted() → returned ' + r + '  (static: reads the CURRENT thread AND CLEARS it)', r ? 'bad' : 'good'); }
+      else { const r = flag; showFlag('worker.isInterrupted() → returned ' + r + '  (instance: reads the thread, does NOT clear)', r ? 'good' : ''); }
+    }));
+    resetFlag();
+
+    // FLASHCARDS
+    const cards = [
+      ['sleep(): which thread sleeps?', 'The thread that EXECUTES the call (sleep is static). Calling t1.sleep() still pauses the current thread, not t1.'],
+      ['Does sleep() release locks?', 'No. A sleeping thread keeps every monitor it holds. wait() releases its monitor; sleep() does not.'],
+      ['What state is a sleeping thread in?', 'TIMED_WAITING. When the time is up it returns to RUNNABLE (but not necessarily running immediately).'],
+      ['Which thread does t1.join() pause?', 'The CALLING thread — the one that runs the join() statement — until t1 terminates. A common misread is that it pauses t1.'],
+      ['join() vs join(2000) state?', 'Untimed join → WAITING. Timed join → TIMED_WAITING; it continues when the target finishes OR the timeout expires, and does not stop the target.'],
+      ['What is yield()?', 'Only a scheduling HINT that the current thread is willing to yield. It stays RUNNABLE, guarantees nothing, and may be ignored.'],
+      ['Does interrupt() kill a thread?', 'No. It is a cooperative cancellation request — it sets the interrupted flag; the target must check it or be in sleep/wait/join to react.'],
+      ['What happens if you interrupt a sleeping thread?', 'sleep() (or wait()/join()) throws InterruptedException, the thread wakes early, and the interrupted status is CLEARED.'],
+      ['isInterrupted() vs interrupted()?', 'thread.isInterrupted() checks that thread and does NOT clear the flag. Thread.interrupted() is static, checks the CURRENT thread, and CLEARS the flag.'],
+      ['What does isAlive() mean?', 'True if the thread has started and has not yet terminated. It does not mean the thread is currently on the CPU.'],
+      ['Does thread priority guarantee order?', 'No. Priority is an OS-dependent hint. Higher priority ≠ guaranteed first execution and ≠ more CPU time.'],
+      ['What is a daemon thread?', 'A background-support thread that does not keep the JVM alive. Set setDaemon(true) BEFORE start(); it may stop abruptly when the JVM exits, so never use it for work that must complete.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'Thread.sleep(2000) pauses…', opts: ['The thread object it looks called on', 'The currently executing thread', 'All threads', 'The main thread only'], ans: 1, why: 'sleep() is static — it pauses whichever thread executes the call.' },
+      { q: 'While a thread sleeps, monitors it holds are…', opts: ['Released', 'Kept (not released)', 'Transferred', 'Cleared'], ans: 1, why: 'sleep() does NOT release locks — unlike wait().' },
+      { q: 't1.join() called from main pauses…', opts: ['t1', 'The main thread until t1 finishes', 'Both', 'Neither'], ans: 1, why: 'join() pauses the calling thread (main) until the target t1 terminates.' },
+      { q: 'A timed join, t1.join(2000), continues when…', opts: ['Only when t1 finishes', 'Only at the timeout', 't1 finishes OR the timeout expires', 'main is interrupted only'], ans: 2, why: 'It proceeds on whichever happens first; it does not stop t1.' },
+      { q: 'Thread.yield() guarantees…', opts: ['A context switch', 'The thread enters WAITING', 'Nothing — it is only a hint', 'The thread terminates'], ans: 2, why: 'yield() is a suggestion; the thread stays RUNNABLE and the scheduler may ignore it.' },
+      { q: 'interrupt() on a thread stuck in a bare while(true) with no checks…', opts: ['Kills it immediately', 'Does nothing visible — it keeps running', 'Throws in main', 'Pauses it'], ans: 1, why: 'Interruption is cooperative; code that never checks the flag (or blocks) won\'t react.' },
+      { q: 'When sleep() throws InterruptedException, the interrupted status is…', opts: ['Set to true', 'Cleared (false)', 'Unchanged', 'Undefined'], ans: 1, why: 'The throw clears the status; restore it with Thread.currentThread().interrupt() if needed.' },
+      { q: 'Which call does NOT clear the interrupted flag?', opts: ['Thread.interrupted()', 'thread.isInterrupted()', 'Both clear it', 'Neither reads it'], ans: 1, why: 'Instance isInterrupted() reads without clearing; static interrupted() clears.' },
+      { q: 'isAlive() returns true when a thread is…', opts: ['Only when using the CPU', 'Started and not yet terminated', 'Only when RUNNABLE', 'Created but not started'], ans: 1, why: 'Alive = started and not terminated — including sleeping/waiting/blocked.' },
+      { q: 'setDaemon(true) must be called…', opts: ['After start()', 'Before start()', 'Any time', 'From the daemon itself'], ans: 1, why: 'Calling it after start() throws IllegalThreadStateException; the JVM can exit once only daemons remain.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
