@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 54 notes: Compare-and-Set deep dive — optimistic concurrency, the CAS retry loop, how CAS maps to CMPXCHG, contention and starvation, backoff, atomic arrays, volatile vs atomic, memory visibility, and the ABA problem with its versioning solution.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='26' text-anchor='middle' fill='white'%3E54%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Compare-and-Set, ABA &amp; Advanced Lock-Free Concurrency · Chapter 54</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Java Concurrency · Chapter 54</p>
+      <h1><em>CAS retry</em><br>&amp; the ABA problem</h1>
+      <p class="lead">The mechanism behind every atomic update, in depth. <b>Compare-and-Set</b> is optimistic: read a value, compute a new one, and write <i>only if nobody changed it in between</i>. When the bet loses, you re-read and retry. Simple — until a value changes and quietly changes back. That's the famous <b>ABA problem</b>.</p>
+      <div class="pills"><span class="pill v">compare-and-set</span><span class="pill">retry loop</span><span class="pill o">contention</span><span class="pill">atomic arrays</span><span class="pill m">volatile vs atomic</span><span class="pill o">ABA</span></div>
+    </section>
+
+    <section id="cas" data-label="What CAS is">
+      <h2>1. Compare-and-Set — The Core Idea</h2>
+      <p class="section-lead">CAS stands for <b>Compare-And-Set</b> (also Compare-And-Swap). The method <code>compareAndSet(expected, newValue)</code> combines a comparison and an update into <i>one</i> atomic operation:</p>
+      <div class="diagram">If current value == expected value:
+    replace it with new value
+    return true
+Otherwise:
+    leave it unchanged
+    return false</div>
+      <div class="boxes">
+        <div class="box-col"><h4>Success</h4>
+          <div class="code"><pre><code class="language-java">AtomicInteger n = new AtomicInteger(10);
+boolean ok = n.compareAndSet(10, 20);
+// ok = true,  n = 20</code></pre></div>
+        </div>
+        <div class="box-col"><h4>Failure</h4>
+          <div class="code"><pre><code class="language-java">AtomicInteger n = new AtomicInteger(30);
+boolean ok = n.compareAndSet(10, 20);
+// ok = false, n = 30 (unchanged)</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="optimistic" data-label="Optimistic">
+      <h2>2. CAS Is Optimistic Concurrency</h2>
+      <p class="section-lead">CAS uses an <b>optimistic</b> strategy — it assumes no conflict and checks only at the moment of writing. Compare the two mindsets:</p>
+      <div class="boxes">
+        <div class="box-col"><h4>Pessimistic (lock)</h4>
+          <div class="diagram">Lock first
+   ↓
+Prevent others from entering
+   ↓
+Read and update
+   ↓
+Unlock</div>
+        </div>
+        <div class="box-col"><h4>Optimistic (CAS)</h4>
+          <div class="diagram">Read state X
+   ↓
+Calculate new state Y
+   ↓
+Assume nobody changed X
+   ↓
+CAS(X, Y)
+   ├ success → finish
+   └ failure → re-read &amp; retry</div>
+        </div>
+      </div>
+      <p>If the assumption holds, the update succeeds. If another thread changed the value first, the update fails and the thread retries. No thread ever blocks waiting to <i>enter</i>.</p>
+    </section>
+
+    <section id="impl" data-label="How it works">
+      <h2>3. How CAS Is Implemented</h2>
+      <p class="section-lead">At the Java level, atomic classes expose <code>compareAndSet()</code>, <code>getAndAdd()</code>, <code>getAndSet()</code>. The JVM maps these to platform-specific atomic instructions (intrinsics) — on modern x86, a CAS may use a <code>lock CMPXCHG</code> instruction.</p>
+      <div class="rule">
+        <div><b>Atomic compare + update</b><span>Comparison and update happen as one indivisible hardware step.</span></div>
+        <div><b>Cache coherence</b><span>The operation participates in the processor's cache-coherence protocol.</span></div>
+        <div class="hot"><b>Only one core wins</b><span>Competing cores cannot both update the same location from the same expected state.</span></div>
+        <div><b>JMM guarantees</b><span>The JVM provides the Java Memory Model ordering the atomic API requires.</span></div>
+      </div>
+      <div class="callout"><p>It's usually inaccurate to picture every CAS locking the whole system bus — modern processors coordinate atomic updates at the cache-line and coherence-protocol level. Application code should rely on Java's documented atomicity and memory-ordering guarantees, not on one specific CPU instruction.</p></div>
+    </section>
+
+    <section id="retry" data-label="Retry loop">
+      <h2>4. The CAS Retry Loop</h2>
+      <p class="section-lead">CAS can fail when another thread changes the value after you read it. A <b>retry loop</b> handles this — and it's the foundation of many lock-free algorithms.</p>
+      <div class="code"><button class="copy" type="button" data-copy="retry">Copy</button><pre><code id="retry" class="language-java">class LikeCounter {
+    private final AtomicInteger totalLikes = new AtomicInteger(0);
+
+    public void like() {
+        while (true) {
+            int current = totalLikes.get();          // 1. read latest
+            int updated = current + 1;               // 2. compute new
+            if (totalLikes.compareAndSet(current, updated)) {  // 3. try
+                return;                              //    success → done
+            }
+            // 4. someone changed it first → loop re-reads & retries
+        }
+    }
+
+    public int getTotalLikes() { return totalLikes.get(); }
+}</code></pre></div>
+      <div class="diagram">On failure:
+   The previously read state is stale
+      ↓
+   Read the latest state
+      ↓
+   Recalculate the update
+      ↓
+   Try again</div>
+      <div class="callout mint"><p>For this exact operation, prefer <code>totalLikes.incrementAndGet()</code> — it's clearer and lets the JVM use the most efficient supported atomic. The manual loop is here to <i>show the algorithm</i> that lives inside those one-line methods.</p></div>
+    </section>
+
+    <section id="coordination" data-label="sleep ≠ coordination">
+      <h2>5. Don't Use <code>Thread.sleep()</code> to Coordinate</h2>
+      <p class="section-lead">A recurring bug in these demos: waiting for threads with <code>sleep</code>. Three seconds may be too much, too little, or wrong under load and scheduling.</p>
+      <div class="boxes">
+        <div class="box-col"><h4>✗ Unreliable</h4>
+          <div class="code"><pre><code class="language-java">t1.start();
+t2.start();
+Thread.sleep(3000);   // hope they're done?
+System.out.println(counter.get());</code></pre></div>
+        </div>
+        <div class="box-col"><h4>✓ Deterministic</h4>
+          <div class="code"><pre><code class="language-java">t1.start();
+t2.start();
+t1.join();            // wait until actually done
+t2.join();
+System.out.println(counter.get());</code></pre></div>
+        </div>
+      </div>
+      <div class="callout"><p>Use <code>join()</code> to wait for threads. For executor tasks use <code>Future.get()</code>, <code>CompletableFuture.join()</code>, <code>ExecutorService.awaitTermination()</code>, or a coordination utility like <code>CountDownLatch</code>.</p></div>
+    </section>
+
+    <section id="contention" data-label="Contention & backoff">
+      <h2>6. Contention, Starvation &amp; Backoff</h2>
+      <p class="section-lead">CAS avoids lock ownership — but it does <b>not</b> eliminate contention. Under heavy contention many threads read the same old state, one CAS wins, and the rest fail and retry.</p>
+      <div class="diagram">Many threads read the same old state
+      ↓
+One update succeeds
+      ↓
+Many updates fail
+      ↓
+Threads retry
+      ↓
+CPU time is spent recalculating and retrying</div>
+      <p>Possible effects: wasted CPU cycles, cache-line bouncing between cores, increased latency, starvation of unlucky threads, reduced throughput under extreme contention. <b>Lock-free is not automatically faster than a well-designed lock.</b></p>
+      <div class="callout warn"><p><b>Starvation:</b> lock-free guarantees <i>system-wide</i> progress, not progress for every thread — one thread may keep losing the CAS while others succeed. That's why lock-free ≠ wait-free. When fairness matters, a fair lock or another coordination mechanism may fit better.</p></div>
+      <p>For custom low-level algorithms under contention, a tight retry loop can burn CPU. Mitigations include re-reading, <code>Thread.onSpinWait()</code>, bounded spinning, yielding, exponential backoff, and eventually falling back to a lock:</p>
+      <div class="code"><button class="copy" type="button" data-copy="backoff">Copy</button><pre><code id="backoff" class="language-java">while (true) {
+    State current = state.get();
+    State updated = calculate(current);
+    if (state.compareAndSet(current, updated)) {
+        return;
+    }
+    Thread.onSpinWait();   // hint: we're in a spin-wait loop
+}</code></pre></div>
+      <div class="callout"><p>Don't add spinning mechanically — it must be justified by measurement and the expected contention duration.</p></div>
+    </section>
+
+    <section id="arrays" data-label="Atomic arrays">
+      <h2>7. Atomic Arrays</h2>
+      <p class="section-lead">A normal array doesn't make element updates safe across threads — <code>counters[0]++</code> is still a non-atomic read-modify-write. Java provides <code>AtomicIntegerArray</code>, <code>AtomicLongArray</code> and <code>AtomicReferenceArray&lt;E&gt;</code>, where <b>each element behaves like an independent atomic value</b>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="arr">Copy</button><pre><code id="arr" class="language-java">AtomicIntegerArray counters = new AtomicIntegerArray(3);
+counters.incrementAndGet(0);      // index 0 atomically
+counters.addAndGet(1, 5);         // index 1 += 5 atomically
+
+AtomicReferenceArray&lt;String&gt; seats = new AtomicReferenceArray&lt;&gt;(3);
+boolean ok = seats.compareAndSet(1, "B", "X");  // per-index CAS (identity)</code></pre></div>
+      <p>A theatre can model per-seat booking with a single <code>null → userName</code> CAS per index:</p>
+      <div class="code"><button class="copy" type="button" data-copy="theatre">Copy</button><pre><code id="theatre" class="language-java">class MovieTheatre {
+    private final AtomicReferenceArray&lt;String&gt; seats;
+
+    MovieTheatre(int totalSeats) {
+        seats = new AtomicReferenceArray&lt;&gt;(totalSeats);
+    }
+
+    public boolean bookSeat(int seatNumber, String userName) {
+        validateSeatNumber(seatNumber);
+        return seats.compareAndSet(seatNumber, null, userName);  // empty → booked
+    }
+}</code></pre></div>
+      <div class="callout warn"><p>Each seat updates independently. Booking <i>several</i> seats as one indivisible transaction (all-or-nothing) is a compound invariant — that needs a broader coordination strategy (a lock or transactional design), not per-element CAS.</p></div>
+    </section>
+
+    <section id="volatile" data-label="volatile vs atomic">
+      <h2>8. <code>volatile</code> vs Atomic Variables</h2>
+      <p class="section-lead">A <code>volatile</code> field gives <b>visibility and ordering</b> — one thread's write is seen by others per the JMM, and a single read/write of the field is atomic. But <code>volatile</code> does <b>not</b> make a compound read-modify-write atomic: <code>count++</code> on a <code>volatile int</code> can still lose updates.</p>
+      <table>
+        <thead><tr><th>Requirement</th><th><code>volatile</code></th><th>Atomic class</th></tr></thead>
+        <tbody>
+          <tr><td>Latest value visible across threads</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Atomic plain read / write</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Atomic increment</td><td><b>No</b></td><td>Yes</td></tr>
+          <tr><td>Atomic compare-and-set</td><td><b>No</b></td><td>Yes</td></tr>
+          <tr><td>Atomic functional update</td><td><b>No</b></td><td>Yes</td></tr>
+          <tr><td>Compound state transition</td><td>No</td><td>For one atomic value</td></tr>
+        </tbody>
+      </table>
+      <div class="callout mint"><p>Use <code>volatile</code> for a visibility-based state flag when no compound atomic transition is required (a simple stop flag). Use an atomic class for increment, decrement, get-and-set, compare-and-set, or update-based-on-current-value. Atomic reads/writes also carry <code>volatile</code>-like memory effects, so a successful update can safely publish state established before it.</p></div>
+    </section>
+
+    <section id="aba" data-label="The ABA problem">
+      <h2>9. The ABA Problem</h2>
+      <p class="section-lead">CAS only asks one question: <i>"Is the current value equal to my expected value <b>now</b>?"</i> It does <b>not</b> record whether the value changed earlier, how many times, or which intermediate values existed. That blind spot is the <b>ABA problem</b>.</p>
+      <div class="diagram">Initial value: A
+Thread A reads: A
+
+Before Thread A updates, Thread B changes:   A → B → A
+
+Thread A then performs: CAS(A → X)
+   → SUCCEEDS, because the current value is A again
+
+Thread A cannot tell the state changed temporarily.</div>
+      <p><b>When it doesn't matter:</b> a plain counter going <code>10 → 11 → 10</code> is fine. <b>When it does:</b> in a lock-free data structure the intermediate changes carry real history.</p>
+      <div class="diagram">Node A is at the top of a stack
+      ↓
+Node A is removed
+      ↓
+Memory or node is reused
+      ↓
+A reference resembling the old state appears again
+
+A thread may wrongly assume the structure is unchanged
+because the reference looks identical.</div>
+    </section>
+
+    <section id="versioning" data-label="Versioning fix">
+      <h2>10. The Versioning Solution</h2>
+      <p class="section-lead">The fix: don't store only a value — store a <b>value plus a version stamp</b>, and bump the version on every change. Now even if the value returns to its original, the version differs, so a stale CAS fails.</p>
+      <div class="diagram">Store (value, version):   (A, 1)
+
+Every change increments the version:
+   (A, 1) → (B, 2) → (A, 3)
+
+Thread A expects: (A, 1)
+Current state is: (A, 3)
+
+CAS FAILS — even though the visible value is A again. ✓</div>
+      <div class="callout mint"><p>Java provides this directly: <code>AtomicStampedReference&lt;V&gt;</code> pairs a reference with an <code>int</code> version stamp, and <code>AtomicMarkableReference&lt;V&gt;</code> pairs it with a boolean marker. Both let CAS detect the "changed and changed back" case that a bare <code>AtomicReference</code> misses.</p></div>
+      <div class="callout"><p><b>Final takeaway:</b> CAS is the foundation of lock-free Java — read, compute, compare with expected, update only if they still match. It works best for <b>small, clearly defined state transitions</b>, and becomes less attractive when several mutable objects, side effects, or complex business rules must be coordinated. The right question isn't "can this be lock-free?" but "which mechanism makes the invariant <i>correct, understandable and efficient</i>?"</p></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>The ABA sequence</h3>
+        <p class="section-lead" style="margin-top:6px">Step through two threads and watch a bare CAS be fooled — then see versioning catch it.</p>
+        <div class="demo-controls" id="aba-demo">
+          <button type="button" data-step="0" class="active">value = A; thread A reads A</button>
+          <button type="button" data-step="1">thread B: A → B</button>
+          <button type="button" data-step="2">thread B: B → A</button>
+          <button type="button" data-step="3">thread A: CAS(A → X)</button>
+          <button type="button" data-step="4">with versioning instead</button>
+        </div>
+        <div class="demo-output" id="aba-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Pick the right tool</h3>
+        <p class="section-lead" style="margin-top:6px">Match the situation to the correct concurrency mechanism.</p>
+        <div class="demo-controls" id="pick">
+          <button type="button" data-s="flag" class="active">"just a visible stop flag"</button>
+          <button type="button" data-s="counter">"increment a shared counter"</button>
+          <button type="button" data-s="aba">"lock-free stack, reuse detection"</button>
+          <button type="button" data-s="array">"independent per-index updates"</button>
+          <button type="button" data-s="compound">"book 3 seats all-or-nothing"</button>
+        </div>
+        <div class="demo-output" id="pick-out"></div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>11. One-Screen Recap</h2>
+      <div class="rule">
+        <div><b>CAS</b><span>compareAndSet(expected, new): update only if current still == expected. Optimistic, combine compare + write atomically.</span></div>
+        <div class="hot"><b>Retry loop</b><span>read → compute → CAS; on failure re-read the latest and recompute. The basis of lock-free algorithms.</span></div>
+        <div><b>Contention</b><span>CAS doesn't remove contention: failed retries waste CPU, cache-line bounce, starvation. Lock-free ≠ faster, ≠ wait-free.</span></div>
+        <div><b>Atomic arrays</b><span>AtomicIntegerArray / AtomicReferenceArray — each index is its own atomic value; reference CAS uses identity.</span></div>
+        <div class="mint-bg"><b>volatile vs atomic</b><span>volatile = visibility only. Atomic = visibility + atomic RMW/CAS. count++ on volatile still races.</span></div>
+        <div><b>ABA</b><span>CAS can't see a value change and change back. Fix with a version stamp: AtomicStampedReference / AtomicMarkableReference.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of CAS, contention and ABA.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 55: Lock-Free Concurrency 2 (CAS Retry, Compare-and-Swap &amp; the ABA Problem). Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // ABA DEMO
+    const ABA = {
+      '0': ['', 'Shared value = A.\nThread A reads the value: A.\nThread A plans to CAS(A → X) but hasn\'t yet.'],
+      '1': ['', 'Meanwhile Thread B runs: CAS(A → B). Value is now B.\nThread A is still paused with its stale expected = A.'],
+      '2': ['', 'Thread B runs again: CAS(B → A). Value is A once more.\nThe value has secretly gone A → B → A.'],
+      '3': ['bad', 'Thread A finally runs CAS(A → X).\nCurrent value == A == expected → CAS SUCCEEDS.\n\nBut the state changed twice in between! A bare CAS\ncannot tell. In a lock-free stack this can corrupt the structure.'],
+      '4': ['good', 'Store (value, version) instead:\n  Thread A read (A, 1).\n  B changed it: (A,1) → (B,2) → (A,3).\n  Thread A\'s CAS expects (A, 1), current is (A, 3).\n\n→ CAS FAILS. Versioning (AtomicStampedReference) catches ABA. ✓'],
+    };
+    const abaOut = document.getElementById('aba-out');
+    function renderAba(step) {
+      document.querySelectorAll('#aba-demo button').forEach(b => b.classList.toggle('active', b.dataset.step === step));
+      abaOut.className = 'demo-output ' + (ABA[step][0] || '');
+      abaOut.textContent = ABA[step][1];
+    }
+    document.querySelectorAll('#aba-demo button').forEach(b => b.addEventListener('click', () => renderAba(b.dataset.step)));
+    renderAba('0');
+
+    // TOOL PICKER
+    const PICK = {
+      flag:     ['good', 'volatile boolean', 'A visibility-only stop flag needs no compound transition. volatile publishes the write to other threads — the simplest correct choice.'],
+      counter:  ['good', 'AtomicInteger.incrementAndGet()', 'A single shared value updated in one atomic step. The atomic class (a CAS loop inside) prevents lost updates without a lock.'],
+      aba:      ['good', 'AtomicStampedReference', 'A lock-free structure where a reference can change and return to its old identity needs a version stamp so CAS can detect the A→B→A history.'],
+      array:    ['good', 'AtomicIntegerArray / AtomicReferenceArray', 'When many independent slots are updated concurrently, an atomic array makes each index its own atomic value — no shared lock needed.'],
+      compound: ['good', 'A lock (or transactional design)', 'Booking several seats all-or-nothing is a compound invariant across multiple elements. Per-element CAS can\'t make it indivisible — use a lock or transaction.'],
+    };
+    const pickOut = document.getElementById('pick-out');
+    function renderPick(k) {
+      document.querySelectorAll('#pick button').forEach(b => b.classList.toggle('active', b.dataset.s === k));
+      const [cls, label, why] = PICK[k];
+      pickOut.className = 'demo-output ' + cls;
+      pickOut.textContent = '→ ' + label + '\n\n' + why;
+    }
+    document.querySelectorAll('#pick button').forEach(b => b.addEventListener('click', () => renderPick(b.dataset.s)));
+    renderPick('flag');
+
+    // FLASHCARDS
+    const cards = [
+      ['What does compareAndSet(expected, newValue) do?', 'Atomically: if the current value equals expected, replace it with newValue and return true; otherwise leave it unchanged and return false. Compare and update in one step.'],
+      ['Why is CAS called "optimistic"?', 'It assumes no other thread changed the value and only checks at the moment of writing. If the assumption holds it succeeds; if not, it fails and retries — no blocking to enter.'],
+      ['What is a CAS retry loop?', 'while(true){ read current; compute updated; if(compareAndSet(current, updated)) break; } — on failure, re-read the latest value and recompute. The basis of lock-free algorithms.'],
+      ['How does CAS map to hardware?', 'The JVM maps it to an atomic instruction (e.g. lock CMPXCHG on x86) coordinated via the cache-coherence protocol, so only one core updates a location from a given expected state.'],
+      ['Does CAS eliminate contention?', 'No. Under high contention many threads read the same old value, one CAS wins, the rest fail and retry — wasting CPU, bouncing cache lines, and risking starvation. Lock-free is not automatically faster.'],
+      ['Why is lock-free not wait-free?', 'Lock-free guarantees system-wide progress (at least one thread advances), but an individual thread can keep losing the CAS and retry indefinitely. Wait-free bounds every thread\'s steps.'],
+      ['Why not use Thread.sleep() to wait for threads?', 'The duration is a guess — too long, too short, or wrong under load/scheduling. Use join() for threads, or Future.get()/CompletableFuture.join()/awaitTermination()/CountDownLatch for tasks.'],
+      ['What is Thread.onSpinWait() for?', 'A hint that the thread is in a spin-wait retry loop, letting the CPU optimise. Add spinning/backoff only when measurement and expected contention justify it — never mechanically.'],
+      ['What does an AtomicIntegerArray give you?', 'Atomic operations on each array element independently (incrementAndGet(i), compareAndSet(i, exp, upd)). A plain array\'s element ++ is still a non-atomic read-modify-write.'],
+      ['volatile vs atomic — the key difference?', 'volatile gives visibility/ordering and atomic single read/write, but NOT atomic compound RMW — count++ on a volatile int still races. Atomic classes add atomic increment, CAS and functional updates.'],
+      ['What is the ABA problem?', 'CAS only checks whether the value equals expected NOW; it can\'t see that the value changed to B and back to A in between. A stale CAS then wrongly succeeds, missing important intermediate history.'],
+      ['How do you solve ABA?', 'Store a value plus a version stamp and bump the version on every change, so a return to the old value still differs by version. Java: AtomicStampedReference (int stamp) or AtomicMarkableReference (boolean).'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'compareAndSet(10, 20) on an AtomicInteger holding 30…', opts: ['Sets it to 20', 'Returns false and leaves it 30', 'Returns true', 'Throws'], ans: 1, why: 'Current (30) != expected (10), so CAS fails and the value is unchanged.' },
+      { q: 'CAS uses which strategy?', opts: ['Pessimistic locking', 'Optimistic — assume no conflict, check at write', 'Blocking', 'Polling'], ans: 1, why: 'It reads, computes, and only checks for interference at the moment of the atomic write.' },
+      { q: 'On CAS failure in a retry loop, you should…', opts: ['Give up', 'Re-read the latest value and recompute', 'Sleep forever', 'Throw'], ans: 1, why: 'The previously read state is stale, so read again, recalculate, and retry.' },
+      { q: 'CAS typically maps to which on x86?', opts: ['A full bus lock always', 'An atomic instruction like lock CMPXCHG', 'A system call', 'Nothing special'], ans: 1, why: 'Modern CPUs coordinate the compare-and-update at the cache-line/coherence level.' },
+      { q: 'Does CAS remove contention?', opts: ['Yes, entirely', 'No — failed retries still waste CPU and can starve threads', 'Only with locks', 'Contention is impossible'], ans: 1, why: 'Many threads can read the same value; losers retry, so contention remains.' },
+      { q: 'Lock-free guarantees…', opts: ['Every thread finishes in bounded steps', 'System-wide progress, not per-thread progress', 'No retries', 'Fairness'], ans: 1, why: 'At least one thread advances; an individual thread may starve — that is why it is not wait-free.' },
+      { q: 'To wait for two threads to finish, use…', opts: ['Thread.sleep(3000)', 'join() on each thread', 'A busy loop', 'Nothing'], ans: 1, why: 'join() blocks until the thread actually terminates; sleep is an unreliable guess.' },
+      { q: 'count++ on a volatile int is…', opts: ['Atomic', 'Still a racy read-modify-write', 'Lock-free and safe', 'Impossible'], ans: 1, why: 'volatile gives visibility, not atomic compound updates, so increments can be lost.' },
+      { q: 'AtomicIntegerArray makes which atomic?', opts: ['The whole array as one unit', 'Each index independently', 'Only index 0', 'Reads only'], ans: 1, why: 'Every element behaves like its own atomic value.' },
+      { q: 'The ABA problem is that CAS…', opts: ['Is too slow', 'Cannot tell a value changed and changed back', 'Never succeeds', 'Ignores the expected value'], ans: 1, why: 'CAS only checks equality now, missing an A→B→A history that may carry meaning.' },
+      { q: 'ABA is solved by…', opts: ['A bigger lock', 'Pairing the value with a version stamp (AtomicStampedReference)', 'Using equals()', 'Removing CAS'], ans: 1, why: 'Bumping a version on every change makes a return to the old value still fail the CAS.' },
+      { q: 'CAS works best for…', opts: ['Coordinating many mutable objects', 'Small, clearly defined state transitions', 'Side-effect-heavy logic', 'Complex business rules'], ans: 1, why: 'For compound invariants across objects, a lock or transaction is clearer and safer.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>

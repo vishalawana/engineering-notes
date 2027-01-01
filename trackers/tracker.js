@@ -122,7 +122,7 @@
         episode(52, 'Inter Thread Communication in Java | wait(), notify(), notifyAll() Deep Dive', 'To Do', '1:03:17', '22k', '', '', '', 'notes/java-advanced/51-inter-thread-communication.html'),
         episode(53, 'Java Locks | ReentrantLock, ReadWriteLock, StampedLock, Semaphore & Condition', 'To Do', '1:20:05', '24k', '', '', '', 'notes/java-advanced/52-java-locks.html'),
         episode(54, 'Lock-Free Concurrency in Java | AtomicVariables & CAS Explained', 'To Do', '49:07', '15k', '', '', '', 'notes/java-advanced/53-lock-free-cas.html'),
-        episode(55, 'Lock-Free Concurrency in Java - 2 | CAS Retry, Compare-and-Swap & ABA Problem', 'To Do', '31:29', '11k'),
+        episode(55, 'Lock-Free Concurrency in Java - 2 | CAS Retry, Compare-and-Swap & ABA Problem', 'To Do', '31:29', '11k', '', '', '', 'notes/java-advanced/54-lock-free-cas-2.html'),
         episode(56, 'Executor Framework Deep Dive | ThreadPool, Future & Callable', 'To Do', '1:19:14', '44k'),
         episode(57, 'CompletableFuture, Fork-Join Pool, ThreadLocal & Virtual Threads', 'To Do', '1:22:18', '50k'),
       ]
