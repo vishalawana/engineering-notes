@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 49 notes: the problems of multithreading — shared mutable state, critical sections, race conditions, atomicity, visibility, ordering, thread interference, data inconsistency, and how to prevent them.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='26' text-anchor='middle' fill='white'%3E49%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Problems in Multithreading: Race Conditions, Atomicity, Visibility, Ordering · Chapter 49</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Java Concurrency · Chapter 49</p>
+      <h1><em>Problems</em><br>of multithreading</h1>
+      <p class="lead">Threads are useful and dangerous for the <i>same</i> reason: they share memory. When threads touch <b>shared mutable state</b> without coordination you get race conditions, lost updates, stale reads and reordering. Three guarantees sit underneath all of it: <b>atomicity</b>, <b>visibility</b>, and <b>ordering</b>.</p>
+      <div class="pills"><span class="pill o">race condition</span><span class="pill v">atomicity</span><span class="pill m">visibility</span><span class="pill">ordering</span><span class="pill">interference</span></div>
+    </section>
+
+    <section id="shared" data-label="Shared + mutable">
+      <h2>1. Shared Mutable State — the Root Cause</h2>
+      <p class="section-lead">A <b>shared resource</b> is any data an object more than one thread can reach: heap objects, static variables, shared collections, files, DB connections, network resources.</p>
+      <div class="diagram">A resource is dangerous only when it is BOTH:
+
+        Shared   (more than one thread reaches it)
+      +  Mutable  (its state can change)
+      ─────────────────────────────────────────
+      = needs coordination
+
+Immutable data can be shared safely — its state never changes after creation.</div>
+      <div class="callout"><p>Remove either half and the danger goes away: don't share it (thread-confined / local), or don't mutate it (immutable). Everything in this chapter is about the case where you can't avoid both.</p></div>
+    </section>
+
+    <section id="critical" data-label="Critical section">
+      <h2>2. The Critical Section</h2>
+      <p class="section-lead">A <b>critical section</b> is the part of the code that reads or modifies shared mutable data, so it needs controlled access. It may be one statement or several related ones.</p>
+      <div class="code"><button class="copy" type="button" data-copy="cs">Copy</button><pre><code id="cs" class="language-java">class Counter {
+    int count = 0;              // shared resource
+
+    void increment() {
+        // ...normal code...
+        synchronized (this) {
+            count++;            // critical section (3 operations!)
+        }
+        // ...normal code...
+    }
+}</code></pre></div>
+      <div class="callout warn"><p>A critical section can span several statements. In a bank withdrawal, the <code>if (balance &gt;= amount)</code> check and the <code>balance -= amount</code> update are <b>one</b> logical critical section — splitting them invites trouble.</p></div>
+    </section>
+
+    <section id="race" data-label="Race condition">
+      <h2>3. Race Condition</h2>
+      <p class="section-lead">A <b>race condition</b> occurs when a program's correctness depends on the unpredictable timing or order of threads. <code>count++</code> looks like one statement but is really three operations:</p>
+      <div class="diagram">count++   is actually:
+   1. Read count
+   2. Add 1
+   3. Write the updated value
+→ because the steps can be interleaved, count++ is NOT atomic.</div>
+      <p>Two threads incrementing <code>count = 0</code> should give <code>2</code>. But this interleaving loses an update:</p>
+      <table>
+        <thead><tr><th>Step</th><th>Thread-1</th><th>Thread-2</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>reads count = 0</td><td></td></tr>
+          <tr><td>2</td><td></td><td>reads count = 0</td></tr>
+          <tr><td>3</td><td>calculates 1</td><td></td></tr>
+          <tr><td>4</td><td></td><td>calculates 1</td></tr>
+          <tr><td>5</td><td>writes 1</td><td></td></tr>
+          <tr><td>6</td><td></td><td>writes 1</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn"><p>Two increments attempted, <b>one update lost</b> — final <code>count = 1</code>. Run 100,000 increments on two threads and you get something like <code>173482</code> instead of <code>200000</code> — and the wrong value is <b>non-deterministic</b>: correct sometimes, wrong other times. That's what makes race conditions so hard to reproduce.</p></div>
+    </section>
+
+    <section id="atomicity" data-label="Atomicity">
+      <h2>4. Atomicity</h2>
+      <p class="section-lead">An operation is <b>atomic</b> if it appears to other threads as one indivisible action — no thread can observe a half-finished state. The counter race is fundamentally a <b>lack of atomicity</b>.</p>
+      <div class="boxes">
+        <div class="box-col"><h4>Atomic (single read/write)</h4>
+          <div class="code"><pre><code class="language-java">int x = 10;      // atomic
+x = 20;          // atomic
+Object o = new Object(); // ref write atomic</code></pre></div>
+        </div>
+        <div class="box-col"><h4>NOT atomic (read-modify-write)</h4>
+          <div class="code"><pre><code class="language-java">count++;         // read, +1, write
+count--;
+x += 5;          // x = x + 5</code></pre></div>
+        </div>
+      </div>
+      <h3 style="margin-top:26px">Check-then-act</h3>
+      <p>A subtler atomicity failure: the check and the action are separate, so another thread can change things in between.</p>
+      <div class="code"><button class="copy" type="button" data-copy="cta">Copy</button><pre><code id="cta" class="language-java">void withdraw(int amount) {
+    if (balance &gt;= amount) {     // CHECK
+        balance = balance - amount; // ACT  ← another thread may have withdrawn already
+    }
+}
+// balance = 1000, two threads each withdraw 800:
+//   both CHECK → both see "sufficient" → both ACT → balance = -600</code></pre></div>
+      <div class="callout"><p>Even with a thread-safe collection, a <i>sequence</i> of calls isn't atomic: <code>if (!map.containsKey(k)) map.put(k, v);</code> can race. Use an atomic API like <code>putIfAbsent()</code>. And note the <code>long</code>/<code>double</code> caveat: the spec permits a non-volatile 64-bit read/write to split into two 32-bit halves — declare them <code>volatile</code> for atomic access (but that still doesn't make <code>value++</code> atomic).</p></div>
+    </section>
+
+    <section id="visibility" data-label="Visibility">
+      <h2>5. Visibility</h2>
+      <p class="section-lead">A <b>visibility problem</b>: one thread updates shared data, but another thread doesn't reliably <i>observe</i> the new value. The write happened correctly — the reader just has no guarantee requiring it to see the write.</p>
+      <div class="code"><button class="copy" type="button" data-copy="vis">Copy</button><pre><code id="vis" class="language-java">static boolean flag = false;   // NOT volatile
+
+// updater:  after 1s, flag = true;  prints "Flag updated to true"
+// observer: while (!flag) { }   ← may loop FOREVER, never seeing true</code></pre></div>
+      <div class="diagram">Thread
+  ↓
+CPU registers & caches      ← simplified model: writes may stay here
+  ↓
+Shared memory
+
+The real rule (Java Memory Model):
+  Without a happens-before relationship, one thread is NOT
+  guaranteed to observe another thread's write.</div>
+      <div class="callout mint"><p><b><code>volatile</code></b> fixes this: a volatile write <i>happens-before</i> every later volatile read of the same variable. Declare <code>static volatile boolean flag</code> and the observer is guaranteed to see <code>true</code>. <code>volatile</code> gives you <b>visibility + ordering + atomic reads/writes of that variable</b> — ideal for a simple status flag (<code>running</code>, <code>shutdownRequested</code>).</p></div>
+      <div class="callout warn"><p>But <code>volatile</code> does <b>not</b> make compound operations atomic: <code>volatile int count; count++;</code> is still read-modify-write, so two threads can still lose an update. For atomic increments use <code>AtomicInteger.incrementAndGet()</code> or <code>synchronized</code>.</p></div>
+    </section>
+
+    <section id="ordering" data-label="Ordering">
+      <h2>6. Ordering &amp; Reordering</h2>
+      <p class="section-lead">Ordering is the sequence in which memory operations become <i>observable</i>. Compilers, the JVM and CPUs may <b>reorder</b> instructions (scheduling, pipelining, store buffering…) as long as single-thread semantics stay valid.</p>
+      <div class="code"><button class="copy" type="button" data-copy="ord">Copy</button><pre><code id="ord" class="language-java">int data = 0;  boolean ready = false;
+
+// Thread-1:                 // Thread-2:
+data = 10;                   if (ready) {
+ready = true;                    System.out.println(data);  // expects 10
+                             }
+// Without happens-before, Thread-2 may see ready == true but data == 0
+// (reordering and/or visibility).</code></pre></div>
+      <div class="callout mint"><p>Fix by <b>publishing safely</b>: make the flag <code>volatile boolean ready</code>. If Thread-2 observes the volatile write to <code>ready</code>, it must also observe the earlier write to <code>data</code> — the classic safe-publication pattern. <code>synchronized</code> (same monitor on both sides) gives the same ordering + visibility guarantee.</p></div>
+    </section>
+
+    <section id="interference" data-label="Interference & consistency">
+      <h2>7. Thread Interference &amp; Data Inconsistency</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag o">Thread interference</span><p>Operations from multiple threads interleave so one disturbs another's work (read, read, write, overwrite). It's the visible effect of shared mutable state + non-atomic ops + missing synchronization.</p></div>
+        <div class="card"><span class="tag">Race vs interference</span><p>A <b>race condition</b> names the broad correctness problem (result depends on timing). <b>Thread interference</b> names the harmful overlap itself. A lost update is both.</p></div>
+      </div>
+      <p style="margin-top:18px"><b>Data inconsistency</b> = the stored state no longer matches its expected rules. Common forms:</p>
+      <table>
+        <thead><tr><th>Form</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td>Lost update</td><td>Two updates, one overwritten (<code>count++</code>).</td></tr>
+          <tr><td>Stale read</td><td>A thread observes an older value (non-volatile flag).</td></tr>
+          <tr><td>Inconsistent read</td><td>Related fields read from different moments (balance new, status old).</td></tr>
+          <tr><td>Partial update</td><td>Only part of a multi-step op visible (money deducted, not yet credited).</td></tr>
+          <tr><td>Check-then-act failure</td><td>Condition true at check, false by the action.</td></tr>
+          <tr><td>Unsafe publication</td><td>A reference is shared before the object's fields are safely visible.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="prevent" data-label="Prevention">
+      <h2>8. Preventing the Problems</h2>
+      <div class="rule">
+        <div class="hot"><b>synchronized</b><span>Mutual exclusion + visibility + ordering via monitor boundaries. Use when several statements must run as one unit, or multiple fields form one rule.</span></div>
+        <div><b>volatile</b><span>Visibility + ordering for a single variable. Simple status flags. Not for compound ops.</span></div>
+        <div class="mint-bg"><b>Atomic classes</b><span>AtomicInteger/Long/Boolean/Reference — lock-free atomic updates like <code>incrementAndGet()</code>.</span></div>
+        <div><b>Explicit locks</b><span>ReentrantLock — interruptible/timed acquisition, fairness, conditions. Release in <code>finally</code>.</span></div>
+        <div><b>Thread-safe collections</b><span>ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue — built for concurrent access.</span></div>
+        <div><b>Immutability / less sharing</b><span>Immutable objects, thread-local &amp; method-local state, message passing, task confinement.</span></div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy="fix">Copy</button><pre><code id="fix" class="language-java">// synchronized — several ops as one unit
+synchronized (lock) { count++; }
+
+// atomic — single counter, lock-free
+AtomicInteger count = new AtomicInteger();
+count.incrementAndGet();
+
+// explicit lock — release in finally
+lock.lock();
+try { count++; } finally { lock.unlock(); }</code></pre></div>
+      <table>
+        <thead><tr><th>Requirement</th><th>Suitable mechanism</th></tr></thead>
+        <tbody>
+          <tr><td>Simple visible status flag</td><td><code>volatile</code></td></tr>
+          <tr><td>Atomic counter update</td><td><code>AtomicInteger</code></td></tr>
+          <tr><td>Several statements atomic together</td><td><code>synchronized</code> / <code>Lock</code></td></tr>
+          <tr><td>Concurrent map access</td><td><code>ConcurrentHashMap</code></td></tr>
+          <tr><td>Producer–consumer</td><td><code>BlockingQueue</code> / <code>wait</code>–<code>notifyAll</code></td></tr>
+          <tr><td>State that should never change</td><td>Immutable object</td></tr>
+          <tr><td>Avoid sharing entirely</td><td>Thread confinement / message passing</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Lost-update interleaving</h3>
+        <p class="section-lead" style="margin-top:6px">Two threads each run <code>count++</code> once, starting from 0. Step through the interleaving and watch an update vanish.</p>
+        <div class="demo-controls" id="iv">
+          <button type="button" data-step="0" class="active">start (count=0)</button>
+          <button type="button" data-step="1">T1 reads</button>
+          <button type="button" data-step="2">T2 reads</button>
+          <button type="button" data-step="3">T1 +1</button>
+          <button type="button" data-step="4">T2 +1</button>
+          <button type="button" data-step="5">T1 writes</button>
+          <button type="button" data-step="6">T2 writes</button>
+        </div>
+        <div class="demo-output" id="iv-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Which problem is it?</h3>
+        <p class="section-lead" style="margin-top:6px">Pick a scenario and see which concurrency problem it is — and the fix.</p>
+        <div class="demo-controls" id="wp">
+          <button type="button" data-s="counter" class="active">two threads run count++</button>
+          <button type="button" data-s="flag">observer never sees stop-flag</button>
+          <button type="button" data-s="reorder">reads ready=true but data=0</button>
+          <button type="button" data-s="withdraw">both withdraw on same balance</button>
+        </div>
+        <div class="demo-output" id="wp-out"></div>
+      </div>
+    </section>
+
+    <section id="real-world" data-label="Real world">
+      <h2>9. Where It Matters</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag m">Spring Boot</span><h3>Shared singleton beans</h3><p>Controllers and services are singletons hit by many request threads at once. Mutable instance fields = race conditions. Keep beans stateless, or guard shared state; prefer request-scoped/local data.</p></div>
+        <div class="card"><span class="tag o">DSA / interviews</span><h3>The classic counter</h3><p>"Two threads increment a shared int 100k times — what prints?" tests that you know <code>count++</code> isn't atomic and can name the fix (AtomicInteger / synchronized).</p></div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>10. One-Screen Recap</h2>
+      <div class="rule">
+        <div><b>Root cause</b><span>Shared + mutable state with no coordination. Remove either half and the danger goes.</span></div>
+        <div class="hot"><b>Race condition</b><span>Correctness depends on timing. count++ is read-modify-write → lost updates.</span></div>
+        <div><b>Atomicity</b><span>Can another thread interfere halfway? Reads/writes atomic; count++ and check-then-act are not.</span></div>
+        <div class="mint-bg"><b>Visibility</b><span>Can another thread see the latest value? No happens-before → no guarantee. volatile fixes it.</span></div>
+        <div><b>Ordering</b><span>In what order do writes become observable? Reordering is legal; publish safely (volatile/synchronized).</span></div>
+        <div><b>Fixes</b><span>synchronized, volatile, Atomic*, locks, concurrent collections, immutability, less sharing.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of multithreading problems.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 50: Problems in Multithreading. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // INTERLEAVING DEMO
+    const IV = [
+      ['', 'count = 0\n\nBoth threads will run count++ once. Expected final: 2.'],
+      ['', 'T1 reads count → local t1 = 0\ncount = 0'],
+      ['', 'T2 reads count → local t2 = 0   (still 0 — T1 hasn\'t written!)\ncount = 0'],
+      ['', 'T1 computes t1 = 0 + 1 = 1\ncount = 0'],
+      ['', 'T2 computes t2 = 0 + 1 = 1\ncount = 0'],
+      ['', 'T1 writes count = 1\ncount = 1'],
+      ['bad', 'T2 writes count = 1   ← overwrites, T1\'s increment is LOST\ncount = 1  (expected 2!) — a lost update / race condition'],
+    ];
+    const ivOut = document.getElementById('iv-out');
+    function renderIv(step) {
+      document.querySelectorAll('#iv button').forEach(b => b.classList.toggle('active', b.dataset.step === String(step)));
+      ivOut.className = 'demo-output ' + (IV[step][0] || (step === 6 ? 'bad' : ''));
+      ivOut.textContent = IV[step][1];
+    }
+    document.querySelectorAll('#iv button').forEach(b => b.addEventListener('click', () => renderIv(+b.dataset.step)));
+    renderIv(0);
+
+    // WHICH PROBLEM
+    const WP = {
+      counter:  ['RACE CONDITION (atomicity)', 'count++ is read-modify-write — not atomic. Two threads interleave and lose an update.\nFix: AtomicInteger.incrementAndGet() or synchronized.'],
+      flag:     ['VISIBILITY', 'The non-volatile flag write isn\'t guaranteed visible to the observer, which may loop forever on a stale value.\nFix: declare the flag volatile.'],
+      reorder:  ['ORDERING (unsafe publication)', 'Writes to data and ready may be reordered / not visible together; ready can appear true while data is still 0.\nFix: make ready volatile, or use synchronized on both sides.'],
+      withdraw: ['CHECK-THEN-ACT (atomicity)', 'Both threads check the old balance, both pass, both deduct → inconsistent balance.\nFix: make check+update one atomic critical section (synchronized / Lock).'],
+    };
+    const wpOut = document.getElementById('wp-out');
+    function renderWp(k) {
+      document.querySelectorAll('#wp button').forEach(b => b.classList.toggle('active', b.dataset.s === k));
+      const [label, why] = WP[k];
+      wpOut.className = 'demo-output bad';
+      wpOut.textContent = '→ ' + label + '\n\n' + why;
+    }
+    document.querySelectorAll('#wp button').forEach(b => b.addEventListener('click', () => renderWp(b.dataset.s)));
+    renderWp('counter');
+
+    // FLASHCARDS
+    const cards = [
+      ['When is a resource dangerous in concurrency?', 'Only when it is BOTH shared (reachable by more than one thread) AND mutable. Immutable or unshared data is safe.'],
+      ['What is a critical section?', 'The part of code that reads or modifies shared mutable data and therefore needs controlled access. It can be one statement or several related ones.'],
+      ['Why isn\'t count++ atomic?', 'It is three operations: read count, add 1, write back. Another thread can interleave between them, causing a lost update.'],
+      ['What is a race condition?', 'When program correctness depends on the unpredictable timing or ordering of threads. It is often non-deterministic — right sometimes, wrong other times.'],
+      ['What does atomicity mean?', 'An operation appears to other threads as one indivisible action; no thread sees a half-finished state.'],
+      ['What is the check-then-act problem?', 'The condition check and the action are separate, so another thread can change state in between (e.g. two withdrawals on the same balance).'],
+      ['What is a visibility problem?', 'One thread writes shared data but another isn\'t guaranteed to observe the new value, because there is no happens-before relationship.'],
+      ['What does volatile guarantee — and not?', 'Guarantees: visibility, ordering around the volatile access, and atomic reads/writes of that variable. It does NOT make compound ops like count++ atomic.'],
+      ['What is an ordering problem?', 'Compilers/JVM/CPU may reorder instructions; another thread can observe writes in an unexpected order (e.g. ready==true while data==0).'],
+      ['How do you publish data safely?', 'Use a volatile publication flag or synchronization: if a thread sees the volatile/monitor-released write, it also sees everything written before it.'],
+      ['Race condition vs thread interference?', 'Race condition = the broad correctness problem (depends on timing). Thread interference = the harmful overlap of operations itself. A lost update is both.'],
+      ['Which tool for an atomic counter vs a status flag?', 'Atomic counter → AtomicInteger. Simple visible status flag → volatile. Several statements atomic together → synchronized / Lock.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'A resource needs coordination when it is…', opts: ['Shared only', 'Mutable only', 'Both shared AND mutable', 'Neither'], ans: 2, why: 'Danger requires both: shared + mutable. Immutable or unshared state is safe.' },
+      { q: 'count++ is…', opts: ['One atomic operation', 'Read-modify-write (not atomic)', 'Thread-safe by default', 'Only a compiler hint'], ans: 1, why: 'It reads, adds 1, and writes back — three steps that can interleave.' },
+      { q: 'Two threads do 100k count++ each on a plain int. The result is…', opts: ['Always 200000', 'Always 100000', 'Often less than 200000, non-deterministic', 'A compile error'], ans: 2, why: 'Lost updates make it usually less than expected, and it varies run to run.' },
+      { q: 'A visibility problem means…', opts: ['A write never executed', 'Another thread may not observe the write', 'The program crashes', 'Two threads deadlock'], ans: 1, why: 'The write happened; without happens-before, another thread isn\'t guaranteed to see it.' },
+      { q: 'volatile guarantees all EXCEPT…', opts: ['Visibility of the variable', 'Ordering around its access', 'Atomic read/write of the variable', 'Atomic count++'], ans: 3, why: 'volatile does not make compound read-modify-write operations atomic.' },
+      { q: 'For an atomic increment, best choice is…', opts: ['volatile int', 'AtomicInteger.incrementAndGet()', 'A bigger int', 'Thread.sleep()'], ans: 1, why: 'AtomicInteger provides lock-free atomic updates; volatile alone does not.' },
+      { q: 'The check-then-act problem is fixed by…', opts: ['Making check and act one atomic section', 'Adding more threads', 'Using yield()', 'Ignoring the check'], ans: 0, why: 'The condition check and update must be one atomic critical section (synchronized/Lock or an atomic API).' },
+      { q: 'Reordering of instructions is…', opts: ['Never allowed', 'Allowed if single-thread semantics stay valid', 'Only on old CPUs', 'Caused by volatile'], ans: 1, why: 'Compilers/JVM/CPU may reorder as long as single-thread behavior is preserved; it can surprise other threads.' },
+      { q: 'synchronized provides…', opts: ['Only mutual exclusion', 'Only visibility', 'Mutual exclusion, visibility AND ordering', 'Nothing useful'], ans: 2, why: 'Monitor boundaries give all three — provided all threads use the same monitor.' },
+      { q: 'A lost update is an example of…', opts: ['Deadlock', 'Both a race condition and thread interference', 'A visibility-only issue', 'A compile error'], ans: 1, why: 'It is the harmful overlap (interference) whose result depends on timing (race condition).' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
