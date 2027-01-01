@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 52 notes: advanced locks in java.util.concurrent.locks — the Lock interface, ReentrantLock, ReadWriteLock, StampedLock, Semaphore and Condition — when to go beyond synchronized and which tool fits which coordination rule.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='26' text-anchor='middle' fill='white'%3E52%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Advanced Locks: ReentrantLock, ReadWriteLock, StampedLock, Semaphore &amp; Condition · Chapter 52</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Java Concurrency · Chapter 52</p>
+      <h1><em>explicit locks</em><br>beyond synchronized</h1>
+      <p class="lead"><code>synchronized</code> is the simple default — the JVM acquires the monitor on entry and releases it on exit, even on an exception. But it can't <b>try-and-fall-back</b>, <b>time out</b>, be <b>interrupted</b>, be <b>fair</b>, or hold <b>several wait sets</b>. <code>java.util.concurrent.locks</code> gives you explicit tools for exactly those needs — one per coordination rule.</p>
+      <div class="pills"><span class="pill v">Lock</span><span class="pill">ReentrantLock</span><span class="pill">ReadWriteLock</span><span class="pill o">StampedLock</span><span class="pill">Semaphore</span><span class="pill m">Condition</span></div>
+    </section>
+
+    <section id="why" data-label="Why go beyond">
+      <h2>1. Why Go Beyond <code>synchronized</code>?</h2>
+      <p class="section-lead">A synchronized block is simple and safe — the JVM handles release automatically, even if the block throws. But intrinsic locks can't express five things:</p>
+      <div class="rule">
+        <div><b>No try-and-fallback</b><span>With <code>synchronized</code> a thread just waits. There's no "try once; if unavailable, do something else."</span></div>
+        <div><b>No timed acquisition</b><span>You can't say "wait at most 2 seconds, then give up."</span></div>
+        <div><b>Not interruptible</b><span>A thread blocked entering a synchronized block can't respond to interruption.</span></div>
+        <div><b>No configurable fairness</b><span>Intrinsic locks expose no fairness policy; you can't favour the longest-waiting thread.</span></div>
+        <div class="hot"><b>One wait set only</b><span><code>wait/notify</code> share a single waiting set per monitor. A <code>Lock</code> can hold several <code>Condition</code> queues.</span></div>
+        <div class="mint-bg"><b>The explicit answer</b><span><code>Lock.tryLock()</code>, <code>tryLock(timeout)</code>, <code>lockInterruptibly()</code>, fair constructors, and <code>newCondition()</code> cover each gap.</span></div>
+      </div>
+    </section>
+
+    <section id="lock" data-label="Lock interface">
+      <h2>2. The <code>Lock</code> Interface &amp; Basic Pattern</h2>
+      <p class="section-lead"><code>java.util.concurrent.locks.Lock</code> separates acquisition and release into explicit method calls. The golden structural rule: <b>acquire before the <code>try</code>, release in the <code>finally</code></b>.</p>
+      <div class="code"><button class="copy" type="button" data-copy="basic">Copy</button><pre><code id="basic" class="language-java">Lock lock = new ReentrantLock();
+
+lock.lock();
+try {
+    // critical section
+} finally {
+    lock.unlock();      // ALWAYS release, even on exception
+}</code></pre></div>
+      <p>Key methods on the interface:</p>
+      <div class="code"><pre><code class="language-java">void      lock();
+void      lockInterruptibly() throws InterruptedException;
+boolean   tryLock();
+boolean   tryLock(long time, TimeUnit unit) throws InterruptedException;
+void      unlock();
+Condition newCondition();</code></pre></div>
+      <div class="callout warn"><p>The <code>finally</code> is not optional. If an exception occurs and <code>unlock()</code> is skipped, the lock stays held <b>forever</b> and every other thread blocks. Also don't put <code>lock()</code> <i>inside</i> the <code>try</code>: if acquisition itself fails before the lock is obtained, the <code>finally</code> must not call <code>unlock()</code>.</p></div>
+    </section>
+
+    <section id="reentrant" data-label="ReentrantLock">
+      <h2>3. <code>ReentrantLock</code> — The Workhorse</h2>
+      <p class="section-lead">The most commonly used <code>Lock</code>. It provides mutual exclusion plus reentrancy, timed and interruptible acquisition, optional fairness, condition variables, and diagnostics.</p>
+      <p><b>Reentrant</b> means the thread that already owns the lock can acquire it again without blocking itself. The lock tracks an <b>owner thread</b> plus a <b>hold count</b>:</p>
+      <div class="diagram">lock.lock();    // count = 1
+lock.lock();    // count = 2   (same thread — no block)
+
+lock.unlock();  // count = 1   (still held)
+lock.unlock();  // count = 0   (released — now available to others)</div>
+      <p>The lock becomes available to another thread <b>only when the hold count reaches zero</b>. This is what lets one lock-protected method safely call another that uses the same lock:</p>
+      <div class="code"><button class="copy" type="button" data-copy="reent">Copy</button><pre><code id="reent" class="language-java">class BankAccount {
+    private int balance;
+    private final ReentrantLock lock = new ReentrantLock();
+
+    public void deposit(int amount) {
+        lock.lock();
+        try {
+            validateAmount(amount);   // re-acquires the SAME lock
+            balance += amount;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void validateAmount(int amount) {
+        lock.lock();                  // count goes to 2 — no deadlock
+        try {
+            if (amount <= 0)
+                throw new IllegalArgumentException("Amount must be positive");
+        } finally {
+            lock.unlock();
+        }
+    }
+}</code></pre></div>
+      <div class="callout mint"><p><code>synchronized</code> is reentrant too, so reentrancy alone isn't why you'd pick <code>ReentrantLock</code>. Its real advantages are the extra acquisition modes, fairness and condition management below.</p></div>
+    </section>
+
+    <section id="trylock" data-label="tryLock & timing">
+      <h2>4. <code>tryLock</code>, Timed Acquisition &amp; Interruptible Locking</h2>
+      <p class="section-lead">These three methods are the reason <code>ReentrantLock</code> exists. Each handles a situation plain <code>synchronized</code> cannot.</p>
+      <h3><code>tryLock()</code> — try once, fall back</h3>
+      <div class="code"><button class="copy" type="button" data-copy="try1">Copy</button><pre><code id="try1" class="language-java">if (lock.tryLock()) {           // true = acquired, false = unavailable
+    try {
+        performCriticalWork();
+    } finally {
+        lock.unlock();
+    }
+} else {
+    performFallbackWork();      // don't block — do something else
+}</code></pre></div>
+      <h3><code>tryLock(time, unit)</code> — wait, but not forever</h3>
+      <div class="code"><button class="copy" type="button" data-copy="try2">Copy</button><pre><code id="try2" class="language-java">if (lock.tryLock(2, TimeUnit.SECONDS)) {   // waits up to 2s
+    try {
+        performCriticalWork();
+    } finally {
+        lock.unlock();
+    }
+} else {
+    performFallbackWork();                  // timed out
+}</code></pre></div>
+      <h3><code>lockInterruptibly()</code> — responds to interruption</h3>
+      <div class="code"><button class="copy" type="button" data-copy="try3">Copy</button><pre><code id="try3" class="language-java">try {
+    lock.lockInterruptibly();   // a waiting thread CAN be interrupted here
+    try {
+        performCriticalWork();
+    } finally {
+        lock.unlock();
+    }
+} catch (InterruptedException e) {
+    Thread.currentThread().interrupt();   // restore the flag
+}</code></pre></div>
+      <div class="callout"><p>The three outcomes of timed <code>tryLock</code>: lock becomes free in time → acquire, return <code>true</code>; timeout expires → return <code>false</code>; thread is interrupted while waiting → throw <code>InterruptedException</code>. Useful for cancellable tasks and shutdown-sensitive systems.</p></div>
+    </section>
+
+    <section id="diagnostics" data-label="Fairness & diagnostics">
+      <h2>5. Fairness &amp; Diagnostic Methods</h2>
+      <p class="section-lead">A <code>ReentrantLock</code> is <b>non-fair by default</b>. Pass <code>true</code> to the constructor for a fair lock.</p>
+      <div class="boxes">
+        <div class="box-col"><h4>Non-fair (default) — "barging"</h4>
+          <div class="code"><pre><code class="language-java">new ReentrantLock();
+// a newly arriving thread may
+// acquire before longer-waiting
+// ones → better throughput</code></pre></div>
+        </div>
+        <div class="box-col"><h4>Fair — approximately arrival order</h4>
+          <div class="code"><pre><code class="language-java">new ReentrantLock(true);
+// favours the longest-waiting
+// thread → lower starvation,
+// usually lower throughput</code></pre></div>
+        </div>
+      </div>
+      <p>Fairness is a policy trade-off, not strict FIFO — thread scheduling and untimed <code>tryLock()</code> can still barge. Use it only when starvation risk or predictable order matters more than throughput. Diagnostic/observation methods also exist:</p>
+      <div class="code"><pre><code class="language-java">lock.isLocked();                  // does any thread hold it?
+lock.isHeldByCurrentThread();     // do I own it? (great for assertions)
+lock.getHoldCount();              // how many times have I acquired it?
+lock.hasQueuedThreads();          // are threads waiting?
+lock.getQueueLength();            // estimate of waiters</code></pre></div>
+      <div class="callout warn"><p>These are for <b>monitoring, testing and assertions only</b>. Don't build correctness on <code>isLocked()</code> — the observed state can change immediately after you check it (a classic check-then-act race). When an action depends on actually acquiring the lock, use <code>tryLock()</code>.</p></div>
+    </section>
+
+    <section id="readwrite" data-label="ReadWriteLock">
+      <h2>6. <code>ReadWriteLock</code> — Many Readers, One Writer</h2>
+      <p class="section-lead">A single exclusive lock is wasteful when most access is read-only. A <code>ReadWriteLock</code> splits access into a shared <b>read lock</b> and an exclusive <b>write lock</b>.</p>
+      <div class="diagram">Multiple readers    → allowed together
+One writer          → allowed alone
+Reader WITH writer  → NOT allowed
+Multiple writers    → NOT allowed</div>
+      <div class="code"><button class="copy" type="button" data-copy="rw">Copy</button><pre><code id="rw" class="language-java">class SharedData {
+    private int value;
+    private final ReadWriteLock rwLock = new ReentrantReadWriteLock();
+    private final Lock readLock  = rwLock.readLock();
+    private final Lock writeLock = rwLock.writeLock();
+
+    public int read() {
+        readLock.lock();          // shared — many readers at once
+        try {
+            return value;
+        } finally {
+            readLock.unlock();
+        }
+    }
+
+    public void write(int newValue) {
+        writeLock.lock();         // exclusive — blocks all others
+        try {
+            value = newValue;
+        } finally {
+            writeLock.unlock();
+        }
+    }
+}</code></pre></div>
+      <div class="callout"><p><b>Why readers need a lock at all:</b> not to protect readers from each other, but to coordinate readers with writers. Without a read lock, a writer could modify fields <i>midway</i> through a reader's multi-field read, so the reader sees an inconsistent combination. The read lock blocks writers until the reader finishes.</p></div>
+      <p><b>When it helps:</b> reads far outnumber writes, reads take long enough for concurrency to matter, state is shared by many threads, writes must stay exclusive — caches, config snapshots, lookup tables, read-heavy registries. <b>When it doesn't:</b> very short critical sections, frequent writes, low contention — the lock-management overhead can exceed the benefit. <i>Measure, don't assume.</i></p>
+    </section>
+
+    <section id="downgrade" data-label="Downgrade / upgrade">
+      <h2>7. Lock Downgrading &amp; Upgrading</h2>
+      <p class="section-lead">Both read and write locks are reentrant. A thread holding the <b>write</b> lock may also acquire the <b>read</b> lock — this enables safe <b>downgrading</b> (write → read). The reverse is <b>not</b> safe.</p>
+      <div class="boxes">
+        <div class="box-col"><h4>✓ Downgrade: write → read</h4>
+          <div class="code"><pre><code class="language-java">writeLock.lock();
+try {
+    value = 100;
+    readLock.lock();   // acquire read
+                       // WHILE holding write
+} finally {
+    writeLock.unlock();// drop write, keep read
+}
+try {
+    System.out.println(value);
+} finally {
+    readLock.unlock();
+}</code></pre></div>
+        </div>
+        <div class="box-col"><h4>✗ Upgrade: read → write (deadlock)</h4>
+          <div class="code"><pre><code class="language-java">readLock.lock();
+try {
+    writeLock.lock();  // DEADLOCK RISK
+} finally {
+    readLock.unlock();
+}
+// many threads holding read
+// all wait for write → none
+// can release → stuck</code></pre></div>
+        </div>
+      </div>
+      <div class="callout mint"><p>Acquiring the read lock before releasing the write lock (downgrade) stops another writer from changing the state in between. To go the other way, <b>release the read lock, acquire the write lock, then re-check the state</b> — another thread may have changed it during the gap.</p></div>
+    </section>
+
+    <section id="stamped" data-label="StampedLock">
+      <h2>8. <code>StampedLock</code> — Optimistic Reads</h2>
+      <p class="section-lead">An advanced utility for strongly read-dominated workloads. Lock operations return a <code>long</code> <b>stamp</b> — a token for that acquisition — which you must pass back to release or convert. It has three modes:</p>
+      <div class="code"><pre><code class="language-java">long stamp = lock.writeLock();   try { ... } finally { lock.unlockWrite(stamp); }
+long stamp = lock.readLock();    try { ... } finally { lock.unlockRead(stamp); }
+long stamp = lock.tryOptimisticRead();   // no lock taken — validate afterwards</code></pre></div>
+      <p>Its distinctive feature is <b>optimistic reading</b>: assume no writer interferes, copy the fields into locals, then validate. Fall back to a real read lock only if validation fails.</p>
+      <div class="code"><button class="copy" type="button" data-copy="opt">Copy</button><pre><code id="opt" class="language-java">class Point {
+    private double x, y;
+    private final StampedLock lock = new StampedLock();
+
+    public double distanceFromOrigin() {
+        long stamp = lock.tryOptimisticRead();   // 1. optimistic stamp
+        double currentX = x, currentY = y;        // 2. copy fields to locals
+
+        if (!lock.validate(stamp)) {              // 3. did a writer intervene?
+            stamp = lock.readLock();              // 4. fall back to real read lock
+            try {
+                currentX = x;
+                currentY = y;
+            } finally {
+                lock.unlockRead(stamp);
+            }
+        }
+        return Math.sqrt(currentX * currentX + currentY * currentY);
+    }
+
+    public void write(int newValue) {
+        long stamp = lock.writeLock();
+        try { x = newValue; } finally { lock.unlockWrite(stamp); }
+    }
+}</code></pre></div>
+      <div class="callout warn"><p>Two traps. <b>Always copy the shared fields <i>before</i> validating</b>, and don't re-read them after — a writer may change them later. And <b><code>StampedLock</code> is NOT reentrant</b>: calling <code>writeLock()</code> twice on the same thread can deadlock. Passing an invalid stamp throws <code>IllegalMonitorStateException</code>. Prefer <code>ReentrantReadWriteLock</code> unless profiling proves optimistic reads pay off.</p></div>
+    </section>
+
+    <section id="semaphore" data-label="Semaphore">
+      <h2>9. <code>Semaphore</code> — Limiting Concurrency</h2>
+      <p class="section-lead">A semaphore maintains a number of <b>permits</b>. A thread must <code>acquire()</code> a permit before entering the limited region and <code>release()</code> it afterward. With <i>N</i> permits, at most <i>N</i> threads proceed concurrently.</p>
+      <div class="code"><button class="copy" type="button" data-copy="sem">Copy</button><pre><code id="sem" class="language-java">class ExternalServiceClient {
+    private final Semaphore permits = new Semaphore(10);   // 10 at a time
+
+    public String callService() throws InterruptedException {
+        permits.acquire();           // waits if no permit is free
+        try {
+            return performRequest();
+        } finally {
+            permits.release();       // hand the permit back
+        }
+    }
+}</code></pre></div>
+      <table>
+        <thead><tr><th>Form</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>new Semaphore(1)</code></td><td><b>Binary</b> — resembles mutual exclusion, but no owner, no reentrancy</td></tr>
+          <tr><td><code>new Semaphore(5)</code></td><td><b>Counting</b> — up to 5 permits held at once (connection pools, device limits)</td></tr>
+          <tr><td><code>new Semaphore(3, true)</code></td><td><b>Fair</b> — serves queued acquirers roughly in arrival order</td></tr>
+          <tr><td><code>tryAcquire()</code> / <code>tryAcquire(2, SECONDS)</code></td><td>Immediate / timed attempt — fallback logic when capacity is unavailable</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn"><p>A semaphore does <b>not</b> track ownership the way a lock does. <i>Any</i> thread can call <code>release()</code>, and an incorrect extra release can inflate the permit count beyond its intended level. Balanced permit management is the application's responsibility. Use a <code>Lock</code> for ownership-based mutual exclusion; use a semaphore when the permit model is the actual requirement. It limits <i>concurrent access</i> — it is not by itself a requests-per-second rate limiter.</p></div>
+    </section>
+
+    <section id="condition" data-label="Condition">
+      <h2>10. <code>Condition</code> — wait/notify for Explicit Locks</h2>
+      <p class="section-lead">A <code>Condition</code> is the <code>Lock</code> equivalent of <code>wait/notify</code>. Obtain it from a lock with <code>newCondition()</code>; the current thread must <b>hold the lock</b> to call its methods.</p>
+      <table>
+        <thead><tr><th>Monitor method</th><th><code>Condition</code> method</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><code>wait()</code></td><td><code>await()</code></td><td>Atomically releases the lock, waits, re-acquires before returning</td></tr>
+          <tr><td><code>notify()</code></td><td><code>signal()</code></td><td>Wakes one waiting thread</td></tr>
+          <tr><td><code>notifyAll()</code></td><td><code>signalAll()</code></td><td>Wakes all waiting threads</td></tr>
+        </tbody>
+      </table>
+      <p>The headline advantage over intrinsic monitors: <b>one lock can have several condition queues</b>, so producers and consumers wait on different conditions and you never wake an unrelated waiter.</p>
+      <div class="code"><button class="copy" type="button" data-copy="cond">Copy</button><pre><code id="cond" class="language-java">class BoundedBuffer&lt;T&gt; {
+    private final Queue&lt;T&gt; queue = new ArrayDeque&lt;&gt;();
+    private final int capacity;
+    private final ReentrantLock lock = new ReentrantLock();
+    private final Condition notEmpty = lock.newCondition();   // consumers wait here
+    private final Condition notFull  = lock.newCondition();   // producers wait here
+
+    BoundedBuffer(int capacity) { this.capacity = capacity; }
+
+    public void put(T item) throws InterruptedException {
+        lock.lockInterruptibly();
+        try {
+            while (queue.size() == capacity) {   // WHILE, not if
+                notFull.await();
+            }
+            queue.add(item);
+            notEmpty.signal();                   // a consumer can proceed
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public T take() throws InterruptedException {
+        lock.lockInterruptibly();
+        try {
+            while (queue.isEmpty()) {
+                notEmpty.await();
+            }
+            T item = queue.remove();
+            notFull.signal();                    // a producer can proceed
+            return item;
+        } finally {
+            lock.unlock();
+        }
+    }
+}</code></pre></div>
+      <div class="callout warn"><p>The same monitor rules carry over: call condition methods only while holding the lock (else <code>IllegalMonitorStateException</code>), and <b>always <code>await()</code> inside a <code>while</code> loop</b> — spurious wakeups are permitted, and a signal means "state may have changed", not "the predicate is now true". The shared-state predicate is the source of truth. In production, prefer an existing <code>BlockingQueue</code> unless you need custom behaviour.</p></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Optimistic read hand-off</h3>
+        <p class="section-lead" style="margin-top:6px">Step through a <code>StampedLock</code> optimistic read and watch whether validation succeeds.</p>
+        <div class="demo-controls" id="opt-demo">
+          <button type="button" data-step="0" class="active">tryOptimisticRead()</button>
+          <button type="button" data-step="1">copy x, y to locals</button>
+          <button type="button" data-step="2a">validate → no writer ✓</button>
+          <button type="button" data-step="2b">validate → writer ran ✗</button>
+          <button type="button" data-step="3">fall back: readLock()</button>
+        </div>
+        <div class="demo-output" id="opt-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Which tool fits?</h3>
+        <p class="section-lead" style="margin-top:6px">Pick a requirement and see which lock expresses it.</p>
+        <div class="demo-controls" id="pick">
+          <button type="button" data-s="timeout" class="active">"wait at most 2s, then fall back"</button>
+          <button type="button" data-s="readheavy">"many readers, rare writes"</button>
+          <button type="button" data-s="limit">"at most 10 threads in this region"</button>
+          <button type="button" data-s="predicate">"wait until the queue is not empty"</button>
+          <button type="button" data-s="simple">"plain mutual exclusion, nothing fancy"</button>
+        </div>
+        <div class="demo-output" id="pick-out"></div>
+      </div>
+    </section>
+
+    <section id="choosing" data-label="Choosing">
+      <h2>11. Choosing the Correct Tool</h2>
+      <table>
+        <thead><tr><th>Tool</th><th>Main purpose</th><th>Key characteristic</th></tr></thead>
+        <tbody>
+          <tr><td><code>synchronized</code></td><td>Basic mutual exclusion</td><td>Automatic acquisition &amp; release — the best default</td></tr>
+          <tr><td><code>ReentrantLock</code></td><td>Flexible exclusive locking</td><td>Try, timeout, interruption, fairness</td></tr>
+          <tr><td><code>ReentrantReadWriteLock</code></td><td>Read-heavy shared state</td><td>Concurrent readers, exclusive writer</td></tr>
+          <tr><td><code>StampedLock</code></td><td>Optimised read-heavy access</td><td>Optimistic reads with validation; not reentrant</td></tr>
+          <tr><td><code>Semaphore</code></td><td>Limit concurrency</td><td>Configurable number of permits</td></tr>
+          <tr><td><code>Condition</code></td><td>Wait for state changes</td><td>Multiple wait sets per explicit lock</td></tr>
+        </tbody>
+      </table>
+      <div class="callout mint"><p><b>Final takeaway:</b> advanced locking isn't about replacing <code>synchronized</code> everywhere. Each tool expresses a different coordination rule. Choose the <b>simplest</b> mechanism that accurately represents the shared-state rule — more control also means more responsibility on you.</p></div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>12. One-Screen Recap</h2>
+      <div class="rule">
+        <div><b>Lock pattern</b><span>Acquire before <code>try</code>, release in <code>finally</code>. Never leave a lock held on an exception path.</span></div>
+        <div class="hot"><b>ReentrantLock</b><span>Reentrant (owner + hold count), plus tryLock, timed tryLock, lockInterruptibly, fairness, diagnostics.</span></div>
+        <div><b>ReadWriteLock</b><span>Many readers OR one writer. Downgrade (write→read) is safe; upgrade (read→write) risks deadlock.</span></div>
+        <div class="mint-bg"><b>StampedLock</b><span>Optimistic read: copy fields, validate(stamp), fall back to readLock if invalid. NOT reentrant.</span></div>
+        <div><b>Semaphore</b><span>N permits limit concurrency. No ownership — any thread can release. Binary ≠ a real lock.</span></div>
+        <div><b>Condition</b><span>await/signal/signalAll = wait/notify for Locks. Hold the lock; always await in a while loop. Multiple queues per lock.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of advanced locks.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 53: Java Locks (ReentrantLock, ReadWriteLock, StampedLock, Semaphore &amp; Condition). Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // OPTIMISTIC READ DEMO
+    const OPT = {
+      '0':  ['', 'long stamp = lock.tryOptimisticRead();\n\nNo lock is taken. We just get a stamp that captures\nthe current write-lock state. Cheap — no blocking.'],
+      '1':  ['', 'double currentX = x;\ndouble currentY = y;\n\nCopy the shared fields into locals. A writer could\nstill run during this copy — that is what validate checks.'],
+      '2a': ['good', 'lock.validate(stamp) → true\n\nNo writer acquired the write lock since the stamp.\nThe local snapshot is consistent → use it directly.\nNo read lock was ever needed. Fastest path. ✓'],
+      '2b': ['bad',  'lock.validate(stamp) → false\n\nA writer DID acquire the write lock in between.\nThe optimistic snapshot may be inconsistent →\nwe must fall back to a real read lock.'],
+      '3':  ['', 'stamp = lock.readLock();\ntry { currentX = x; currentY = y; }\nfinally { lock.unlockRead(stamp); }\n\nPessimistic re-read under a proper shared read lock —\nnow the values are guaranteed consistent.'],
+    };
+    const optOut = document.getElementById('opt-out');
+    function renderOpt(step) {
+      document.querySelectorAll('#opt-demo button').forEach(b => b.classList.toggle('active', b.dataset.step === step));
+      optOut.className = 'demo-output ' + (OPT[step][0] || '');
+      optOut.textContent = OPT[step][1];
+    }
+    document.querySelectorAll('#opt-demo button').forEach(b => b.addEventListener('click', () => renderOpt(b.dataset.step)));
+    renderOpt('0');
+
+    // TOOL PICKER
+    const PICK = {
+      timeout:   ['good', 'ReentrantLock.tryLock(2, TimeUnit.SECONDS)', 'Timed acquisition is exactly what synchronized cannot do. tryLock with a timeout waits up to the limit, then returns false so you can run fallback logic.'],
+      readheavy: ['good', 'ReentrantReadWriteLock', 'Many readers can hold the read lock together; a writer takes the exclusive write lock. Ideal when reads greatly outnumber writes and take real time. (StampedLock if profiling shows read locking is the bottleneck.)'],
+      limit:     ['good', 'Semaphore(10)', 'A semaphore with 10 permits lets at most 10 threads into the region concurrently — a permit model, not ownership-based mutual exclusion.'],
+      predicate: ['good', 'Condition (lock.newCondition())', 'A thread must wait until a state predicate holds. Use a Condition: await() inside a while loop, and signal() when another thread changes the state.'],
+      simple:    ['good', 'synchronized', 'No timeout, no interruption, one wait set, automatic release — synchronized is the simplest correct choice. Don\'t reach for an explicit lock without a specific reason.'],
+    };
+    const pickOut = document.getElementById('pick-out');
+    function renderPick(k) {
+      document.querySelectorAll('#pick button').forEach(b => b.classList.toggle('active', b.dataset.s === k));
+      const [cls, label, why] = PICK[k];
+      pickOut.className = 'demo-output ' + cls;
+      pickOut.textContent = '→ ' + label + '\n\n' + why;
+    }
+    document.querySelectorAll('#pick button').forEach(b => b.addEventListener('click', () => renderPick(b.dataset.s)));
+    renderPick('timeout');
+
+    // FLASHCARDS
+    const cards = [
+      ['Name three things synchronized cannot do.', 'Try-and-fall-back (tryLock), timed acquisition (tryLock with timeout), interruptible acquisition (lockInterruptibly), configurable fairness, and multiple wait sets (Conditions).'],
+      ['What is the correct Lock usage pattern?', 'Acquire before the try block; release in finally: lock.lock(); try { ... } finally { lock.unlock(); }. Never leave a lock held on an exception path.'],
+      ['What does "reentrant" mean?', 'The thread that already owns the lock can acquire it again without blocking itself. The lock tracks an owner and a hold count; it frees only when the count hits zero.'],
+      ['tryLock() vs tryLock(time, unit)?', 'tryLock() attempts once and returns immediately (true/false). tryLock(time, unit) waits up to the timeout; returns false on timeout, throws InterruptedException if interrupted.'],
+      ['Is ReentrantLock fair by default?', 'No — it is non-fair (barging) by default for better throughput. new ReentrantLock(true) creates a fair lock that roughly favours the longest-waiting thread.'],
+      ['Why not use isLocked() for business logic?', 'The observed state can change immediately after you check it (check-then-act race). isLocked()/getHoldCount() are for monitoring and assertions only; use tryLock() when the action depends on acquiring.'],
+      ['ReadWriteLock core rule?', 'Multiple readers together, or one writer alone. A reader cannot coexist with a writer, and writers are mutually exclusive.'],
+      ['Downgrade vs upgrade in ReadWriteLock?', 'Downgrade (write→read) is safe: acquire the read lock while still holding write, then release write. Upgrade (read→write) risks deadlock — release read, acquire write, then re-check state.'],
+      ['What makes StampedLock special?', 'Optimistic reads: tryOptimisticRead() takes no lock, you copy fields then validate(stamp). If a writer intervened, fall back to a real readLock(). Great for read-dominated workloads.'],
+      ['Biggest StampedLock caveat?', 'It is NOT reentrant — acquiring the same lock twice on one thread can deadlock. Also, copy fields before validating and don\'t re-read after; invalid stamps throw IllegalMonitorStateException.'],
+      ['How does a Semaphore differ from a lock?', 'It holds N permits and limits concurrency, not ownership. Any thread can release() (even one that didn\'t acquire), so an extra release can inflate the permit count. No reentrancy.'],
+      ['Condition methods vs monitor methods?', 'await() = wait(), signal() = notify(), signalAll() = notifyAll(). You must hold the lock to call them, and a lock can have multiple Condition queues (its key advantage).'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'Which can synchronized NOT do?', opts: ['Mutual exclusion', 'Timed / interruptible acquisition & multiple wait sets', 'Automatic release', 'Reentrancy'], ans: 1, why: 'synchronized is reentrant and auto-releasing, but has no timeout, no interruptible wait, and only one wait set.' },
+      { q: 'Where should lock.unlock() go?', opts: ['End of the try block', 'In a finally block', 'Right after lock()', 'It is automatic'], ans: 1, why: 'Release in finally so the lock is freed even if the critical section throws.' },
+      { q: 'A reentrant lock becomes available to others when…', opts: ['unlock() is called once', 'The hold count reaches zero', 'The thread sleeps', 'Never'], ans: 1, why: 'Each lock() increments the hold count; it must be matched by unlock()s back to zero.' },
+      { q: 'tryLock(2, TimeUnit.SECONDS) returns false when…', opts: ['It acquires the lock', 'The timeout expires without acquiring', 'It is interrupted', 'Always'], ans: 1, why: 'Acquired → true; timeout → false; interrupted → InterruptedException.' },
+      { q: 'A ReentrantLock is, by default…', opts: ['Fair', 'Non-fair (barging)', 'Read-write', 'Optimistic'], ans: 1, why: 'Non-fair by default for throughput; pass true to the constructor for fairness.' },
+      { q: 'ReadWriteLock allows…', opts: ['Readers and a writer together', 'Many readers OR one writer, never both', 'Only one reader at a time', 'Many writers'], ans: 1, why: 'Reads share; writes are exclusive and cannot overlap readers or other writers.' },
+      { q: 'In a ReadWriteLock, which is safe?', opts: ['Upgrade read→write directly', 'Downgrade write→read', 'Both', 'Neither'], ans: 1, why: 'Downgrading is safe; upgrading directly risks deadlock when several threads hold read locks.' },
+      { q: 'StampedLock optimistic read works by…', opts: ['Taking a read lock first', 'Reading, then validate(stamp); fall back if invalid', 'Blocking all writers', 'Using synchronized'], ans: 1, why: 'tryOptimisticRead takes no lock; you copy fields then validate, falling back to readLock() only if a writer intervened.' },
+      { q: 'A key danger of StampedLock is that it…', opts: ['Is too slow', 'Is NOT reentrant', 'Has no write lock', 'Cannot read'], ans: 1, why: 'Re-acquiring the same StampedLock on one thread can deadlock — unlike ReentrantReadWriteLock.' },
+      { q: 'Compared with a lock, a Semaphore…', opts: ['Tracks an owner thread', 'Limits concurrency via permits with no ownership', 'Is always binary', 'Is reentrant'], ans: 1, why: 'It counts permits; any thread may release, and it provides no ownership or reentrancy.' },
+      { q: 'Condition.await() must be called…', opts: ['Anywhere', 'While holding the associated lock, inside a while loop', 'Only once', 'Without a lock'], ans: 1, why: 'You must own the lock (else IllegalMonitorStateException), and re-check the predicate in a while loop for spurious wakeups.' },
+      { q: "A Condition's advantage over wait/notify is…", opts: ['It is faster', 'One lock can have multiple wait sets', 'It needs no lock', 'It never blocks'], ans: 1, why: 'Separate Conditions (e.g. notFull / notEmpty) let you wake exactly the right group of waiters.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
