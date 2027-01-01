@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 55 notes: the Executor Framework in Java — separating task submission from execution, Runnable vs Callable, Future, execute vs submit, lifecycle (shutdown/awaitTermination), invokeAll/invokeAny, ThreadPoolExecutor internals, work queues, factory pools, scheduling, and rejection policies.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='26' text-anchor='middle' fill='white'%3E55%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>The Executor Framework: Thread Pools, Future, Callable &amp; ThreadPoolExecutor · Chapter 55</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Java Concurrency · Chapter 55</p>
+      <h1><em>submit a task</em><br>not a thread</h1>
+      <p class="lead">Creating a <code>new Thread()</code> per task is like hiring a new chef for every order and firing them after one dish. The <b>Executor Framework</b> is Java's built-in answer: you <i>submit tasks</i> and let a thread pool decide how, when, and on which thread they run — with reuse, queuing, results, cancellation, scheduling and overload handling built in.</p>
+      <div class="pills"><span class="pill v">ExecutorService</span><span class="pill">Runnable / Callable</span><span class="pill m">Future</span><span class="pill">ThreadPoolExecutor</span><span class="pill o">rejection policy</span><span class="pill">scheduling</span></div>
+    </section>
+
+    <section id="why" data-label="Why not manual">
+      <h2>1. Why Manual Threads Don't Scale</h2>
+      <p class="section-lead">Creating a thread per task works for a demo but breaks in production. The code becomes responsible for defining the task, deciding how it runs, creating the thread, and managing its lifecycle — all at once.</p>
+      <div class="rule">
+        <div><b>Threads cost resources</b><span>Each platform thread maps to an OS thread — native stack memory, JVM/OS bookkeeping, scheduling.</span></div>
+        <div><b>Context-switching overhead</b><span>Too many runnable threads competing for few cores wastes CPU on switching, not work.</span></div>
+        <div><b>Creation has a cost</b><span>Spinning up and tearing down an OS thread is far pricier than a method call — paid per task.</span></div>
+        <div><b>No reuse</b><span>A manual thread runs one task and dies; the next task needs a brand-new thread.</span></div>
+        <div class="hot"><b>No upper bound</b><span>Nothing stops <code>for(r : requests) new Thread(...).start()</code> from spawning thousands until OOM.</span></div>
+        <div><b>Hard lifecycle</b><span>After <code>start()</code> you coordinate completion, interruption and shutdown by hand — <code>join</code>/<code>interrupt</code> aren't a system.</span></div>
+      </div>
+    </section>
+
+    <section id="what" data-label="What it is">
+      <h2>2. Separate Submission From Execution</h2>
+      <p class="section-lead">The framework's central idea: <b>separate task submission from task execution</b>. You describe <i>what</i> to run; the executor decides <i>how and when</i>.</p>
+      <div class="boxes">
+        <div class="box-col"><h4>Without an executor</h4>
+          <div class="code"><pre><code class="language-java">Thread t = new Thread(
+    () -> processOrder(order));
+t.start();
+// code decides what, which
+// thread, and when to create it</code></pre></div>
+        </div>
+        <div class="box-col"><h4>With an executor</h4>
+          <div class="code"><pre><code class="language-java">executor.execute(
+    () -> processOrder(order));
+// code only SUBMITS the task;
+// the executor decides when &
+// on which worker it runs</code></pre></div>
+        </div>
+      </div>
+      <div class="diagram">Task (Runnable or Callable)
+        ↓
+Executor / ExecutorService
+        ↓
+Task Queue
+        ↓
+Worker Threads
+        ↓
+Task Execution</div>
+      <div class="callout"><p>A <b>thread</b> is a low-level execution unit. An <b>executor</b> is a higher-level abstraction that manages task execution using threads. The submitted task can run immediately, wait in a queue, run on an existing worker, spawn a new worker, or be rejected because the system is overloaded.</p></div>
+    </section>
+
+    <section id="fixed" data-label="First example">
+      <h2>3. First Example: Fixed Thread Pool</h2>
+      <div class="code"><button class="copy" type="button" data-copy="fixed">Copy</button><pre><code id="fixed" class="language-java">ExecutorService executor = Executors.newFixedThreadPool(2);
+
+for (int i = 1; i &lt;= 5; i++) {
+    int taskId = i;
+    executor.execute(() ->
+        System.out.println("Task " + taskId + " run by "
+            + Thread.currentThread().getName()));
+}
+executor.shutdown();</code></pre></div>
+      <div class="diagram">Two worker threads
+      +
+Five independent tasks
+      =
+Threads REUSED across multiple tasks</div>
+      <p>A pool of two workers is created; five tasks are submitted; at most two run at once; the rest wait in the work queue; a worker picks the next task after finishing one. The output order is <b>not guaranteed</b> — tasks run concurrently. <code>shutdown()</code> stops new submissions and lets accepted tasks finish.</p>
+    </section>
+
+    <section id="interfaces" data-label="The interfaces">
+      <h2>4. <code>Executor</code> &amp; <code>ExecutorService</code></h2>
+      <p class="section-lead"><code>Executor</code> is the smallest abstraction — a single method. The same <code>Runnable</code> can run on different implementations very differently.</p>
+      <div class="code"><button class="copy" type="button" data-copy="exec">Copy</button><pre><code id="exec" class="language-java">public interface Executor {
+    void execute(Runnable command);   // what, not where/when/which thread
+}
+
+class DirectExecutor implements Executor {        // runs in the caller's thread
+    public void execute(Runnable c) { c.run(); }
+}
+class NewThreadExecutor implements Executor {     // a fresh thread per task
+    public void execute(Runnable c) { new Thread(c).start(); }
+}</code></pre></div>
+      <p><code>ExecutorService</code> extends <code>Executor</code> and adds practical task management: results, cancellation, bulk operations and lifecycle.</p>
+      <div class="diagram">ExecutorService = task execution
+                + task results
+                + task cancellation
+                + bulk task operations
+                + lifecycle management
+
+Key methods: execute, submit, invokeAll, invokeAny,
+             shutdown, shutdownNow, awaitTermination</div>
+      <div class="callout mint"><p>Hierarchy: <code>Executor → ExecutorService → AbstractExecutorService → ThreadPoolExecutor</code> (and <code>ScheduledExecutorService → ScheduledThreadPoolExecutor</code> for scheduling). A thread pool is just <i>one</i> implementation of the <code>Executor</code> abstraction.</p></div>
+    </section>
+
+    <section id="execute-submit" data-label="execute vs submit">
+      <h2>5. <code>execute()</code> vs <code>submit()</code></h2>
+      <p class="section-lead"><code>execute()</code> is fire-and-forget; <code>submit()</code> returns a <code>Future</code> that represents the task — giving you results, completion tracking and cancellation.</p>
+      <table>
+        <thead><tr><th>Feature</th><th><code>execute()</code></th><th><code>submit()</code></th></tr></thead>
+        <tbody>
+          <tr><td>Accepted task</td><td><code>Runnable</code></td><td><code>Runnable</code> or <code>Callable</code></td></tr>
+          <tr><td>Return value</td><td>Nothing</td><td><code>Future</code></td></tr>
+          <tr><td>Per-task cancellation</td><td>No</td><td>Yes (via <code>Future</code>)</td></tr>
+          <tr><td>Completion tracking</td><td>No handle</td><td>Through the <code>Future</code></td></tr>
+          <tr><td>Task exception</td><td>Reaches the worker's uncaught-exception handler</td><td>Stored in the <code>Future</code>, surfaced by <code>get()</code></td></tr>
+          <tr><td>Typical use</td><td>Fire-and-forget</td><td>Result, cancellation or completion tracking</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="runnable-callable" data-label="Runnable vs Callable">
+      <h2>6. <code>Runnable</code> vs <code>Callable</code></h2>
+      <div class="boxes">
+        <div class="box-col"><h4>Runnable — no result</h4>
+          <div class="code"><pre><code class="language-java">Runnable task = () -> {
+    System.out.println("Processing");
+};
+// void run(); cannot declare
+// checked exceptions;
+// works with execute() & submit()</code></pre></div>
+        </div>
+        <div class="box-col"><h4>Callable&lt;V&gt; — returns a value</h4>
+          <div class="code"><pre><code class="language-java">Callable&lt;Integer&gt; task = () -> {
+    Thread.sleep(500);
+    return 100;
+};
+// V call() throws Exception;
+// submit / invokeAll / invokeAny</code></pre></div>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Feature</th><th><code>Runnable</code></th><th><code>Callable&lt;V&gt;</code></th></tr></thead>
+        <tbody>
+          <tr><td>Method</td><td><code>run()</code></td><td><code>call()</code></td></tr>
+          <tr><td>Return value</td><td>No</td><td>Yes</td></tr>
+          <tr><td>Checked exceptions</td><td>Cannot declare</td><td>Can declare</td></tr>
+          <tr><td>Passed to <code>execute()</code></td><td>Yes</td><td>No</td></tr>
+          <tr><td>Passed to <code>submit()</code></td><td>Yes</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><p>Submitting a <code>Runnable</code> with <code>submit()</code> still returns a <code>Future&lt;?&gt;</code> — <code>future.get()</code> returns <code>null</code> on success. You can also submit a <code>Runnable</code> with a predefined result: <code>submit(runnable, "SUCCESS")</code>.</p></div>
+    </section>
+
+    <section id="future" data-label="Future">
+      <h2>7. <code>Future</code> — A Handle to an Async Result</h2>
+      <p class="section-lead">A <code>Future</code> is a handle to the result or completion state of an asynchronous task. The task is submitted now and may finish later; the <code>Future</code> represents its pending result.</p>
+      <div class="code"><button class="copy" type="button" data-copy="fut">Copy</button><pre><code id="fut" class="language-java">Future&lt;Integer&gt; future = executor.submit(() -> {
+    Thread.sleep(1000);
+    return 10 + 20;
+});
+
+System.out.println("Main thread can do other work");  // runs meanwhile
+Integer result = future.get();   // BLOCKS until the result is ready
+System.out.println("Result: " + result);</code></pre></div>
+      <table>
+        <thead><tr><th>Method</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>get()</code></td><td>Waits for completion and returns the result (<b>blocking</b>)</td></tr>
+          <tr><td><code>get(timeout, unit)</code></td><td>Waits only for the given duration, else <code>TimeoutException</code></td></tr>
+          <tr><td><code>isDone()</code></td><td>Whether the task has completed</td></tr>
+          <tr><td><code>isCancelled()</code></td><td>Whether the task was cancelled</td></tr>
+          <tr><td><code>cancel(true)</code></td><td>Requests cancellation; may interrupt the running worker</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn"><p><code>get()</code> is <b>blocking</b> — submitting is asynchronous, but calling <code>get()</code> immediately makes the code synchronous at that point. Cancellation is <b>cooperative</b>: <code>cancel(true)</code> may interrupt the worker, but the task must check <code>Thread.currentThread().isInterrupted()</code> — it does not forcibly terminate arbitrary Java code.</p></div>
+    </section>
+
+    <section id="exceptions" data-label="Exceptions">
+      <h2>8. Exception Handling: execute vs submit</h2>
+      <p class="section-lead">Where a task's exception goes depends on how you submitted it — a subtle but important difference.</p>
+      <div class="boxes">
+        <div class="box-col"><h4>With execute() — uncaught</h4>
+          <div class="code"><pre><code class="language-java">executor.execute(() -> {
+    int x = 10 / 0;   // ArithmeticException
+});
+// NOT returned to the submitter.
+// Becomes an uncaught exception
+// on the worker thread; the
+// failed worker may be replaced.</code></pre></div>
+        </div>
+        <div class="box-col"><h4>With submit() — in the Future</h4>
+          <div class="code"><pre><code class="language-java">Future&lt;Integer&gt; f = executor.submit(
+    () -> 10 / 0);
+try {
+    f.get();
+} catch (ExecutionException e) {
+    Throwable cause = e.getCause();  // the real exception
+}</code></pre></div>
+        </div>
+      </div>
+      <div class="callout warn"><p>A submitted task's exception is <b>captured</b> by its <code>Future</code> and re-thrown from <code>get()</code> as an <code>ExecutionException</code> — the original is <code>e.getCause()</code>. So a failure is easy to <i>miss</i> if you ignore the <code>Future</code> and never call <code>get()</code>. With <code>execute()</code>, handle failures inside the task (try/catch) when you need controlled recovery.</p></div>
+    </section>
+
+    <section id="lifecycle" data-label="Lifecycle">
+      <h2>9. Managing the Executor Lifecycle</h2>
+      <p class="section-lead">Worker threads are normally non-daemon, so an active executor can keep the JVM running after <code>main()</code> ends. An executor you no longer need <b>must</b> be shut down.</p>
+      <table>
+        <thead><tr><th>Method</th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td><code>shutdown()</code></td><td>Stops accepting new tasks; lets submitted tasks finish; orderly; returns immediately. New submissions then throw <code>RejectedExecutionException</code>.</td></tr>
+          <tr><td><code>shutdownNow()</code></td><td>Stops accepting new tasks; removes tasks not yet started (returns them); attempts to interrupt running tasks. No guarantee they stop instantly.</td></tr>
+          <tr><td><code>awaitTermination(t, unit)</code></td><td>Waits up to the duration for the executor to terminate; call after <code>shutdown()</code>/<code>shutdownNow()</code>.</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="grace">Copy</button><pre><code id="grace" class="language-java">executor.shutdown();
+try {
+    if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
+        executor.shutdownNow();                       // force if it drags on
+        if (!executor.awaitTermination(10, TimeUnit.SECONDS))
+            System.out.println("Executor did not terminate");
+    }
+} catch (InterruptedException e) {
+    executor.shutdownNow();
+    Thread.currentThread().interrupt();               // restore the flag
+}</code></pre></div>
+    </section>
+
+    <section id="multiple" data-label="invokeAll / invokeAny">
+      <h2>10. <code>invokeAll()</code> &amp; <code>invokeAny()</code></h2>
+      <div class="boxes">
+        <div class="box-col"><h4>invokeAll — wait for ALL</h4>
+          <div class="code"><pre><code class="language-java">List&lt;Future&lt;Integer&gt;&gt; futures =
+    executor.invokeAll(tasks);
+for (Future&lt;Integer&gt; f : futures)
+    System.out.println(f.get());
+// blocks until all complete;
+// one Future per task, same order;
+// each may finish OK or exceptionally</code></pre></div>
+        </div>
+        <div class="box-col"><h4>invokeAny — first success wins</h4>
+          <div class="code"><pre><code class="language-java">String response =
+    executor.invokeAny(servers);
+// returns the first SUCCESSFUL
+// result; other tasks cancelled.
+// A task that fails doesn't count.
+// Good for redundant sources.</code></pre></div>
+        </div>
+      </div>
+      <div class="callout"><p><code>invokeAll</code> returns a list of futures in the same order as the input tasks; a "completed" task may have finished successfully or exceptionally. <code>invokeAny</code> returns the first <i>successful</i> result, not necessarily the first to terminate.</p></div>
+    </section>
+
+    <section id="tpe" data-label="ThreadPoolExecutor">
+      <h2>11. <code>ThreadPoolExecutor</code> — The Real Engine</h2>
+      <p class="section-lead"><code>Executors</code> is a convenience factory; <code>ThreadPoolExecutor</code> is the concrete, configurable engine underneath. Build it directly when you need explicit control over queue capacity, max threads, thread naming and rejection.</p>
+      <div class="code"><button class="copy" type="button" data-copy="tpe">Copy</button><pre><code id="tpe" class="language-java">ThreadPoolExecutor executor = new ThreadPoolExecutor(
+    2,                           // corePoolSize
+    5,                           // maximumPoolSize
+    10, TimeUnit.SECONDS,        // keepAliveTime for excess threads
+    new ArrayBlockingQueue&lt;&gt;(2)  // workQueue
+    // , threadFactory, rejectionHandler (optional)
+);</code></pre></div>
+      <table>
+        <thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>corePoolSize</code></td><td>Target number of core workers (created as tasks arrive; retained even when idle unless core timeout is enabled)</td></tr>
+          <tr><td><code>maximumPoolSize</code></td><td>Max workers allowed — but only reached when the queue is full</td></tr>
+          <tr><td><code>keepAliveTime</code></td><td>How long an <i>excess</i> worker (above core) stays idle before being removed</td></tr>
+          <tr><td><code>workQueue</code></td><td>Holds tasks waiting for a worker — choice drives memory, latency, overload behaviour</td></tr>
+          <tr><td><code>threadFactory</code></td><td>Controls how workers are created (e.g. naming them <code>order-worker-N</code>)</td></tr>
+          <tr><td><code>rejectionHandler</code></td><td>Decides what happens to tasks that can't be accepted</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="decision" data-label="Submission flow">
+      <h2>12. What Happens When a Task Is Submitted</h2>
+      <p class="section-lead">The order is the thing everyone gets wrong: a pool fills <b>core threads first, then the queue, and only then</b> creates threads beyond the core size.</p>
+      <div class="diagram">1. Worker count below corePoolSize?
+      Yes → create a worker and run the task
+2. Otherwise, can the queue accept the task?
+      Yes → enqueue the task
+3. Otherwise, worker count below maximumPoolSize?
+      Yes → create an extra worker and run the task
+4. Otherwise
+      Reject the task</div>
+      <div class="callout warn"><p><b>The classic trap:</b> with an <b>unbounded queue</b> (like a fixed thread pool's <code>LinkedBlockingQueue</code>), step 2 always succeeds, so the pool <i>never</i> grows past <code>corePoolSize</code> — <code>maximumPoolSize</code> is effectively ignored. Extra threads are created only when a <b>bounded</b> queue is full.</p></div>
+      <p>Example — core 2, max 4, queue capacity 2, all tasks stay busy:</p>
+      <div class="diagram">Task 1 → create worker T1        Task 5 → queue full → create T3
+Task 2 → create worker T2        Task 6 → queue full → create T4
+Task 3 → added to queue          Task 7 → max workers + queue full → REJECTED
+Task 4 → added to queue
+State: Workers T1 T2 T3 T4  |  Queue: Task3 Task4</div>
+    </section>
+
+    <section id="queues" data-label="Work queues">
+      <h2>13. Work Queue Types</h2>
+      <div class="rule">
+        <div><b>ArrayBlockingQueue</b><span>Bounded, array-backed, fixed capacity. Enables predictable overload handling and lets the pool grow past core when full. Best for backpressure.</span></div>
+        <div><b>LinkedBlockingQueue</b><span>Optionally bounded; <b>unbounded</b> when no capacity given. Used by fixed pools — can accumulate huge backlogs and hide overload while consuming memory.</span></div>
+        <div class="hot"><b>SynchronousQueue</b><span>No storage capacity. Each task is handed directly to a worker, else a new worker is created. Used by cached pools.</span></div>
+      </div>
+      <div class="callout warn"><p>Queue choice directly affects memory usage, latency, maximum concurrency and whether <code>maximumPoolSize</code> is ever used. A <b>bounded</b> queue is usually preferable in production — it protects memory and applies backpressure instead of silently growing.</p></div>
+    </section>
+
+    <section id="pools" data-label="Factory pools">
+      <h2>14. Factory Pools &amp; Scheduling</h2>
+      <table>
+        <thead><tr><th>Factory</th><th>Shape</th><th>Suitable for / risk</th></tr></thead>
+        <tbody>
+          <tr><td><code>newFixedThreadPool(n)</code></td><td>core = max = n, unbounded <code>LinkedBlockingQueue</code></td><td>Controlled concurrency; the unbounded queue can grow under sustained overload</td></tr>
+          <tr><td><code>newCachedThreadPool()</code></td><td>core = 0, max ≈ ∞, <code>SynchronousQueue</code>, 60s keep-alive</td><td>Many short async tasks; <b>risk:</b> can create too many threads under rapid/blocking load</td></tr>
+          <tr><td><code>newSingleThreadExecutor()</code></td><td>one worker, unbounded queue, sequential</td><td>Ordered/serial processing; <b>limit:</b> a slow task builds a backlog</td></tr>
+          <tr><td><code>newScheduledThreadPool(n)</code></td><td><code>ScheduledExecutorService</code></td><td>Delayed &amp; periodic tasks (preferred over <code>Timer</code>)</td></tr>
+        </tbody>
+      </table>
+      <div class="code"><button class="copy" type="button" data-copy="sched">Copy</button><pre><code id="sched" class="language-java">ScheduledExecutorService s = Executors.newScheduledThreadPool(2);
+s.schedule(() -> task(), 2, TimeUnit.SECONDS);                 // once, after a delay
+s.scheduleAtFixedRate(() -> task(), 0, 2, TimeUnit.SECONDS);   // fixed rate
+s.scheduleWithFixedDelay(() -> task(), 0, 2, TimeUnit.SECONDS);// fixed delay</code></pre></div>
+      <div class="boxes">
+        <div class="box-col"><h4>scheduleAtFixedRate</h4>
+          <p class="section-lead">Start times follow a fixed schedule (<code>initialDelay + n×period</code>). Tries to maintain a regular frequency; if one run exceeds the period, the next starts late. Runs of the <i>same</i> task never overlap. <b>Use for:</b> metrics, periodic polling.</p>
+        </div>
+        <div class="box-col"><h4>scheduleWithFixedDelay</h4>
+          <p class="section-lead">The delay is measured <i>after</i> the previous run finishes (<code>end → wait delay → start</code>). <b>Use for:</b> cleanup or retry work that should pause a fixed gap after completion.</p>
+        </div>
+      </div>
+      <div class="callout"><p>If a periodic task throws an uncaught exception, its <b>future executions are suppressed</b> — wrap long-running periodic jobs in try/catch when later runs must continue.</p></div>
+    </section>
+
+    <section id="rejection" data-label="Rejection policies">
+      <h2>15. Rejection Policies</h2>
+      <p class="section-lead">A task is rejected when the executor is shut down, or the pool is at <code>maximumPoolSize</code> <i>and</i> its bounded queue is full. A <code>RejectedExecutionHandler</code> decides what happens.</p>
+      <table>
+        <thead><tr><th>Policy</th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td><code>AbortPolicy</code> (default)</td><td>Throws <code>RejectedExecutionException</code> — immediate, visible failure. Best when silently losing work is unacceptable.</td></tr>
+          <tr><td><code>CallerRunsPolicy</code></td><td>The submitting thread runs the task itself → natural backpressure (the producer slows down).</td></tr>
+          <tr><td><code>DiscardPolicy</code></td><td>Silently drops the task — risk of unnoticed data loss; use only when dropping is acceptable and monitored.</td></tr>
+          <tr><td><code>DiscardOldestPolicy</code></td><td>Drops the oldest queued task and retries the new one — useful when fresh data beats stale, dangerous if all tasks must be processed.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="principles" data-label="Design principles">
+      <h2>16. Design Principles</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag">Separate tasks from threads</span><p>Write business logic as <code>Runnable</code>/<code>Callable</code>; let the executor own the concurrency policy. Easier to test and change.</p></div>
+        <div class="card"><span class="tag o">More threads ≠ more speed</span><p>Useful thread count depends on cores, CPU- vs I/O-bound work, task duration, memory, and downstream limits. CPU-bound: near core count. I/O-bound: more can help, but respect DB/connection limits.</p></div>
+        <div class="card"><span class="tag m">Prefer bounded resources</span><p>A production pool should cap queue capacity, max workers, submission rate, task timeout and rejection behaviour. An unbounded queue just moves overload from threads to memory.</p></div>
+        <div class="card"><span class="tag">Preserve interruption &amp; monitor</span><p>Never swallow <code>InterruptedException</code> — restore the flag and return. Name worker threads for logs, and watch <code>getPoolSize</code>, <code>getActiveCount</code>, <code>getQueue().size()</code>, <code>getCompletedTaskCount</code>.</p></div>
+      </div>
+      <div class="callout mint"><p><b>Final takeaway:</b> the Executor Framework isn't just a shorter way to make threads — it's a complete task-execution system (reuse, queuing, async results, cancellation, lifecycle, scheduling, overload handling). The mental shift: don't think <i>"I need to create a thread"</i> — think <i>"I need to submit a task to an execution policy."</i></p></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Where does each task go?</h3>
+        <p class="section-lead" style="margin-top:6px">Pool: core 2, max 4, bounded queue capacity 2, all tasks stay busy. Submit tasks one by one.</p>
+        <div class="demo-controls" id="pool">
+          <button type="button" data-step="0" class="active">reset</button>
+          <button type="button" data-step="1">Task 1</button>
+          <button type="button" data-step="2">Task 2</button>
+          <button type="button" data-step="3">Task 3</button>
+          <button type="button" data-step="4">Task 4</button>
+          <button type="button" data-step="5">Task 5</button>
+          <button type="button" data-step="6">Task 6</button>
+          <button type="button" data-step="7">Task 7</button>
+        </div>
+        <div class="demo-output" id="pool-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Which tool fits?</h3>
+        <p class="section-lead" style="margin-top:6px">Match each need to the right part of the framework.</p>
+        <div class="demo-controls" id="pick">
+          <button type="button" data-s="result" class="active">"I need the task's return value"</button>
+          <button type="button" data-s="fire">"fire-and-forget, no result"</button>
+          <button type="button" data-s="periodic">"run every 5s, steady cadence"</button>
+          <button type="button" data-s="backpressure">"overloaded — slow the producer"</button>
+          <button type="button" data-s="redundant">"first reply from 3 mirrors"</button>
+        </div>
+        <div class="demo-output" id="pick-out"></div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>17. One-Screen Recap</h2>
+      <div class="rule">
+        <div><b>Core idea</b><span>Separate task submission from execution. Submit Runnable/Callable; the executor manages worker threads.</span></div>
+        <div class="hot"><b>execute vs submit</b><span>execute = fire-and-forget (Runnable). submit = returns a Future (result, cancel, exception via get()).</span></div>
+        <div><b>Runnable vs Callable</b><span>Runnable.run() no result, no checked exceptions. Callable.call() returns a value, can throw. Future handles async results.</span></div>
+        <div><b>Lifecycle</b><span>shutdown (orderly) / shutdownNow (interrupt + return pending) / awaitTermination. Shut down or the JVM may hang.</span></div>
+        <div class="mint-bg"><b>ThreadPoolExecutor order</b><span>core first → queue → extra threads to max → reject. Unbounded queue means max is never reached.</span></div>
+        <div><b>Bound it</b><span>Bounded queue + rejection policy in production. More threads ≠ faster. Prefer submit a task over create a thread.</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of the Executor Framework.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 56: Executor Framework (ThreadPool, Future &amp; Callable). Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // POOL DEMO (core 2, max 4, queue cap 2)
+    const POOL = {
+      '0': ['', 'Configuration:\n  corePoolSize = 2\n  maximumPoolSize = 4\n  queue capacity = 2\nAll tasks stay busy. Submit tasks to see where each goes.'],
+      '1': ['good', 'Task 1 → workers below core (0 < 2)\n→ CREATE worker T1 and run.\n\nWorkers: T1   |   Queue: (empty)'],
+      '2': ['good', 'Task 2 → workers below core (1 < 2)\n→ CREATE worker T2 and run.\n\nWorkers: T1 T2   |   Queue: (empty)'],
+      '3': ['', 'Task 3 → core full; queue can accept\n→ ENQUEUE.\n\nWorkers: T1 T2   |   Queue: T3'],
+      '4': ['', 'Task 4 → core full; queue can accept\n→ ENQUEUE (queue now full).\n\nWorkers: T1 T2   |   Queue: T3 T4'],
+      '5': ['good', 'Task 5 → queue FULL; below max (2 < 4)\n→ CREATE extra worker T3 and run.\n\nWorkers: T1 T2 T3   |   Queue: T3 T4'],
+      '6': ['good', 'Task 6 → queue FULL; below max (3 < 4)\n→ CREATE extra worker T4 and run.\n\nWorkers: T1 T2 T3 T4   |   Queue: T3 T4'],
+      '7': ['bad', 'Task 7 → max workers reached AND queue full\n→ REJECTED (RejectedExecutionException by default).\n\nThe rejection policy now decides its fate.'],
+    };
+    const poolOut = document.getElementById('pool-out');
+    function renderPool(step) {
+      document.querySelectorAll('#pool button').forEach(b => b.classList.toggle('active', b.dataset.step === step));
+      poolOut.className = 'demo-output ' + (POOL[step][0] || '');
+      poolOut.textContent = POOL[step][1];
+    }
+    document.querySelectorAll('#pool button').forEach(b => b.addEventListener('click', () => renderPool(b.dataset.step)));
+    renderPool('0');
+
+    // TOOL PICKER
+    const PICK = {
+      result:       ['good', 'submit() → Future + Callable', 'A Callable returns a value; submit() gives a Future whose get() delivers the result (and surfaces any exception as ExecutionException).'],
+      fire:         ['good', 'execute() + Runnable', 'No result needed → fire-and-forget. execute() takes a Runnable and returns nothing; exceptions go to the worker\'s uncaught handler.'],
+      periodic:     ['good', 'scheduleAtFixedRate', 'A ScheduledExecutorService running at a fixed rate keeps a steady cadence (initialDelay + n×period); runs of the same task never overlap.'],
+      backpressure: ['good', 'CallerRunsPolicy', 'When the bounded queue + max pool are full, CallerRunsPolicy makes the submitting thread run the task, slowing the producer — natural backpressure.'],
+      redundant:    ['good', 'invokeAny', 'invokeAny runs several Callables and returns the first SUCCESSFUL result, cancelling the rest — ideal for redundant sources/mirrors.'],
+    };
+    const pickOut = document.getElementById('pick-out');
+    function renderPick(k) {
+      document.querySelectorAll('#pick button').forEach(b => b.classList.toggle('active', b.dataset.s === k));
+      const [cls, label, why] = PICK[k];
+      pickOut.className = 'demo-output ' + cls;
+      pickOut.textContent = '→ ' + label + '\n\n' + why;
+    }
+    document.querySelectorAll('#pick button').forEach(b => b.addEventListener('click', () => renderPick(b.dataset.s)));
+    renderPick('result');
+
+    // FLASHCARDS
+    const cards = [
+      ['What is the Executor Framework\'s central idea?', 'Separate task submission from task execution. You submit a Runnable/Callable describing WHAT to do; the executor decides how, when, and on which worker thread it runs.'],
+      ['Name three problems with a thread per task.', 'Threads cost OS resources, context-switching overhead wastes CPU, creation is expensive, there\'s no reuse, no natural upper bound (can OOM), and lifecycle management is manual.'],
+      ['execute() vs submit()?', 'execute() is fire-and-forget, takes a Runnable, returns nothing. submit() takes Runnable or Callable and returns a Future for the result, cancellation, and exception (via get()).'],
+      ['Runnable vs Callable?', 'Runnable.run() returns nothing and can\'t declare checked exceptions. Callable.call() returns a value and can throw checked exceptions. Callable goes to submit/invokeAll/invokeAny.'],
+      ['What is a Future?', 'A handle to the result or completion state of an async task. get() blocks until the result is ready; also isDone(), isCancelled(), get(timeout,unit) and cancel(true).'],
+      ['Is future.get() blocking?', 'Yes. Submitting is asynchronous, but calling get() immediately makes the code synchronous at that point — it waits until the task completes (or the timeout/exception).'],
+      ['Where does an exception go: execute vs submit?', 'With execute() it becomes an uncaught exception on the worker thread. With submit() it is captured by the Future and re-thrown from get() as ExecutionException (cause via getCause()).'],
+      ['shutdown() vs shutdownNow()?', 'shutdown(): stop accepting new tasks, let submitted ones finish (orderly). shutdownNow(): stop accepting, remove/return not-yet-started tasks, interrupt running ones (no guarantee they stop).'],
+      ['ThreadPoolExecutor submission order?', 'Fill core threads first; then fill the queue; then create extra threads up to maximumPoolSize; then reject. An unbounded queue means the pool never grows past core.'],
+      ['Why doesn\'t a fixed thread pool reach maximumPoolSize?', 'It uses an unbounded LinkedBlockingQueue, so the queue never fills — extra threads are only created when a BOUNDED queue is full. With fixed pools core = max anyway.'],
+      ['Name the four rejection policies.', 'AbortPolicy (throw, default), CallerRunsPolicy (submitter runs it → backpressure), DiscardPolicy (silently drop), DiscardOldestPolicy (drop oldest queued, retry new).'],
+      ['scheduleAtFixedRate vs scheduleWithFixedDelay?', 'Fixed rate: start times follow a fixed schedule (initialDelay + n×period), maintaining frequency. Fixed delay: waits a fixed gap AFTER the previous run finishes.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'The Executor Framework primarily lets you…', opts: ['Create threads faster', 'Submit tasks and let an executor manage execution', 'Avoid concurrency', 'Replace the JVM scheduler'], ans: 1, why: 'It separates task submission from execution — you submit work, the pool runs it.' },
+      { q: 'Which returns a Future?', opts: ['execute()', 'submit()', 'run()', 'start()'], ans: 1, why: 'submit() returns a Future; execute() is fire-and-forget with no handle.' },
+      { q: 'Callable differs from Runnable because it…', opts: ['Cannot be submitted', 'Returns a value and can throw checked exceptions', 'Runs faster', 'Has no method'], ans: 1, why: 'Callable.call() returns a value and may declare checked exceptions; Runnable.run() cannot.' },
+      { q: 'future.get() …', opts: ['Never blocks', 'Blocks until the result is ready', 'Cancels the task', 'Returns immediately with null always'], ans: 1, why: 'get() waits for completion, making the code synchronous at that point.' },
+      { q: 'An exception in a submit()-ted task is…', opts: ['Lost', 'Captured in the Future, thrown by get() as ExecutionException', 'Printed automatically', 'Ignored by the JVM'], ans: 1, why: 'The Future stores it; get() re-throws it as ExecutionException (cause via getCause()).' },
+      { q: 'shutdownNow() does NOT…', opts: ['Stop accepting new tasks', 'Guarantee running tasks stop immediately', 'Return pending tasks', 'Attempt to interrupt workers'], ans: 1, why: 'Running tasks must cooperate with interruption; there is no forced immediate stop.' },
+      { q: 'A ThreadPoolExecutor creates an extra (non-core) thread when…', opts: ['A task is submitted', 'Core is full AND the bounded queue is full', 'Always', 'The queue is empty'], ans: 1, why: 'Order: core first, then queue, then extra threads to max — only when the queue can\'t accept.' },
+      { q: 'Why does newFixedThreadPool rarely reach maximumPoolSize?', opts: ['It has no max', 'Its unbounded queue never fills', 'It rejects tasks', 'It uses SynchronousQueue'], ans: 1, why: 'The unbounded LinkedBlockingQueue always accepts tasks, so no extra threads are created.' },
+      { q: 'CallerRunsPolicy handles rejection by…', opts: ['Throwing an exception', 'Running the task in the submitting thread', 'Dropping it silently', 'Dropping the oldest task'], ans: 1, why: 'The submitter runs the task, slowing production — natural backpressure.' },
+      { q: 'scheduleWithFixedDelay measures the delay…', opts: ['From submission time', 'After the previous execution finishes', 'Randomly', 'Only once'], ans: 1, why: 'Fixed delay = end of previous run → wait delay → start next. Fixed rate uses planned start times.' },
+      { q: 'A cached thread pool uses which queue?', opts: ['ArrayBlockingQueue', 'SynchronousQueue (direct handoff)', 'Unbounded LinkedBlockingQueue', 'No queue at all'], ans: 1, why: 'SynchronousQueue hands each task directly to a worker, creating one if none is idle.' },
+      { q: 'The key mental shift the framework teaches is…', opts: ['"I need to create a thread"', '"I need to submit a task to an execution policy"', '"I need more cores"', '"I need to avoid Futures"'], ans: 1, why: 'Think in terms of submitting tasks to a configured executor, not hand-managing threads.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
