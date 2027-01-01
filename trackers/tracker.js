@@ -124,7 +124,7 @@
         episode(54, 'Lock-Free Concurrency in Java | AtomicVariables & CAS Explained', 'To Do', '49:07', '15k', '', '', '', 'notes/java-advanced/53-lock-free-cas.html'),
         episode(55, 'Lock-Free Concurrency in Java - 2 | CAS Retry, Compare-and-Swap & ABA Problem', 'To Do', '31:29', '11k', '', '', '', 'notes/java-advanced/54-lock-free-cas-2.html'),
         episode(56, 'Executor Framework Deep Dive | ThreadPool, Future & Callable', 'To Do', '1:19:14', '44k', '', '', '', 'notes/java-advanced/55-executor-framework.html'),
-        episode(57, 'CompletableFuture, Fork-Join Pool, ThreadLocal & Virtual Threads', 'To Do', '1:22:18', '50k'),
+        episode(57, 'CompletableFuture, Fork-Join Pool, ThreadLocal & Virtual Threads', 'To Do', '1:22:18', '50k', '', '', '', 'notes/java-advanced/56-completablefuture-virtual-threads.html'),
       ]
     },
   ];

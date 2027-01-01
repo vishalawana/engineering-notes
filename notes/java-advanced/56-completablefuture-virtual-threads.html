@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 56 notes: CompletableFuture, ForkJoinPool and Virtual Threads in Java — async pipelines (supplyAsync, thenApply/thenAccept/thenRun, thenCombine, exceptionally/handle/whenComplete, get vs join), divide-and-conquer with RecursiveTask and work stealing, ThreadLocal, and Project Loom virtual threads (carrier threads, mount/unmount, per-task executor, when to use).">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='26' text-anchor='middle' fill='white'%3E56%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>CompletableFuture, ForkJoinPool &amp; Virtual Threads · Chapter 56</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Java Concurrency · Chapter 56</p>
+      <h1><em>four tools</em><br>four questions</h1>
+      <p class="lead">A <code>Future</code> asks <i>"how do I represent a result that arrives later?"</i> A <b>CompletableFuture</b> asks <i>"how do I build a pipeline around completion?"</i> A <b>ForkJoinPool</b> asks <i>"how do I parallelise a divisible CPU problem?"</i> <b>Virtual threads</b> ask <i>"how do I run a huge number of blocking tasks without a huge number of OS threads?"</i> The right tool depends on the workload — not on which API looks most modern.</p>
+      <div class="pills"><span class="pill v">CompletableFuture</span><span class="pill">thenApply / thenCombine</span><span class="pill m">ForkJoinPool</span><span class="pill">RecursiveTask</span><span class="pill">ThreadLocal</span><span class="pill o">Virtual threads</span></div>
+    </section>
+
+    <section id="future" data-label="Future recap">
+      <h2>1. The Starting Point: <code>Future</code></h2>
+      <p class="section-lead">A <code>Future&lt;T&gt;</code> represents the eventual result of <b>one</b> asynchronous task. You submit work now, get a handle back, and read the result later. It is the foundation the rest of this chapter builds on.</p>
+      <div class="code"><button class="copy" type="button" data-copy="fut">Copy</button><pre><code id="fut" class="language-java">Future&lt;Integer&gt; future = executor.submit(() -> {
+    Thread.sleep(1000);
+    return 42;
+});
+
+// ... do other work ...
+Integer result = future.get();   // BLOCKS until the result is ready</code></pre></div>
+      <table>
+        <thead><tr><th>Method</th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td><code>get()</code></td><td>Blocks until done; throws <code>InterruptedException</code>, <code>ExecutionException</code>, <code>CancellationException</code></td></tr>
+          <tr><td><code>get(timeout, unit)</code></td><td>Blocks at most the given time, then <code>TimeoutException</code></td></tr>
+          <tr><td><code>isDone()</code></td><td>Non-blocking check for any terminal state (success, exception, or cancelled)</td></tr>
+          <tr><td><code>cancel(mayInterrupt)</code></td><td>Cooperative cancellation; <code>cancel(true)</code> may interrupt the running worker</td></tr>
+          <tr><td><code>isCancelled()</code></td><td>Whether the task was cancelled before completing normally</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn"><p>The <code>Future</code> API has <b>no fluent chaining</b>. You cannot say "when this finishes, transform it, then combine it with another result" without blocking on <code>get()</code> and wiring it by hand. That missing piece is exactly what <code>CompletableFuture</code> adds.</p></div>
+    </section>
+
+    <section id="cf" data-label="CompletableFuture">
+      <h2>2. <code>CompletableFuture</code> — A Composable Stage</h2>
+      <p class="section-lead"><code>CompletableFuture&lt;T&gt;</code> implements both <code>Future&lt;T&gt;</code> and <code>CompletionStage&lt;T&gt;</code>. That second interface is the upgrade: it lets you attach callbacks and chain transformations so work flows as a <b>pipeline of stages</b> instead of blocking calls.</p>
+      <div class="boxes">
+        <div class="box-col"><h4>runAsync — no result</h4>
+          <div class="code"><pre><code class="language-java">CompletableFuture&lt;Void&gt; f =
+  CompletableFuture.runAsync(() -> {
+    System.out.println("side effect");
+  });
+// takes a Runnable → Void</code></pre></div>
+        </div>
+        <div class="box-col"><h4>supplyAsync — returns a value</h4>
+          <div class="code"><pre><code class="language-java">CompletableFuture&lt;Integer&gt; f =
+  CompletableFuture.supplyAsync(() -> {
+    return 10;
+  });
+// takes a Supplier&lt;T&gt; → T</code></pre></div>
+        </div>
+      </div>
+      <div class="callout"><p>When no executor is supplied, async methods normally run on the shared <code>ForkJoinPool.commonPool()</code>. Supply your own executor when the common pool should not be shared with this workload, you need a specific concurrency limit, the tasks perform blocking I/O, or you need thread naming and monitoring.</p></div>
+      <div class="code"><button class="copy" type="button" data-copy="exe">Copy</button><pre><code id="exe" class="language-java">ExecutorService executor = Executors.newFixedThreadPool(4);
+CompletableFuture&lt;Integer&gt; future =
+    CompletableFuture.supplyAsync(() -> 10, executor);   // custom executor</code></pre></div>
+    </section>
+
+    <section id="chain" data-label="Chaining">
+      <h2>3. Chaining: <code>thenApply</code> / <code>thenAccept</code> / <code>thenRun</code></h2>
+      <p class="section-lead">Three callbacks differ only in what they receive and what they produce. Picking the right one is mostly about those two columns.</p>
+      <div class="code"><button class="copy" type="button" data-copy="then">Copy</button><pre><code id="then" class="language-java">CompletableFuture&lt;String&gt; future = CompletableFuture
+    .supplyAsync(() -> 10)                 // produce 10
+    .thenApply(value -> value * 2)         // transform  -> 20
+    .thenApply(value -> "Result: " + value)// transform  -> "Result: 20"  (type change!)
+    .thenApply(text -> text.toUpperCase());// transform  -> "RESULT: 20"
+
+future.thenAccept(System.out::println);    // consume, no new value
+future.thenRun(() -> System.out.println("Pipeline completed")); // just "done"</code></pre></div>
+      <table>
+        <thead><tr><th>Method</th><th>Receives previous result?</th><th>Produces a new result?</th><th>Main purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>thenApply(fn)</code></td><td>Yes</td><td>Yes</td><td>Transform (like <code>map</code>)</td></tr>
+          <tr><td><code>thenAccept(c)</code></td><td>Yes</td><td>No (<code>Void</code>)</td><td>Consume (like a <code>Consumer</code>)</td></tr>
+          <tr><td><code>thenRun(r)</code></td><td>No</td><td>No (<code>Void</code>)</td><td>Run an action after completion</td></tr>
+        </tbody>
+      </table>
+      <div class="callout mint"><p><code>thenApply</code> can change the type: <code>CompletableFuture&lt;Integer&gt;</code> → <code>CompletableFuture&lt;String&gt;</code>. Use <code>thenAccept</code> for side effects (printing, saving, notifying) and <code>thenRun</code> when only <i>completion</i> matters, not the value.</p></div>
+    </section>
+
+    <section id="async" data-label="Async variants">
+      <h2>4. Non-Async vs Async Continuations</h2>
+      <p class="section-lead">Every <code>thenX</code> has a <code>thenXAsync</code> twin. The difference is <b>which thread</b> runs the continuation — not whether it is concurrent.</p>
+      <div class="diagram">future.thenApply(...)
+    → a non-Async stage MAY run in a thread involved in
+      completing or registering the stage (no new thread promised)
+
+future.thenApplyAsync(...)
+    → scheduled on the stage's default async executor
+      (usually the common ForkJoinPool)
+
+future.thenApplyAsync(fn, executor)
+    → scheduled on the supplied executor</div>
+      <div class="callout warn"><p>The myth "<code>thenApply</code> always runs on the same thread" is <b>wrong</b>. A non-async stage may run in the thread that completed the previous stage, or in the thread that attached the continuation if the stage was already complete. The only guarantee the <code>Async</code> variant adds is that the continuation is <i>scheduled</i> on an executor. The same pattern exists for <code>thenAccept/thenAcceptAsync</code> and <code>thenRun/thenRunAsync</code>.</p></div>
+    </section>
+
+    <section id="combine" data-label="Combining">
+      <h2>5. Combining: <code>thenCombine</code></h2>
+      <p class="section-lead"><code>thenCombine</code> merges the successful results of <b>two independent</b> futures once both complete. The two operations can run concurrently.</p>
+      <div class="code"><button class="copy" type="button" data-copy="comb">Copy</button><pre><code id="comb" class="language-java">CompletableFuture&lt;Integer&gt; first  = CompletableFuture.supplyAsync(() -> 10);
+CompletableFuture&lt;Integer&gt; second = CompletableFuture.supplyAsync(() -> 20);
+
+CompletableFuture&lt;Integer&gt; combined =
+    first.thenCombine(second, (left, right) -> left + right);   // 30</code></pre></div>
+      <div class="diagram">First future  ──→ 10 ┐
+                      ├── combine → 30
+Second future ──→ 20 ┘
+
+The combining function runs only after BOTH stages complete normally.</div>
+      <p>Real-world shape — load two things that don't depend on each other, then merge:</p>
+      <div class="code"><button class="copy" type="button" data-copy="comb2">Copy</button><pre><code id="comb2" class="language-java">CompletableFuture&lt;String&gt; userFuture  =
+    CompletableFuture.supplyAsync(() -> fetchUser());
+CompletableFuture&lt;String&gt; orderFuture =
+    CompletableFuture.supplyAsync(() -> fetchOrder());
+
+CompletableFuture&lt;String&gt; responseFuture = userFuture.thenCombine(
+    orderFuture,
+    (user, order) -> user + " | " + order);   // runs concurrently</code></pre></div>
+    </section>
+
+    <section id="failure" data-label="Failure">
+      <h2>6. Handling Completion and Failure</h2>
+      <p class="section-lead">Three methods react to how a stage finished. They differ in <i>when</i> they run and whether they can change the result.</p>
+      <div class="code"><button class="copy" type="button" data-copy="exc">Copy</button><pre><code id="exc" class="language-java">// exceptionally — fallback value ONLY on failure
+CompletableFuture&lt;Integer&gt; a = CompletableFuture
+    .supplyAsync(() -> { throw new RuntimeException("Service unavailable"); })
+    .exceptionally(ex -> { System.out.println(ex.getMessage()); return 0; });
+
+// whenComplete — observe success OR failure, normally without changing the result
+CompletableFuture&lt;Integer&gt; b = CompletableFuture
+    .supplyAsync(() -> 10)
+    .whenComplete((result, ex) -> {
+        if (ex == null) System.out.println("Completed: " + result);
+        else            System.out.println("Failed: " + ex.getMessage());
+    });
+
+// handle — receives BOTH, can produce a new result in either case
+CompletableFuture&lt;String&gt; c = CompletableFuture
+    .supplyAsync(() -> 10 / 0)
+    .handle((result, ex) -> ex != null ? "Fallback response" : "Result: " + result);</code></pre></div>
+      <table>
+        <thead><tr><th>Method</th><th>Runs on success</th><th>Runs on failure</th><th>Can transform result</th></tr></thead>
+        <tbody>
+          <tr><td><code>exceptionally()</code></td><td>No</td><td>Yes</td><td>Yes (recovery value)</td></tr>
+          <tr><td><code>whenComplete()</code></td><td>Yes</td><td>Yes</td><td>Normally observes only</td></tr>
+          <tr><td><code>handle()</code></td><td>Yes</td><td>Yes</td><td>Yes (either case)</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><p><code>whenComplete</code> is ideal for logging, metrics and cleanup — it watches the outcome without rewriting it. Use <code>exceptionally</code> for a simple fallback on failure, and <code>handle</code> when you want one place that decides the final value whether the stage succeeded or threw.</p></div>
+    </section>
+
+    <section id="getjoin" data-label="get vs join">
+      <h2>7. Blocking: <code>get()</code> vs <code>join()</code></h2>
+      <p class="section-lead">A <code>CompletableFuture</code> can still be waited on. Both wait when the result isn't ready; the difference is how the failure is wrapped.</p>
+      <div class="boxes">
+        <div class="box-col"><h4>get() — checked exceptions</h4>
+          <div class="code"><pre><code class="language-java">try {
+    Integer r = future.get();
+} catch (InterruptedException e) {
+    Thread.currentThread().interrupt();
+} catch (ExecutionException e) {
+    System.out.println(e.getCause());
+}
+// failure wrapped as ExecutionException</code></pre></div>
+        </div>
+        <div class="box-col"><h4>join() — unchecked</h4>
+          <div class="code"><pre><code class="language-java">Integer r = future.join();
+// no checked exceptions to handle;
+// failure wrapped as the
+// unchecked CompletionException</code></pre></div>
+        </div>
+      </div>
+      <div class="callout warn"><p><b>Don't block between every stage.</b> Calling <code>firstFuture.get()</code> then <code>secondFuture.get()</code> and adding them by hand defeats composition. Declare the relationship instead — <code>firstFuture.thenCombine(secondFuture, Integer::sum)</code> — and let the completion pipeline proceed automatically.</p></div>
+    </section>
+
+    <section id="design" data-label="Design points">
+      <h2>8. Three CompletableFuture Traps</h2>
+      <div class="rule">
+        <div class="hot"><b>Async ≠ non-blocking</b><span>A task wrapped in <code>supplyAsync</code> is asynchronous (the caller doesn't run it), but the worker thread executing it can still block during a database call. Different ideas.</span></div>
+        <div><b>Mind the common pool</b><span>The common <code>ForkJoinPool</code> is shared. Long blocking operations occupy its workers and slow unrelated tasks. For blocking I/O use a dedicated executor, a bounded I/O pool, or virtual threads.</span></div>
+        <div><b>Don't drop the final stage</b><span>In a short <code>main()</code>, the JVM may exit before async work visibly finishes. For demos, <code>pipeline.join()</code>. In servers the lifecycle stays active independently.</span></div>
+      </div>
+    </section>
+
+    <section id="fjp" data-label="ForkJoinPool">
+      <h2>9. <code>ForkJoinPool</code> — Divide and Conquer</h2>
+      <p class="section-lead">A normal thread pool is great for independent tasks on a shared queue. But some computations are <b>recursive</b>: a large problem splits into smaller ones that split again, and their partial results combine. <code>ForkJoinPool</code> is built for that shape.</p>
+      <div class="diagram">Large problem
+    → split into smaller problems
+        → each smaller problem splits again
+            → solve small pieces directly
+        → combine partial results
+    → final result
+
+Examples: summing a large array, merge sort, recursive search,
+          image processing, tree traversal, math divide-and-conquer.</div>
+      <p>The strategy needs a <b>threshold</b>: below it, solve directly; above it, split. Too small a threshold creates too many tasks; too large reduces parallelism.</p>
+      <div class="boxes">
+        <div class="box-col"><h4>fork — schedule a subtask</h4>
+          <div class="code"><pre><code class="language-java">leftTask.fork();
+// allow a subtask to execute
+// separately (asynchronously)</code></pre></div>
+        </div>
+        <div class="box-col"><h4>join — wait &amp; combine</h4>
+          <div class="code"><pre><code class="language-java">int leftResult = leftTask.join();
+// wait for a subtask to finish
+// and obtain its result</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="steal" data-label="Work stealing">
+      <h2>10. Work Stealing</h2>
+      <p class="section-lead">In divide-and-conquer, different workers generate different amounts of work. A shared central queue would leave fast workers idle while one worker drowns. ForkJoinPool fixes this with <b>per-worker local queues</b> plus stealing.</p>
+      <div class="diagram">Worker A → local queue A    (many pending subtasks)
+Worker B → local queue B    (finishes early → idle)
+Worker C → local queue C
+
+Worker B becomes idle
+    ↓
+Worker B checks another worker's queue
+    ↓
+Worker B STEALS an available task
+    ↓
+Both workers continue processing</div>
+      <div class="callout mint"><p>Work stealing balances irregular recursive workloads without every worker constantly competing for one central queue. Idle workers pull tasks from busy workers' queues — keeping all cores productive.</p></div>
+    </section>
+
+    <section id="tasktypes" data-label="Task types">
+      <h2>11. <code>RecursiveTask</code> vs <code>RecursiveAction</code></h2>
+      <div class="boxes">
+        <div class="box-col"><h4>RecursiveTask&lt;V&gt; — returns a value</h4>
+          <div class="code"><pre><code class="language-java">class SumTask extends RecursiveTask&lt;Integer&gt; {
+    @Override
+    protected Integer compute() {
+        return 10;   // returns a result
+    }
+}</code></pre></div>
+        </div>
+        <div class="box-col"><h4>RecursiveAction — no result</h4>
+          <div class="code"><pre><code class="language-java">class PrintTask extends RecursiveAction {
+    @Override
+    protected void compute() {
+        System.out.println("Processing");
+    }
+}</code></pre></div>
+        </div>
+      </div>
+      <p>Both extend <code>ForkJoinTask</code>. Use <code>RecursiveTask</code> when the computation returns a value, <code>RecursiveAction</code> when it doesn't.</p>
+    </section>
+
+    <section id="example" data-label="Sum example">
+      <h2>12. Worked Example: Parallel Array Sum</h2>
+      <div class="code"><button class="copy" type="button" data-copy="sum">Copy</button><pre><code id="sum" class="language-java">class SumTask extends RecursiveTask&lt;Integer&gt; {
+    private static final int THRESHOLD = 2;
+    private final int[] numbers;
+    private final int start, end;
+
+    SumTask(int[] numbers, int start, int end) {
+        this.numbers = numbers; this.start = start; this.end = end;
+    }
+
+    @Override
+    protected Integer compute() {
+        int length = end - start;
+        if (length &lt;= THRESHOLD) return calculateDirectly();   // base case
+
+        int middle = start + length / 2;
+        SumTask leftTask  = new SumTask(numbers, start, middle);
+        SumTask rightTask = new SumTask(numbers, middle, end);
+
+        leftTask.fork();                         // 1. fork one side
+        int rightResult = rightTask.compute();   // 2. compute the other side here
+        int leftResult  = leftTask.join();       // 3. join the forked side
+        return leftResult + rightResult;         // 4. combine
+    }
+
+    private int calculateDirectly() {
+        int sum = 0;
+        for (int i = start; i &lt; end; i++) sum += numbers[i];
+        return sum;
+    }
+}
+
+int[] numbers = {1, 2, 3, 4, 5, 6, 7, 8};
+ForkJoinPool pool = new ForkJoinPool();
+int result = pool.invoke(new SumTask(numbers, 0, numbers.length));  // 36
+pool.shutdown();</code></pre></div>
+      <div class="callout"><p><b>The standard fork-join pattern</b> is <i>fork one side, compute the other locally, then join</i> — not fork both and immediately wait. Computing one side in the current worker keeps it productive and reduces scheduling overhead.</p></div>
+      <table>
+        <thead><tr><th>Method</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>pool.invoke(task)</code></td><td>Submit a top-level task and wait for its result</td></tr>
+          <tr><td><code>task.fork()</code></td><td>Schedule a subtask asynchronously</td></tr>
+          <tr><td><code>task.join()</code></td><td>Wait for a subtask and obtain its result</td></tr>
+          <tr><td><code>task.compute()</code></td><td>Execute the task logic directly in the current worker</td></tr>
+        </tbody>
+      </table>
+      <div class="callout mint"><p>Java keeps a shared <code>ForkJoinPool.commonPool()</code>, used by many <code>CompletableFuture</code> async methods, parallel streams, and <code>fork()</code> called outside another pool. <code>Executors.newWorkStealingPool()</code> creates a ForkJoinPool-oriented executor for many small or recursively generated tasks (no ordering guarantee).</p></div>
+    </section>
+
+    <section id="fjp-when" data-label="When FJP fits">
+      <h2>13. When ForkJoinPool Fits — and When It Doesn't</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag m">Best for</span><p>CPU-bound work, divisible into independent subtasks, recursive / naturally decomposable, many small computations, results that combine. Recursive algorithms, array computations, tree processing, parallel streams.</p></div>
+        <div class="card"><span class="tag o">Not the best default</span><p>Avoid treating it as a universal executor. It's usually wrong for tasks that wait on network I/O, block on DB calls, hold locks a long time, depend heavily on ordering, or can't be divided. Blocking a worker reduces the pool's ability to process other tasks.</p></div>
+      </div>
+      <div class="callout warn"><p>For blocking workloads, a dedicated executor or <b>virtual threads</b> are usually more appropriate than the ForkJoinPool.</p></div>
+    </section>
+
+    <section id="threadlocal" data-label="ThreadLocal">
+      <h2>14. <code>ThreadLocal</code> — One Variable, Per-Thread Value</h2>
+      <p class="section-lead">A <code>ThreadLocal&lt;T&gt;</code> associates a <b>separate value with each thread</b>. Many threads read the same variable, but each sees only its own stored value — useful when contextual data must be available across many method calls without being passed through every signature.</p>
+      <div class="code"><button class="copy" type="button" data-copy="tl">Copy</button><pre><code id="tl" class="language-java">public class ThreadLocalDemo {
+    private static final ThreadLocal&lt;String&gt; USER_NAME = new ThreadLocal&lt;&gt;();
+
+    public static void main(String[] args) throws InterruptedException {
+        Runnable first = () -> {
+            USER_NAME.set("Harshita");
+            try {
+                System.out.println(Thread.currentThread().getName()
+                    + " -> " + USER_NAME.get());
+            } finally {
+                USER_NAME.remove();          // always clean up
+            }
+        };
+        Runnable second = () -> {
+            USER_NAME.set("Aditya");
+            try { System.out.println(Thread.currentThread().getName()
+                    + " -> " + USER_NAME.get()); }
+            finally { USER_NAME.remove(); }
+        };
+        new Thread(first,  "Thread-1").start();   // Thread-1 -> Harshita
+        new Thread(second, "Thread-2").start();   // Thread-2 -> Aditya
+    }
+}</code></pre></div>
+      <p>Typical context carried this way: request identifiers, tracing info, security context, transaction context, tenant information. A plain local variable is better when the value only matters inside one method or can be passed explicitly.</p>
+      <div class="callout warn"><p><b>Thread pools reuse workers.</b> If Task A leaves a <code>ThreadLocal</code> value behind, Task B running later on the same worker may observe stale data. Always clear values in a <code>finally</code> block: <code>CONTEXT.set(value); try { work(); } finally { CONTEXT.remove(); }</code>. Also use it carefully — it creates <i>hidden</i> data flow.</p></div>
+      <div class="callout"><p>Virtual threads <b>support</b> <code>ThreadLocal</code>, but a program may create a very large number of them — large or expensive <code>ThreadLocal</code> values then multiply into significant memory. A virtual thread should represent one task and should not be pooled merely to reuse <code>ThreadLocal</code> data.</p></div>
+    </section>
+
+    <section id="platform" data-label="Platform threads">
+      <h2>15. Platform Threads and Their Cost</h2>
+      <p class="section-lead">Traditional Java threads are <b>platform threads</b>, typically mapped closely to operating-system threads. OS threads are relatively expensive resources.</p>
+      <div class="diagram">Java platform thread
+    ↓
+Operating-system thread
+    ↓
+CPU</div>
+      <p>Consider a server request that receives input, calls a database, waits, calls another API, waits, then returns. The thread spends <b>most of its life waiting</b>, not using the CPU. With platform threads, high concurrency needs many OS threads merely to represent all those waiting tasks — leading to high memory use, thread-creation overhead, excessive context switching, and OS thread limits.</p>
+      <div class="callout"><p>Virtual threads reduce the cost of <i>representing</i> this concurrency — they don't make the CPU faster, they make a waiting task cheap to hold open.</p></div>
+    </section>
+
+    <section id="vthread" data-label="Virtual threads">
+      <h2>16. What Is a Virtual Thread?</h2>
+      <p class="section-lead">A virtual thread is a <b>lightweight Java thread scheduled by the JVM runtime</b> rather than directly by the operating system. Many virtual threads are multiplexed over a much smaller number of platform threads.</p>
+      <div class="diagram">Virtual threads   (can be millions)
+    ↓
+JVM scheduler
+    ↓
+Carrier platform threads   (few)
+    ↓
+Operating system and CPU</div>
+      <p>The platform thread temporarily running a virtual thread is its <b>carrier thread</b>.</p>
+      <h3 style="margin-top:26px">Mounting and unmounting</h3>
+      <div class="diagram">Virtual thread ready  → MOUNTED on a carrier → executes Java code
+Virtual thread waits for I/O → UNMOUNTED from carrier
+    → carrier becomes available → another virtual thread can run
+When I/O is ready → the virtual thread resumes on the same or a different carrier</div>
+      <div class="callout mint"><p>Application code always sees the virtual thread — <code>Thread.currentThread()</code> returns the virtual thread, never the carrier. While a virtual thread waits, its carrier is free to execute another virtual thread. That is the whole trick: blocking becomes cheap because the OS thread isn't held during the wait.</p></div>
+      <div class="callout warn"><p><b>Virtual threads do not create more CPU.</b> They improve scalability for tasks that spend significant time <i>waiting</i>. For CPU-bound divide-and-conquer work, <code>ForkJoinPool</code> is still more suitable — creating thousands of virtual threads for a pure calculation won't make the CPU run thousands of calculations at once.</p></div>
+    </section>
+
+    <section id="creating-vt" data-label="Creating them">
+      <h2>17. Creating Virtual Threads (Java 21+)</h2>
+      <p class="section-lead">Virtual threads became a permanent Java feature in Java 21. These APIs need no preview flags.</p>
+      <div class="code"><button class="copy" type="button" data-copy="vt">Copy</button><pre><code id="vt" class="language-java">// 1. Start one directly
+Thread thread = Thread.startVirtualThread(() ->
+    System.out.println("Running in: " + Thread.currentThread()));
+thread.join();
+// equivalent to: Thread.ofVirtual().start(task);
+
+// 2. Builder — name it, or create unstarted
+Thread t = Thread.ofVirtual().name("order-task").start(() -> { /* ... */ });
+Thread u = Thread.ofVirtual().name("order-task").unstarted(task);
+u.start();
+
+// 3. Check whether the current thread is virtual
+boolean virtual = Thread.currentThread().isVirtual();   // true inside a virtual thread</code></pre></div>
+      <h3 style="margin-top:26px">Virtual-thread-per-task executor</h3>
+      <div class="code"><button class="copy" type="button" data-copy="vte">Copy</button><pre><code id="vte" class="language-java">try (ExecutorService executor =
+         Executors.newVirtualThreadPerTaskExecutor()) {
+    for (int i = 1; i &lt;= 10_000; i++) {
+        int taskId = i;
+        executor.submit(() -> {
+            try {
+                Thread.sleep(Duration.ofSeconds(1));   // blocking wait
+                System.out.println("Completed task " + taskId);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+    }
+}   // try-with-resources closes the executor and waits for tasks to finish</code></pre></div>
+      <div class="callout"><p>This executor starts a <b>new virtual thread for each submitted task</b> — it is <i>not</i> a traditional pool. Virtual threads are cheap enough that each task gets its own, and the executor does not reuse them after tasks finish. 10,000 tasks sleeping a second each run fine because each waiting virtual thread releases its carrier.</p></div>
+    </section>
+
+    <section id="vt-use" data-label="When to use VT">
+      <h2>18. When to Use Virtual Threads</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag m">Suitable workloads</span><p>Web requests, REST API calls, database operations, file and network I/O, blocking queues, message processing, request-per-thread server designs — anything with many concurrent <i>waiting</i> tasks. Straightforward blocking code scales without callback chains.</p></div>
+        <div class="card"><span class="tag o">Less suitable</span><p>Long-running, CPU-intensive work dominated by calculation rather than waiting; work limited by a small downstream resource; data-parallel work. Video encoding, image rendering, encryption, large numerical computation, recursive array processing. For CPU-bound tasks, limit concurrency near available cores.</p></div>
+      </div>
+      <div class="callout warn"><p><b>Cheap threads, not cheap dependencies.</b> Creating 100,000 virtual threads does not safely create 100,000 database connections. The resources behind them — connection pools, rate limits, memory, sockets, downstream capacity — stay limited. Bound concurrency around the <i>scarce resource</i>, e.g. <code>Semaphore databaseLimit = new Semaphore(50);</code>.</p></div>
+    </section>
+
+    <section id="vt-rules" data-label="VT rules">
+      <h2>19. Don't Pool, and Mind Pinning</h2>
+      <div class="boxes">
+        <div class="box-col"><h4>Don't pool virtual threads</h4>
+          <p class="section-lead">With platform threads, pooling avoids expensive creation. With virtual threads the model is <i>one task → one new virtual thread → it terminates with the task</i>. Don't build a small fixed pool of virtual threads to imitate a platform pool — use <code>newVirtualThreadPerTaskExecutor()</code> and apply limits to the constrained resource instead.</p>
+        </div>
+        <div class="box-col"><h4>Pinning and <code>synchronized</code></h4>
+          <p class="section-lead">Modern JDKs reduced important sources of pinning (including monitor-related improvements after virtual threads became permanent). But long blocking while executing native or foreign code can still occupy a carrier. Practical rule: keep critical sections small, don't hold locks during long external I/O, and measure real applications. Pinning doesn't make code incorrect, but excessive carrier blocking reduces scalability.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="choose" data-label="Choosing">
+      <h2>20. Choosing the Correct Tool</h2>
+      <table>
+        <thead><tr><th>Requirement</th><th>Better choice</th></tr></thead>
+        <tbody>
+          <tr><td>Track one task's result; wait or cancel one task</td><td><code>Future</code></td></tr>
+          <tr><td>Build a chain of dependent operations</td><td><code>CompletableFuture</code></td></tr>
+          <tr><td>Transform a result automatically</td><td><code>CompletableFuture</code></td></tr>
+          <tr><td>Combine independent async results</td><td><code>CompletableFuture</code></td></tr>
+          <tr><td>Handle a completion pipeline declaratively</td><td><code>CompletableFuture</code></td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>ForkJoinPool</th><th>Virtual Threads</th></tr></thead>
+        <tbody>
+          <tr><td>Primarily CPU-bound parallel work</td><td>Primarily high-concurrency blocking work</td></tr>
+          <tr><td>Splits computation into subtasks</td><td>Gives each task its own lightweight thread</td></tr>
+          <tr><td>Uses work stealing</td><td>Uses JVM scheduling over carrier threads</td></tr>
+          <tr><td>Best for divide and conquer</td><td>Best for thread-per-request / per-task</td></tr>
+          <tr><td>Parallelism limited by useful CPU capacity</td><td>Concurrency may be much larger than CPU count</td></tr>
+          <tr><td>Avoid long blocking operations</td><td>Blocking is the primary use case</td></tr>
+        </tbody>
+      </table>
+      <div class="callout mint"><p><b>CompletableFuture vs Virtual Threads are not replacements.</b> CompletableFuture shines when asynchronous pipelines are natural or a framework already works with completion stages. Virtual threads shine when the workflow is naturally sequential, makes blocking I/O calls, and readable imperative code matters. The second style is easier to read but runs calls sequentially unless separate virtual threads or structured concurrency are used.</p></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>Where does a virtual thread go on a blocking call?</h3>
+        <p class="section-lead" style="margin-top:6px">Walk one virtual thread through a blocking I/O call and watch the carrier.</p>
+        <div class="demo-controls" id="mount">
+          <button type="button" data-step="0" class="active">reset</button>
+          <button type="button" data-step="1">ready</button>
+          <button type="button" data-step="2">mount</button>
+          <button type="button" data-step="3">blocks on I/O</button>
+          <button type="button" data-step="4">unmount</button>
+          <button type="button" data-step="5">I/O ready</button>
+          <button type="button" data-step="6">resume</button>
+        </div>
+        <div class="demo-output" id="mount-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Which tool fits?</h3>
+        <p class="section-lead" style="margin-top:6px">Match each need to the right concurrency tool.</p>
+        <div class="demo-controls" id="pick">
+          <button type="button" data-s="chain" class="active">"transform then combine two async results"</button>
+          <button type="button" data-s="cpu">"sum a huge array across cores"</button>
+          <button type="button" data-s="block">"10k concurrent blocking HTTP calls"</button>
+          <button type="button" data-s="one">"just wait for one task's result"</button>
+          <button type="button" data-s="ctx">"carry a request id across methods"</button>
+        </div>
+        <div class="demo-output" id="pick-out"></div>
+      </div>
+    </section>
+
+    <section id="revision" data-label="Recap">
+      <h2>21. One-Screen Recap</h2>
+      <div class="rule">
+        <div><b>Future</b><span>Represents the eventual result of one task. get() blocks; isDone()/cancel() manage it. No chaining.</span></div>
+        <div class="hot"><b>CompletableFuture</b><span>supplyAsync/runAsync create; thenApply/Accept/Run chain; thenCombine merges; exceptionally/handle/whenComplete react. join() = unchecked wait.</span></div>
+        <div><b>Async ≠ non-blocking</b><span>supplyAsync is async (caller doesn't run it) but the worker can still block. Don't flood the common pool with blocking work.</span></div>
+        <div><b>ForkJoinPool</b><span>Divide-and-conquer: split above a threshold, fork one side, compute the other, join, combine. Work stealing balances cores. RecursiveTask returns a value.</span></div>
+        <div class="mint-bg"><b>Virtual threads</b><span>Lightweight, JVM-scheduled; mount on a carrier, unmount while waiting. One per task — don't pool. Great for blocking I/O, not CPU work.</span></div>
+        <div><b>Pick by workload</b><span>Pipelines → CompletableFuture. CPU-bound splitting → ForkJoinPool. Many waiting tasks → virtual threads. Per-thread context → ThreadLocal (clean up!).</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of CompletableFuture, ForkJoinPool and virtual threads.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 57: CompletableFuture, ForkJoinPool &amp; Virtual Threads. Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // MOUNT / UNMOUNT DEMO
+    const MOUNT = {
+      '0': ['', 'A virtual thread runs a blocking task. Step through to see how it shares a carrier (platform) thread.'],
+      '1': ['', 'Virtual thread READY.\n\nIt has work to do but is not yet executing on any carrier.\n\nCarrier C1: free'],
+      '2': ['good', 'MOUNTED on carrier C1.\n\nThe JVM places the virtual thread on a platform (carrier) thread; it now executes Java code.\n\nCarrier C1: running VT-1'],
+      '3': ['', 'VT-1 hits a blocking I/O call (e.g. Thread.sleep / DB read).\n\nIt must wait for an external operation.\n\nCarrier C1: running VT-1 (about to wait)'],
+      '4': ['good', 'UNMOUNTED from C1.\n\nBecause the wait is a supported blocking op, the runtime parks VT-1 WITHOUT holding the OS thread.\n\nCarrier C1: FREE → can run VT-2 now'],
+      '5': ['', 'I/O becomes ready.\n\nThe external operation completed; VT-1 is schedulable again.\n\nCarrier C1: maybe running VT-2'],
+      '6': ['good', 'RESUMED.\n\nVT-1 continues on the same OR a different carrier. App code still sees VT-1 — never the carrier.\n\nBlocking stayed cheap: no OS thread was held during the wait.'],
+    };
+    const mountOut = document.getElementById('mount-out');
+    function renderMount(step) {
+      document.querySelectorAll('#mount button').forEach(b => b.classList.toggle('active', b.dataset.step === step));
+      mountOut.className = 'demo-output ' + (MOUNT[step][0] || '');
+      mountOut.textContent = MOUNT[step][1];
+    }
+    document.querySelectorAll('#mount button').forEach(b => b.addEventListener('click', () => renderMount(b.dataset.step)));
+    renderMount('0');
+
+    // TOOL PICKER
+    const PICK = {
+      chain: ['good', 'CompletableFuture', 'supplyAsync + thenApply to transform, then thenCombine to merge two independent futures once both complete — a declarative async pipeline, no blocking between stages.'],
+      cpu:   ['good', 'ForkJoinPool (RecursiveTask)', 'A divisible CPU-bound computation: split above a threshold, fork one side, compute the other, join and combine. Work stealing keeps all cores busy.'],
+      block: ['good', 'Virtual threads', 'Thousands of concurrent BLOCKING calls → newVirtualThreadPerTaskExecutor(): one cheap virtual thread per task, each releasing its carrier while it waits. Bound the real resource (e.g. a Semaphore).'],
+      one:   ['good', 'Future', 'Only need to submit one task and later read/cancel its single result → a plain Future via executor.submit(). No chaining required.'],
+      ctx:   ['good', 'ThreadLocal', 'Per-thread context (request id, tracing, security) available across many methods without passing it everywhere — remember to remove() it in a finally block on pooled threads.'],
+    };
+    const pickOut = document.getElementById('pick-out');
+    function renderPick(k) {
+      document.querySelectorAll('#pick button').forEach(b => b.classList.toggle('active', b.dataset.s === k));
+      const [cls, label, why] = PICK[k];
+      pickOut.className = 'demo-output ' + cls;
+      pickOut.textContent = '→ ' + label + '\n\n' + why;
+    }
+    document.querySelectorAll('#pick button').forEach(b => b.addEventListener('click', () => renderPick(b.dataset.s)));
+    renderPick('chain');
+
+    // FLASHCARDS
+    const cards = [
+      ['What does a Future represent, and what does it lack?', 'The eventual result of ONE async task (get() blocks, isDone()/cancel() manage it). It lacks fluent chaining — you can\'t transform/combine without blocking on get().'],
+      ['CompletableFuture implements which two interfaces?', 'Future<T> (so you can get()/join()/cancel()) and CompletionStage<T> (so you can attach callbacks and chain/compose stages).'],
+      ['runAsync vs supplyAsync?', 'runAsync takes a Runnable and returns CompletableFuture<Void> (no result). supplyAsync takes a Supplier<T> and returns CompletableFuture<T> (a value).'],
+      ['thenApply vs thenAccept vs thenRun?', 'thenApply: receives result, returns a new value (transform). thenAccept: receives result, no new value (consume). thenRun: receives nothing, returns nothing (action after completion).'],
+      ['Does thenApply always run on the same thread?', 'No. A non-async stage MAY run on the thread that completed the previous stage, or the one that attached it. Only the Async variant guarantees scheduling on an executor.'],
+      ['What does thenCombine do?', 'Combines the successful results of two INDEPENDENT futures once both complete normally; the two operations can run concurrently.'],
+      ['exceptionally vs whenComplete vs handle?', 'exceptionally: runs only on failure, returns a recovery value. whenComplete: runs on success or failure, normally only observes. handle: runs on both, receives result AND exception, can produce a new result.'],
+      ['get() vs join() on a CompletableFuture?', 'Both wait. get() throws checked exceptions and wraps failure as ExecutionException. join() throws no checked exceptions and wraps failure as the unchecked CompletionException.'],
+      ['Is an async task automatically non-blocking?', 'No. supplyAsync is asynchronous (the caller doesn\'t run it), but the worker thread executing it can still block — e.g. on a database call. Different ideas.'],
+      ['Describe the standard fork-join pattern.', 'Split above a threshold; fork one subtask (fork()); compute the other subtask directly in the current worker; join() the forked one; combine results. Keeps the worker productive.'],
+      ['What is work stealing?', 'ForkJoinPool workers keep local queues and process their own tasks; when a worker goes idle it steals a task from a busy worker\'s queue, balancing irregular recursive workloads across cores.'],
+      ['RecursiveTask vs RecursiveAction?', 'Both extend ForkJoinTask. RecursiveTask<V> returns a value from compute(); RecursiveAction returns no value. Use the one matching whether the computation produces a result.'],
+      ['What is a virtual thread and a carrier thread?', 'A virtual thread is a lightweight JVM-scheduled thread multiplexed over few platform threads. The platform thread temporarily running a virtual thread is its carrier thread.'],
+      ['What happens when a virtual thread blocks on I/O?', 'It is unmounted from its carrier without holding the OS thread, freeing the carrier to run another virtual thread. When the I/O is ready it resumes on the same or a different carrier.'],
+      ['Do virtual threads add CPU capacity?', 'No. They make WAITING cheap, improving scalability for blocking tasks. For CPU-bound divide-and-conquer work, ForkJoinPool is more suitable; limit CPU-bound concurrency near core count.'],
+      ['Should you pool virtual threads? How create them?', 'No — one task, one new virtual thread that dies with the task. Use Thread.startVirtualThread / Thread.ofVirtual() / Executors.newVirtualThreadPerTaskExecutor(). Limit the scarce resource, not the threads.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'The main thing CompletableFuture adds over Future is…', opts: ['Faster threads', 'Fluent chaining/composition of completion stages', 'Automatic parallelism', 'Avoiding exceptions'], ans: 1, why: 'It implements CompletionStage, so you can transform, combine and react to completion without blocking on get().' },
+      { q: 'Which creates a CompletableFuture that returns a value?', opts: ['runAsync(Runnable)', 'supplyAsync(Supplier)', 'thenRun(Runnable)', 'new CompletableFuture<Void>()'], ans: 1, why: 'supplyAsync takes a Supplier<T> and returns CompletableFuture<T>; runAsync returns CompletableFuture<Void>.' },
+      { q: 'thenAccept is used to…', opts: ['Transform into a new value', 'Consume the result with no new value', 'Combine two futures', 'Cancel the task'], ans: 1, why: 'thenAccept receives the result and performs a side effect; it returns CompletableFuture<Void>.' },
+      { q: 'thenCombine runs its function…', opts: ['As soon as either future completes', 'Only after BOTH futures complete normally', 'Before either starts', 'Only on failure'], ans: 1, why: 'It merges two independent results once both have completed successfully.' },
+      { q: 'Which reacts ONLY on failure and supplies a recovery value?', opts: ['whenComplete', 'handle', 'exceptionally', 'thenApply'], ans: 2, why: 'exceptionally runs only when a stage fails and returns a fallback value.' },
+      { q: 'join() differs from get() because it…', opts: ['Never blocks', 'Throws no checked exceptions (wraps failure as CompletionException)', 'Cancels the task', 'Returns null always'], ans: 1, why: 'join() avoids checked exceptions; failure comes back as the unchecked CompletionException.' },
+      { q: '"Asynchronous" in supplyAsync means…', opts: ['The work never blocks', 'The caller does not execute the work directly (but the worker may still block)', 'It uses no threads', 'It always finishes instantly'], ans: 1, why: 'Async only means the submitter doesn\'t run it; the executing worker can still block on I/O.' },
+      { q: 'In the standard fork-join pattern you…', opts: ['Fork both subtasks and immediately join both', 'Fork one, compute the other locally, then join the forked one', 'Never split the problem', 'Use only one thread'], ans: 1, why: 'Computing one side in the current worker keeps it busy and cuts scheduling overhead.' },
+      { q: 'Work stealing means…', opts: ['Threads share one central queue', 'Idle workers take tasks from busy workers\' local queues', 'The OS schedules tasks', 'Tasks are dropped when busy'], ans: 1, why: 'Per-worker queues plus stealing balance irregular recursive workloads across cores.' },
+      { q: 'A carrier thread is…', opts: ['A virtual thread', 'The platform thread temporarily running a virtual thread', 'A thread pool', 'A queue'], ans: 1, why: 'Virtual threads are multiplexed over carrier (platform) threads by the JVM scheduler.' },
+      { q: 'When a virtual thread blocks on supported I/O, it…', opts: ['Holds its OS thread the whole time', 'Is unmounted, freeing the carrier for another virtual thread', 'Is destroyed', 'Blocks all other virtual threads'], ans: 1, why: 'Unmounting releases the carrier during the wait, which is why blocking becomes cheap.' },
+      { q: 'Virtual threads are the WRONG tool for…', opts: ['10k concurrent blocking HTTP calls', 'Thread-per-request servers', 'CPU-bound numerical computation', 'Database-call-heavy request handling'], ans: 2, why: 'They make waiting cheap, not CPU faster. CPU-bound work suits ForkJoinPool; cap concurrency near core count.' },
+      { q: 'The recommended virtual-thread model is…', opts: ['A small fixed pool of virtual threads', 'One new virtual thread per task (don\'t pool them)', 'Reusing virtual threads for ThreadLocal data', 'Exactly one virtual thread total'], ans: 1, why: 'Virtual threads are cheap; create one per task (newVirtualThreadPerTaskExecutor) and bound the scarce resource instead.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
