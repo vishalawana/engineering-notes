@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chapter 53 notes: lock-free concurrency in Java — atomicity, the read-modify-write race, progress guarantees, the java.util.concurrent.atomic package, AtomicInteger/Long/Boolean/Reference, compare-and-set, and why atomic variables are not magic.">
+  <meta name="theme-color" content="#10141e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236246d8'/%3E%3Ctext x='32' y='43' font-size='26' text-anchor='middle' fill='white'%3E53%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <title>Lock-Free Concurrency: Atomic Variables &amp; Compare-and-Set · Chapter 53</title>
+  <style>
+    :root{--bg:#f4f5fb;--surface:#fff;--ink:#192033;--muted:#5a6678;--line:#d8deea;--violet:#6246d8;--violet-soft:#ebe7ff;--mint:#14755a;--mint-soft:#dff5eb;--orange:#b84d16;--orange-soft:#fbe7da;--code:#171f31;--code-ink:#ecf0f8;color-scheme:light}
+    :root[data-theme="dark"]{--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141e;--surface:#192131;--ink:#edf0f8;--muted:#a9b5c6;--line:#344055;--violet:#b9abff;--violet-soft:#2b2454;--mint:#6fdbaf;--mint-soft:#173d30;--orange:#ffab7a;--orange-soft:#43261c;--code:#090e17;--code-ink:#ecf0f8;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+    .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.top-in{max-width:980px;margin:auto;padding:10px 20px 0}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand a{color:var(--ink);text-decoration:none;font-weight:700}.theme,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px}.nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:2px solid transparent;font-size:14px}.nav a.active{color:var(--ink);border-bottom-color:var(--violet)}
+    main,footer{max-width:980px;margin:auto;padding-inline:20px}main{padding-bottom:74px}section{padding-top:54px}h1,h2,h3{line-height:1.12;margin:0}h1{max-width:820px;font-size:clamp(40px,7.5vw,70px);letter-spacing:-.055em}h1 em{font-style:normal;color:var(--violet)}h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.025em}h3{font-size:20px}p{margin:0 0 14px}
+    .hero{padding-top:60px}.eyebrow{margin:0 0 12px;color:var(--violet);font-weight:750;font-size:14px;letter-spacing:.1em;text-transform:uppercase}.lead,.section-lead{max-width:730px;color:var(--muted)}.hero .lead{margin-top:20px;font-size:clamp(18px,2.5vw,22px)}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700}.pill.v{color:var(--violet);border-color:var(--violet)}.pill.m{color:var(--mint);border-color:var(--mint)}.pill.o{color:var(--orange);border-color:var(--orange)}
+    .rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}.rule div,.card,.quiz-card,.flashcard{background:var(--surface);border:1px solid var(--line);border-radius:14px}.rule div{padding:16px}.rule b{display:block;font-size:18px}.rule span{display:block;margin-top:4px;color:var(--muted);font-size:15px}.rule .hot{background:var(--violet-soft);border-color:transparent}.rule .mint-bg{background:var(--mint-soft);border-color:transparent}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.card p:last-child{margin-bottom:0}.tag{display:inline-block;margin-bottom:9px;padding:2px 8px;border-radius:6px;background:var(--violet-soft);color:var(--violet);font-size:13px;font-weight:700}.tag.m{background:var(--mint-soft);color:var(--mint)}.tag.o{background:var(--orange-soft);color:var(--orange)}
+    .callout{margin-top:14px;padding:14px 16px;border-left:4px solid var(--violet);border-radius:0 12px 12px 0;background:var(--violet-soft)}.callout p{margin:0}.callout.warn{border-left-color:var(--orange);background:var(--orange-soft)}.callout.mint{border-left-color:var(--mint);background:var(--mint-soft)}
+    .code{position:relative;margin-top:14px}.copy{position:absolute;right:10px;top:10px;z-index:1;border:1px solid #596980;border-radius:7px;background:#26334a;color:var(--code-ink);padding:4px 8px;font-size:12px}pre{margin:0;overflow:auto;padding:18px;border-radius:12px;background:var(--code);color:var(--code-ink);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}pre code{font:inherit;color:inherit}
+    table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}th,td{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{font-weight:800}code{color:var(--mint);font-weight:650}
+    .diagram{margin-top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+    .demo-panel{margin-top:18px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.demo-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.demo-controls button{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:600 13px/1.3 ui-monospace,monospace}.demo-controls button:hover{border-color:var(--violet);color:var(--violet)}.demo-controls button.active{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}.demo-label{margin-top:14px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.demo-output{min-height:48px;margin-top:13px;padding:12px 14px;border-radius:9px;background:var(--violet-soft);color:var(--ink);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}.demo-output.bad{background:var(--orange-soft)}.demo-output.good{background:var(--mint-soft)}
+    .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.box-col h4{margin:0 0 6px;font:700 14px/1.3 ui-monospace,monospace}
+    .flashcard{position:relative;min-height:190px;margin-top:18px;cursor:pointer;perspective:1000px}.flash-inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}.flashcard.flip .flash-inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:var(--surface)}.back{background:var(--ink);color:var(--surface);transform:rotateY(180deg)}.face q{quotes:none;font-weight:800;font-size:clamp(20px,3vw,27px);line-height:1.25}.face small{position:absolute;right:16px;bottom:12px;opacity:.65}.flash-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.flash-nav span{color:var(--muted);font-size:14px}
+    .quiz{display:grid;gap:12px;margin-top:15px}.quiz-card{padding:16px}.quiz-card h3{font-size:17px;line-height:1.4}.options{display:grid;gap:6px;margin-top:12px}.options button{text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg);color:var(--ink)}.options button.right{border-color:var(--mint);background:var(--mint-soft);color:var(--mint);font-weight:700}.options button.wrong{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}.why{margin:8px 0 0;color:var(--muted);font-size:14px}.score{font-size:20px;font-weight:800}.quiz-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+    footer{padding-bottom:42px;color:var(--muted);font-size:13px}
+    @media(max-width:720px){body{font-size:16px}.rule,.grid2,.boxes{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash-inner{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><a href="../../index.html">← <b>Engineering Notes</b></a><button class="theme" id="theme" type="button" aria-pressed="false">Theme</button></div><nav class="nav" id="nav" aria-label="Chapter sections"></nav></div></header>
+  <main>
+
+    <section class="hero" id="start" data-label="Start">
+      <p class="eyebrow">Java Concurrency · Chapter 53</p>
+      <h1><em>lock-free</em><br>atomic &amp; CAS</h1>
+      <p class="lead">Locks are one way to make shared updates safe — but for a single value there's a lighter path. <b>Atomic variables</b> use a hardware <b>compare-and-set</b> instruction so threads make progress <i>without</i> any thread owning a lock. One thread always wins the race; the others simply read the latest value and retry.</p>
+      <div class="pills"><span class="pill o">race condition</span><span class="pill v">atomicity</span><span class="pill m">AtomicInteger</span><span class="pill">compare-and-set</span><span class="pill">AtomicReference</span><span class="pill">lock-free</span></div>
+    </section>
+
+    <section id="race" data-label="The race">
+      <h2>1. The Read-Modify-Write Race</h2>
+      <p class="section-lead">It starts with a plain counter. <code>count++</code> <i>looks</i> like one operation, but it is three — a <b>read-modify-write</b> sequence:</p>
+      <div class="code"><button class="copy" type="button" data-copy="rmw">Copy</button><pre><code id="rmw" class="language-java">int current = count;      // read
+int updated = current + 1; // modify
+count = updated;           // write</code></pre></div>
+      <p>If two threads run these steps at the same time, one update can overwrite the other:</p>
+      <div class="diagram">Initial count = 10
+
+Thread A reads 10        Thread B reads 10
+Thread A calculates 11   Thread B calculates 11
+Thread A writes 11       Thread B writes 11
+
+Final count = 11   ← two increments happened, but one was LOST</div>
+      <div class="callout warn"><p>Two increments occurred, yet the value rose by one. This is a <b>race condition</b> caused by a non-atomic compound operation. The classic symptom of the next demo — run two threads each incrementing 10,000 times and the total is almost never 20,000.</p></div>
+    </section>
+
+    <section id="atomicity" data-label="Atomicity">
+      <h2>2. Atomicity &amp; Progress Guarantees</h2>
+      <p class="section-lead">An operation is <b>atomic</b> when other threads cannot observe or interfere with a partially completed version of it — it appears to happen as one indivisible step. (Not necessarily one machine instruction; one <i>visible effect</i> under the Java Memory Model.)</p>
+      <p><b>Lock-free</b> means a thread doesn't need to acquire a traditional mutual-exclusion lock to make progress: read the state, compute a new state, attempt an atomic update, and retry if another thread got there first. "Non-blocking" actually covers a ladder of guarantees:</p>
+      <div class="rule">
+        <div><b>Blocking</b><span>A thread may wait for another that owns a lock. Thread B can't continue until A releases.</span></div>
+        <div class="hot"><b>Lock-free</b><span>At least one competing thread is guaranteed to make progress. An individual thread may lose the race repeatedly and retry.</span></div>
+        <div><b>Wait-free</b><span>Every participating thread completes within a bounded number of steps — stronger than lock-free, harder to design.</span></div>
+        <div><b>Obstruction-free</b><span>A thread makes progress when it eventually runs without interference from others.</span></div>
+      </div>
+      <div class="callout"><p>Lock-free does <b>not</b> mean contention disappears, every thread finishes immediately, or the code is always faster. It means <b>system-wide progress</b> is possible without one thread owning a lock every other thread must acquire.</p></div>
+    </section>
+
+    <section id="atomicint" data-label="AtomicInteger">
+      <h2>3. <code>AtomicInteger</code> — A Thread-Safe Counter</h2>
+      <p class="section-lead">The <code>java.util.concurrent.atomic</code> package provides classes for safely updating a single value: <code>AtomicInteger</code>, <code>AtomicLong</code>, <code>AtomicBoolean</code>, <code>AtomicReference&lt;V&gt;</code> and array/marked variants. They give atomic reads/writes, atomic read-modify-write, and visibility guarantees.</p>
+      <div class="code"><button class="copy" type="button" data-copy="counter">Copy</button><pre><code id="counter" class="language-java">import java.util.concurrent.atomic.AtomicInteger;
+
+class Counter {
+    private final AtomicInteger count = new AtomicInteger(0);
+
+    public void increment() {
+        count.incrementAndGet();   // atomic — no lock, no lost updates
+    }
+
+    public int getCount() {
+        return count.get();
+    }
+}</code></pre></div>
+      <p>Run it with two threads of 10,000 increments each and the output is always <b>20,000</b> — each increment is performed atomically, so one thread can't overwrite another's completed increment.</p>
+      <table>
+        <thead><tr><th>Method</th><th>Does</th><th>Like</th></tr></thead>
+        <tbody>
+          <tr><td><code>get()</code> / <code>set(v)</code></td><td>Read / write the current value atomically</td><td><code>value</code> / <code>value = v</code></td></tr>
+          <tr><td><code>incrementAndGet()</code></td><td>Increment, return <b>new</b> value</td><td><code>++value</code></td></tr>
+          <tr><td><code>getAndIncrement()</code></td><td>Return <b>old</b> value, then increment</td><td><code>value++</code></td></tr>
+          <tr><td><code>addAndGet(d)</code> / <code>getAndAdd(d)</code></td><td>Add delta, return new / old</td><td><code>value += d</code></td></tr>
+          <tr><td><code>getAndSet(v)</code></td><td>Replace atomically, return previous</td><td>swap</td></tr>
+          <tr><td><code>compareAndSet(exp, upd)</code></td><td>Update only if current == expected</td><td>CAS</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="functional" data-label="Functional updates">
+      <h2>4. Functional Update Methods</h2>
+      <p class="section-lead">Atomic classes can compute a new value from the old one with a function — <code>updateAndGet</code>, <code>getAndUpdate</code>, <code>accumulateAndGet</code>:</p>
+      <div class="code"><button class="copy" type="button" data-copy="func">Copy</button><pre><code id="func" class="language-java">int updated  = count.updateAndGet(current -> current * 2);  // returns new
+int previous = count.getAndUpdate(current -> current * 2);  // returns old
+int combined = count.accumulateAndGet(5, Integer::sum);     // combine with arg</code></pre></div>
+      <div class="callout warn"><p><b>The function must be side-effect free, deterministic and cheap.</b> Under contention the update is retried, so the function may run <i>more than once</i>. Never do this: <code>count.updateAndGet(c -> { sendNotification(); return c + 1; });</code> — the notification could fire several times even though the value changes only once.</p></div>
+    </section>
+
+    <section id="boolean" data-label="AtomicBoolean">
+      <h2>5. <code>AtomicBoolean</code> &amp; Test-and-Set</h2>
+      <p class="section-lead">A plain <code>volatile boolean</code> is enough for a simple stop flag — it gives visibility. Reach for <code>AtomicBoolean</code> when you need an <b>atomic state transition</b>: "exactly one thread should win this flip."</p>
+      <div class="code"><button class="copy" type="button" data-copy="init">Copy</button><pre><code id="init" class="language-java">class Initializer {
+    private final AtomicBoolean initialized = new AtomicBoolean(false);
+
+    public boolean initialize() {
+        if (!initialized.compareAndSet(false, true)) {   // test-and-set
+            return false;     // someone else already won — skip
+        }
+        performInitialization();
+        return true;          // this thread did the one-time init
+    }
+}</code></pre></div>
+      <p>Several threads may call <code>initialize()</code>, but only one can successfully change <code>false → true</code>. This is the <b>test-and-set</b> pattern.</p>
+      <div class="callout"><p><b>Failure caveat:</b> if the work can fail, flipping the flag <i>before</i> the work completes may leave the object marked initialized incorrectly. When more than two states exist (<code>NOT_STARTED → INITIALIZING → INITIALIZED / FAILED</code>), model them with an <code>AtomicReference&lt;State&gt;</code> instead of a boolean.</p></div>
+    </section>
+
+    <section id="notmagic" data-label="Not magic">
+      <h2>6. Atomic Variables Are Not Magic</h2>
+      <p class="section-lead">An atomic class makes the operations performed <i>through that class</i> atomic. It does <b>not</b> make a sequence of separate operations atomic. This code is still unsafe:</p>
+      <div class="code"><button class="copy" type="button" data-copy="unsafe">Copy</button><pre><code id="unsafe" class="language-java">if (count.get() > 0) {        // operation 1 — check
+    count.decrementAndGet();  // operation 2 — decrement
+}</code></pre></div>
+      <div class="diagram">Initial count = 1
+
+Thread A checks: 1 > 0 ✓    Thread B checks: 1 > 0 ✓
+Thread A decrements to 0    Thread B decrements to -1
+
+The individual methods are atomic — the COMPOUND rule is not.</div>
+      <div class="callout warn"><p>Two threads both pass the check before either decrements, and the count goes negative. The fix is either a single atomic step (<code>compareAndSet</code> in a retry loop, or <code>updateAndGet</code>) or a lock around the whole check-then-act. <b>Correctness matters more than avoiding locks</b> — use a lock when several fields must change together, a condition must be awaited, or the logic is clearer as a critical section.</p></div>
+    </section>
+
+    <section id="reference" data-label="AtomicReference">
+      <h2>7. <code>AtomicReference&lt;V&gt;</code> &amp; the Seat-Booking Race</h2>
+      <p class="section-lead"><code>AtomicReference</code> performs atomic operations on an <b>object reference</b> — it protects <i>replacing</i> the reference. (It does not make the referenced object's internal fields thread-safe: atomically swapping a list reference is safe; mutating the same <code>ArrayList</code> from many threads is not.)</p>
+      <p>A theatre seat, booked by the first caller. The naive version has a check-then-act race:</p>
+      <div class="boxes">
+        <div class="box-col"><h4>✗ Race — both see EMPTY</h4>
+          <div class="code"><pre><code class="language-java">String seat = "EMPTY";
+
+boolean bookSeat(String person) {
+    if (seat.equals("EMPTY")) {
+        seat = person;   // A & B both get here
+        return true;
+    }
+    return false;
+}
+// both return true; one name lost</code></pre></div>
+        </div>
+        <div class="box-col"><h4>✓ CAS — one atomic transition</h4>
+          <div class="code"><pre><code class="language-java">AtomicReference&lt;String&gt; seat =
+    new AtomicReference&lt;&gt;("EMPTY");
+
+boolean bookSeat(String person) {
+    return seat.compareAndSet("EMPTY", person);
+}
+// only ONE thread's CAS succeeds</code></pre></div>
+        </div>
+      </div>
+      <div class="diagram">Thread A: CAS(EMPTY → Aditya) → succeeds
+Thread B: CAS(EMPTY → Rohit)  → fails
+
+Only one transition can observe AND replace the expected value atomically.</div>
+    </section>
+
+    <section id="refequality" data-label="CAS equality">
+      <h2>8. <code>compareAndSet</code> Uses Reference Equality</h2>
+      <p class="section-lead">For <code>AtomicReference</code>, <code>compareAndSet()</code> compares with <b>identity</b> (<code>==</code>), <i>not</i> <code>equals()</code>:</p>
+      <div class="boxes">
+        <div class="box-col"><h4>What it checks</h4>
+          <div class="code"><pre><code class="language-java">currentReference == expectedReference</code></pre></div>
+        </div>
+        <div class="box-col"><h4>What it does NOT check</h4>
+          <div class="code"><pre><code class="language-java">currentReference.equals(expectedReference)</code></pre></div>
+        </div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy="refeq">Copy</button><pre><code id="refeq" class="language-java">record User(String name) {}
+
+AtomicReference&lt;User&gt; ref = new AtomicReference&lt;&gt;(new User("Aditya"));
+User expected = new User("Aditya");     // logically equal, DIFFERENT object
+
+boolean changed = ref.compareAndSet(expected, new User("Rohit"));  // FAILS</code></pre></div>
+      <div class="callout warn"><p>Even though the two <code>User</code> objects are logically equal, they are different references — the CAS fails. The expected value should normally be the <b>exact reference previously obtained with <code>get()</code></b>. (The subtle flip side — a reference that changes and returns to its original identity — is the <b>ABA problem</b>, covered next chapter.)</p></div>
+    </section>
+
+    <section id="try-it" data-label="Try it">
+      <h2>Try it</h2>
+      <div class="demo-panel">
+        <h3>count++ vs AtomicInteger</h3>
+        <p class="section-lead" style="margin-top:6px">Two threads each increment 3 times. Step through an interleaving and compare the two counters.</p>
+        <div class="demo-controls" id="race-demo">
+          <button type="button" data-step="0" class="active">start (count = 0)</button>
+          <button type="button" data-step="1">both read 0</button>
+          <button type="button" data-step="2">both compute 1</button>
+          <button type="button" data-step="3">both write 1</button>
+          <button type="button" data-step="4">...repeat to the end</button>
+        </div>
+        <div class="demo-output" id="race-out" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>Atomic or still broken?</h3>
+        <p class="section-lead" style="margin-top:6px">Pick a snippet and see whether the atomic class actually makes it safe.</p>
+        <div class="demo-controls" id="safe">
+          <button type="button" data-s="inc" class="active">count.incrementAndGet()</button>
+          <button type="button" data-s="checkthenact">if(count.get()&gt;0) count.decrementAndGet()</button>
+          <button type="button" data-s="cas">seat.compareAndSet("EMPTY", name)</button>
+          <button type="button" data-s="sideeffect">updateAndGet(c -&gt; { notify(); return c+1; })</button>
+          <button type="button" data-s="mutate">atomicRef.get().add(x) (mutate list)</button>
+        </div>
+        <div class="demo-output" id="safe-out"></div>
+      </div>
+    </section>
+
+    <section id="when" data-label="Atomic vs lock">
+      <h2>9. Atomic Variable or Lock?</h2>
+      <div class="grid2">
+        <div class="card"><span class="tag m">Use an atomic variable when…</span><p>• one independent value is updated<br>• the operation is one atomic transition<br>• lock-free progress is useful<br>• the critical operation is very small</p></div>
+        <div class="card"><span class="tag o">Use a lock when…</span><p>• several fields must change together<br>• multiple steps form one invariant<br>• a condition must be awaited<br>• a group of actions must be isolated<br>• the logic reads clearer as a critical section</p></div>
+      </div>
+      <div class="callout mint"><p>Both approaches can be correct. Atomics shine for a single shared value updated in one step; locks win when a compound invariant spans several operations. For contention-heavy counters, <code>LongAdder</code> trades exact intermediate reads for much higher throughput.</p></div>
+    </section>
+
+    <section id="revision" data-label="Revision">
+      <h2>10. One-Screen Recap</h2>
+      <div class="rule">
+        <div><b>The race</b><span>count++ is read-modify-write. Two threads interleave and one update is lost — a race condition.</span></div>
+        <div class="hot"><b>Lock-free / CAS</b><span>Read, compute, compareAndSet, retry on failure. One thread always makes progress without owning a lock.</span></div>
+        <div><b>AtomicInteger</b><span>incrementAndGet (new), getAndIncrement (old), addAndGet, getAndSet, compareAndSet, updateAndGet.</span></div>
+        <div class="mint-bg"><b>Functional update fn</b><span>May run multiple times on retry → must be side-effect free, deterministic, cheap.</span></div>
+        <div><b>Not magic</b><span>Single methods are atomic; compound check-then-act is NOT. Use CAS-in-a-loop or a lock.</span></div>
+        <div><b>AtomicReference</b><span>Atomically swaps a reference. compareAndSet uses == (identity), not equals().</span></div>
+      </div>
+    </section>
+
+    <section id="flashcards" data-label="Flashcards">
+      <h2>Flashcards</h2>
+      <p class="section-lead">Click to flip. Use the arrows to move between cards.</p>
+      <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click to flip">
+        <div class="flash-inner"><div class="face front"><q id="fc-front"></q><small>Click to flip</small></div><div class="face back"><q id="fc-back"></q><small>Click to flip back</small></div></div>
+      </div>
+      <div class="flash-nav"><button class="btn" type="button" id="fc-prev">← Prev</button><span id="fc-pos">1 / 1</span><button class="btn" type="button" id="fc-next">Next →</button></div>
+    </section>
+
+    <section id="quiz" data-label="Quiz">
+      <h2>Quiz</h2>
+      <p class="section-lead">Check your understanding of lock-free concurrency.</p>
+      <div class="quiz" id="quiz-container"></div>
+      <div class="quiz-actions"><span class="score" id="quiz-score"></span><button class="btn" type="button" id="quiz-reset" style="display:none">Retry quiz</button></div>
+    </section>
+
+  </main>
+  <footer><p>Based on the Java Full Course, Episode 54: Lock-Free Concurrency (Atomic Variables &amp; CAS). Notes for revision, not redistribution.</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/java.min.js"></script>
+  <script>
+  (() => {
+    const root = document.documentElement, themeBtn = document.getElementById('theme');
+    function setTheme(t) { root.setAttribute('data-theme', t); localStorage.setItem('theme-pref', t); themeBtn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1); themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); }
+    setTheme(localStorage.getItem('theme-pref') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const nav = document.getElementById('nav');
+    document.querySelectorAll('section[data-label]').forEach(s => { const a = document.createElement('a'); a.href = '#' + s.id; a.textContent = s.dataset.label; nav.appendChild(a); });
+    const navLinks = nav.querySelectorAll('a'), secs = [...document.querySelectorAll('section[data-label]')];
+    function markNav() { let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 130) cur = s; }); navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id)); }
+    window.addEventListener('scroll', markNav, { passive: true }); markNav();
+
+    document.querySelectorAll('[data-copy]').forEach(btn => { btn.addEventListener('click', () => { const el = document.getElementById(btn.dataset.copy); if (!el) return; navigator.clipboard.writeText(el.textContent).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1200); }); }); });
+
+    try { document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block)); } catch (e) { console.warn('hljs:', e); }
+
+    // RACE DEMO
+    const RACE = {
+      '0': ['', 'count = 0. Two threads (A, B) will each increment 3 times.\nExpected total: 6.'],
+      '1': ['', 'Both threads READ the current value:\n  A reads 0\n  B reads 0\nNeither has written yet.'],
+      '2': ['', 'Both COMPUTE current + 1:\n  A computes 1\n  B computes 1\nThey computed the same new value from the same stale read.'],
+      '3': ['bad', 'Both WRITE 1:\n  A writes 1\n  B writes 1\n\nTwo increments happened, but count = 1. One was LOST.\nPlain count++ → final total can be as low as 1.'],
+      '4': ['good', 'With AtomicInteger.incrementAndGet(), each read-modify-write\nis one atomic step. A and B can never both read the same stale\nvalue and overwrite each other → final total is ALWAYS 6. ✓'],
+    };
+    const raceOut = document.getElementById('race-out');
+    function renderRace(step) {
+      document.querySelectorAll('#race-demo button').forEach(b => b.classList.toggle('active', b.dataset.step === step));
+      raceOut.className = 'demo-output ' + (RACE[step][0] || '');
+      raceOut.textContent = RACE[step][1];
+    }
+    document.querySelectorAll('#race-demo button').forEach(b => b.addEventListener('click', () => renderRace(b.dataset.step)));
+    renderRace('0');
+
+    // SAFE CHECKER
+    const SAFE = {
+      inc:          ['good', 'SAFE — one atomic step', 'incrementAndGet() performs the whole read-modify-write atomically. No two threads can lose an update. This is exactly what atomics are for.'],
+      checkthenact: ['bad',  'BROKEN — compound check-then-act', 'get() and decrementAndGet() are each atomic, but the gap between them is not. Two threads can both pass the check before either decrements. Use compareAndSet in a loop, or a lock.'],
+      cas:          ['good', 'SAFE — atomic transition', 'compareAndSet observes AND replaces the expected value in one indivisible step. Exactly one competing thread succeeds; the rest get false.'],
+      sideeffect:   ['bad',  'BUG — side effect in update function', 'The function passed to updateAndGet may run multiple times on CAS retry. A side effect like a notification can fire more than once even though the value changes once. Keep it pure.'],
+      mutate:       ['bad',  'BROKEN — mutating the referenced object', 'AtomicReference only protects swapping the reference. Calling add() mutates the shared list itself, which is not thread-safe. Swap in a new immutable list, or use a concurrent collection.'],
+    };
+    const safeOut = document.getElementById('safe-out');
+    function renderSafe(k) {
+      document.querySelectorAll('#safe button').forEach(b => b.classList.toggle('active', b.dataset.s === k));
+      const [cls, label, why] = SAFE[k];
+      safeOut.className = 'demo-output ' + cls;
+      safeOut.textContent = '→ ' + label + '\n\n' + why;
+    }
+    document.querySelectorAll('#safe button').forEach(b => b.addEventListener('click', () => renderSafe(b.dataset.s)));
+    renderSafe('inc');
+
+    // FLASHCARDS
+    const cards = [
+      ['Why is count++ not thread-safe?', 'It is a read-modify-write sequence (read, add one, write). Two threads can read the same stale value and overwrite each other, so one increment is lost — a race condition.'],
+      ['What does "atomic" mean?', 'Other threads cannot observe or interfere with a partially completed operation — it has a single visible effect under the Java Memory Model. Not necessarily one machine instruction.'],
+      ['What does lock-free guarantee?', 'At least one competing thread makes progress without any thread owning a mutual-exclusion lock. An individual thread may lose the race repeatedly and retry.'],
+      ['Lock-free vs wait-free?', 'Lock-free: at least one thread progresses (others may starve). Wait-free: EVERY thread completes within a bounded number of steps — stronger and harder to design.'],
+      ['incrementAndGet vs getAndIncrement?', 'incrementAndGet increments then returns the NEW value (like ++value). getAndIncrement returns the OLD value then increments (like value++).'],
+      ['What is compare-and-set (CAS)?', 'An atomic "update the value only if it still equals the expected value". It observes and replaces in one indivisible step; if another thread changed it first, CAS fails and you retry.'],
+      ['Why must an atomic update function be pure?', 'Under contention the function is re-run on each CAS retry, so side effects (like sending a notification) can happen multiple times. It must be side-effect free, deterministic and cheap.'],
+      ['When is AtomicBoolean better than volatile boolean?', 'When you need an atomic state transition — e.g. compareAndSet(false, true) so exactly one thread wins a one-time initialization (test-and-set). volatile only gives visibility.'],
+      ['Why are atomic variables "not magic"?', 'Each method is atomic, but a sequence of separate operations (check-then-act) is not. if(count.get()>0) count.decrementAndGet() can still go negative under two threads.'],
+      ['What does AtomicReference protect?', 'Atomically replacing the reference itself. It does NOT make the referenced object\'s internal fields thread-safe — mutating the same list from many threads is still unsafe.'],
+      ['Does AtomicReference.compareAndSet use equals()?', 'No — it uses identity (==). The expected value should be the exact reference previously obtained with get(); a logically-equal but different object will fail the CAS.'],
+      ['Atomic variable or lock — how to choose?', 'Atomic for one independent value updated in a single atomic step. Lock when several fields change together, a condition is awaited, or a compound invariant must be isolated.'],
+    ];
+    let ci = 0;
+    const fcEl = document.getElementById('flashcard'), fcF = document.getElementById('fc-front'), fcB = document.getElementById('fc-back'), fcP = document.getElementById('fc-pos');
+    function showCard() { fcF.textContent = cards[ci][0]; fcB.textContent = cards[ci][1]; fcP.textContent = `${ci + 1} / ${cards.length}`; fcEl.classList.remove('flip'); }
+    showCard();
+    fcEl.addEventListener('click', () => fcEl.classList.toggle('flip'));
+    fcEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fcEl.classList.toggle('flip'); } });
+    document.getElementById('fc-prev').addEventListener('click', () => { ci = (ci - 1 + cards.length) % cards.length; showCard(); });
+    document.getElementById('fc-next').addEventListener('click', () => { ci = (ci + 1) % cards.length; showCard(); });
+
+    // QUIZ
+    const quizData = [
+      { q: 'Why can two threads running count++ lose an update?', opts: ['count++ is atomic', 'It is read-modify-write; both read the same stale value', 'Integers overflow', 'The JVM forbids it'], ans: 1, why: 'Both threads read the same value, compute the same result, and overwrite each other.' },
+      { q: 'An atomic operation is one that…', opts: ['Uses exactly one CPU instruction', 'Has a single visible effect; cannot be seen partially completed', 'Never fails', 'Always uses a lock'], ans: 1, why: 'Atomicity is about visibility under the JMM, not a single machine instruction.' },
+      { q: 'Lock-free means…', opts: ['No contention ever', 'System-wide progress without owning a lock', 'Every thread finishes instantly', 'Code is always faster'], ans: 1, why: 'At least one thread progresses without any thread holding a mutual-exclusion lock.' },
+      { q: 'incrementAndGet() returns…', opts: ['The old value', 'The new (incremented) value', 'void', 'A boolean'], ans: 1, why: 'incrementAndGet = ++value; getAndIncrement returns the old value.' },
+      { q: 'compareAndSet(expected, update) succeeds when…', opts: ['Always', 'The current value still equals expected', 'update is larger', 'No other thread exists'], ans: 1, why: 'CAS only writes if the value is unchanged; otherwise it fails and you retry.' },
+      { q: 'A function passed to updateAndGet should be…', opts: ['Slow and thorough', 'Side-effect free and deterministic', 'Allowed to do I/O', 'Synchronized'], ans: 1, why: 'It may be re-run on CAS retries, so side effects could happen multiple times.' },
+      { q: 'AtomicBoolean is preferred over volatile boolean when…', opts: ['You only need visibility', 'You need an atomic state transition (test-and-set)', 'Never', 'You want slower code'], ans: 1, why: 'compareAndSet(false,true) lets exactly one thread win a one-time transition.' },
+      { q: 'if (count.get() > 0) count.decrementAndGet() is…', opts: ['Thread-safe', 'Unsafe — a compound check-then-act race', 'Atomic', 'Lock-free and correct'], ans: 1, why: 'Two threads can pass the check before either decrements, so the count can go negative.' },
+      { q: 'AtomicReference makes which operation safe?', opts: ['Mutating the referenced object', 'Atomically replacing the reference', 'Sorting a list', 'All field writes'], ans: 1, why: 'It protects swapping the reference, not the internal state of the referenced object.' },
+      { q: 'AtomicReference.compareAndSet compares using…', opts: ['equals()', 'Identity (==)', 'hashCode()', 'compareTo()'], ans: 1, why: 'It uses reference identity, so pass the exact reference obtained from get().' },
+      { q: 'The seat-booking race is fixed by…', opts: ['A bigger String', 'seat.compareAndSet("EMPTY", person)', 'Removing the check', 'Using volatile'], ans: 1, why: 'CAS observes and replaces the expected value atomically; only one thread wins.' },
+      { q: 'When should you choose a lock over an atomic variable?', opts: ['For a single counter', 'When several fields must change together as one invariant', 'Never', 'For lock-free progress'], ans: 1, why: 'Compound invariants spanning multiple operations are clearer and safer under a lock.' },
+    ];
+    const quizC = document.getElementById('quiz-container'), quizS = document.getElementById('quiz-score'), quizR = document.getElementById('quiz-reset');
+    let answered = 0, correct = 0;
+    function renderQuiz() {
+      answered = 0; correct = 0; quizS.textContent = ''; quizR.style.display = 'none';
+      quizC.replaceChildren(...quizData.map((qq, qi) => {
+        const card = document.createElement('div'); card.className = 'quiz-card';
+        const h = document.createElement('h3'); h.textContent = `Q${qi + 1}. ${qq.q}`;
+        const opts = document.createElement('div'); opts.className = 'options';
+        qq.opts.forEach((o, oi) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (card.classList.contains('answered')) return; card.classList.add('answered');
+            b.classList.add(oi === qq.ans ? 'right' : 'wrong');
+            if (oi !== qq.ans) opts.children[qq.ans].classList.add('right');
+            const w = document.createElement('p'); w.className = 'why'; w.textContent = qq.why; opts.after(w);
+            answered++; if (oi === qq.ans) correct++;
+            if (answered === quizData.length) { quizS.textContent = `${correct} / ${quizData.length} correct`; quizR.style.display = ''; }
+          });
+          opts.appendChild(b);
+        });
+        card.append(h, opts);
+        return card;
+      }));
+    }
+    renderQuiz();
+    quizR.addEventListener('click', renderQuiz);
+  })();
+  </script>
+</body>
+</html>
